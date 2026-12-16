@@ -303,6 +303,17 @@
     background: rgba(42, 18, 66, 0.72);
   }
 
+  .map-node.locked {
+    opacity: 0.48;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+  }
+
+  .map-node:focus-visible {
+    outline: 2px solid #7ef7d4;
+    outline-offset: 2px;
+  }
+
   .map-node-top {
     display: flex;
     align-items: center;
@@ -535,7 +546,7 @@
         <option value="6">07 月夜狼王 🐺</option>
         <option value="7">08 頭目連戰 ⚔️</option>
       </select>
-      <button id="mapBtn" title="浮島世界地圖 (Tab)">🗺️ 地圖</button>
+      <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
       <button id="workshopBtn" title="角色徽章工坊與 Boss 武器 (B)">🏅 徽章</button>
       <button id="soundBtn" title="切換音效與音樂 (M)">🔊 音效</button>
       <button id="resetBtn" title="重新開始本關 (R)">↻ 重玩</button>
@@ -559,7 +570,7 @@
         <div id="wsWeaponBar" class="ws-weapon-bar"></div>
         <div class="ws-foot">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button id="wsUnlockAll" style="height:30px;font-size:12px;">🧪 試玩解鎖全角+20★+Boss武器</button>
+            <button id="wsUnlockAll" style="height:30px;font-size:12px;">🧪 試玩解鎖全關+全角+20★+Boss武器</button>
             <button id="wsResetProg" style="height:30px;font-size:12px;">↺ 重置存檔</button>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
@@ -580,8 +591,8 @@
         </div>
         <div id="mapGrid" class="map-grid"></div>
         <div class="ws-foot">
-          <span style="font-size:12px;color:#9eb5d4;">💡 前 4 大區域可自由決定攻略順序！集滿 3 枚金色郵票衝擊 S 級評價</span>
-          <span style="font-size:12px;color:#7ef7d4;">快捷鍵：Tab 開關地圖</span>
+          <span style="font-size:12px;color:#9eb5d4;">💡 前 4 區自由攻略；通關後依序解鎖 Boss、最終塔與頭目連戰</span>
+          <span style="font-size:12px;color:#7ef7d4;">快捷鍵：G 開關地圖｜Tab 移動焦點｜Enter 進入</span>
         </div>
       </div>
     </div>
@@ -1076,7 +1087,9 @@
     bossWeapons: [],
     activeBossWeapon: 'slimeWave',
     useBossWeapon: false,
-    stamps: {} // { levelIdx: [bool, bool, bool] }
+    stamps: {}, // { levelIdx: [bool, bool, bool] }
+    clearedLevels: [],
+    allStagesUnlocked: false
   };
   try {
     bestData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
@@ -1090,10 +1103,48 @@
         bossWeapons: Array.isArray(savedProg.bossWeapons) ? savedProg.bossWeapons : [],
         activeBossWeapon: savedProg.activeBossWeapon || 'slimeWave',
         useBossWeapon: Boolean(savedProg.useBossWeapon),
-        stamps: savedProg.stamps || {}
+        stamps: savedProg.stamps || {},
+        clearedLevels: Array.isArray(savedProg.clearedLevels) ? savedProg.clearedLevels : [],
+        allStagesUnlocked: Boolean(savedProg.allStagesUnlocked)
       };
     }
   } catch (_) {}
+
+  function isLevelCleared(idx) {
+    return (progData.clearedLevels || []).includes(idx) || Boolean(bestData[idx]);
+  }
+
+  function isLevelUnlocked(idx) {
+    if (progData.allStagesUnlocked) return true;
+    if (idx <= 3) return true; // 前 4 大區域開局自由選擇！
+    if (idx === 5) return isLevelCleared(0); // 06 史萊姆王：通關 01 晨光草原解鎖
+    if (idx === 6) return isLevelCleared(2); // 07 月夜狼王：通關 03 月夜森林解鎖
+    if (idx === 4) return [0, 1, 2, 3].every(isLevelCleared); // 05 星穹郵塔：通關前 4 區解鎖
+    if (idx === 7) return isLevelCleared(5) && isLevelCleared(6); // 08 頭目連戰：擊敗 06 史萊姆王 & 07 月夜狼王解鎖
+    return false;
+  }
+
+  function getLevelLockReason(idx) {
+    if (idx === 5) return '🔒 需先通關 01 晨光草原';
+    if (idx === 6) return '🔒 需先通關 03 月夜森林';
+    if (idx === 4) {
+      const done = [0, 1, 2, 3].filter(isLevelCleared).length;
+      return `🔒 需通關前 4 區（${done}/4）`;
+    }
+    if (idx === 7) return '🔒 需擊敗 06 史萊姆王 & 07 月夜狼王';
+    return '🔒 尚未解鎖';
+  }
+
+  function refreshLevelSelectOptions() {
+    if (!levelSelect || !levelSelect.options) return;
+    Array.from(levelSelect.options).forEach((opt, i) => {
+      const unlocked = isLevelUnlocked(i);
+      opt.disabled = !unlocked;
+      const baseText = opt.dataset.baseText || opt.textContent;
+      opt.dataset.baseText = baseText;
+      opt.textContent = unlocked ? baseText : `🔒 ${baseText}`;
+    });
+  }
 
   function saveProg() {
     try { localStorage.setItem(PROG_KEY, JSON.stringify(progData)); } catch (_) {}
@@ -1161,6 +1212,7 @@
   let atkBuffTimer = 0;
   let workshopOpen = false;
   let mapOpen = false;
+  let modalAutoPaused = false;
   let wsCharTab = 0;
   let timeLeft = 0;
   let timeOutLose = false;
@@ -1492,29 +1544,40 @@
       '⚔️ 通關挑戰 · 史萊姆王 → 月夜狼王'
     ];
     LEVELS.forEach((lvlCfg, idx) => {
+      const unlocked = isLevelUnlocked(idx);
       const card = document.createElement('button');
+      card.type = 'button';
       card.className = 'map-node'
         + (idx === level ? ' current' : '')
-        + (lvlCfg.bossArena ? ' boss-node' : '');
+        + (lvlCfg.bossArena ? ' boss-node' : '')
+        + (!unlocked ? ' locked' : '');
+      card.disabled = !unlocked;
       const rec = bestData[idx];
       const stArr = (progData.stamps && progData.stamps[idx]) || [false, false, false];
       const stCount = stArr.filter(Boolean).length;
-      const stText = lvlCfg.stamps ? `🎫 ${stCount}/3` : (lvlCfg.bossRush ? '⚔️ 2 Rounds' : '👑 Boss');
-      const rankHtml = rec
-        ? `<span class="rank-pill">評等 ${rec.rank} · ${rec.sec}s</span>`
-        : `<span style="font-size:11px;color:#7c93b5;">尚未通關</span>`;
+      const stText = !unlocked
+        ? '🔒 未解鎖'
+        : (lvlCfg.stamps ? `🎫 ${stCount}/3` : (lvlCfg.bossRush ? '⚔️ 2 Rounds' : '👑 Boss'));
+      const rankHtml = !unlocked
+        ? `<span style="font-size:11px;color:#9eb5d4;">未解鎖</span>`
+        : (rec
+            ? `<span class="rank-pill">評等 ${rec.rank} · ${rec.sec}s</span>`
+            : `<span style="font-size:11px;color:#7c93b5;">尚未通關</span>`);
+      const subLeft = unlocked ? (tags[idx] || '') : getLevelLockReason(idx);
       card.innerHTML = `
         <div class="map-node-top">
           <span>0${idx + 1} ${lvlCfg.name}</span>
           ${rankHtml}
         </div>
         <div class="map-node-sub">
-          <span>${tags[idx] || ''}</span>
-          <span style="color:#ffe066;font-weight:700;">${stText}</span>
+          <span>${subLeft}</span>
+          <span style="color:${unlocked ? '#ffe066' : '#7c93b5'};font-weight:700;">${stText}</span>
         </div>`;
       card.onclick = () => {
+        if (!isLevelUnlocked(idx)) return;
         AudioEngine.unlock();
         AudioEngine.click();
+        modalAutoPaused = false;
         toggleWorldMap(false);
         init(idx);
       };
@@ -1522,21 +1585,46 @@
     });
   }
 
+  function enterModalPause() {
+    if (!mapOpen && !workshopOpen && state === 'play') {
+      modalAutoPaused = true;
+      state = 'pause';
+      pauseBtn.textContent = '▶ 繼續';
+    }
+  }
+
+  function leaveModalPauseIfNeeded() {
+    if (!mapOpen && !workshopOpen) {
+      if (modalAutoPaused && state === 'pause') {
+        state = 'play';
+        pauseBtn.textContent = '❚❚ 暫停';
+      }
+      modalAutoPaused = false;
+    }
+  }
+
   function toggleWorldMap(forceState = null) {
-    if (workshopOpen) toggleWorkshop(false);
-    mapOpen = forceState !== null ? forceState : !mapOpen;
-    mapModal.classList.toggle('open', mapOpen);
-    if (mapOpen) {
+    const nextOpen = forceState !== null ? Boolean(forceState) : !mapOpen;
+    if (nextOpen === mapOpen) return;
+    if (nextOpen) {
+      enterModalPause();
+      if (workshopOpen) {
+        workshopOpen = false;
+        workshopModal.classList.remove('open');
+      }
+      mapOpen = true;
+      mapModal.classList.add('open');
       K.clear();
       chargeTime = 0;
+      qChargeTime = 0;
       renderWorldMap();
-      if (state === 'play') {
-        state = 'pause';
-        pauseBtn.textContent = '▶ 繼續';
-      }
-    } else if (state === 'pause') {
-      state = 'play';
-      pauseBtn.textContent = '❚❚ 暫停';
+      // Move keyboard focus onto current or first unlocked node so Tab/Enter works right away
+      const firstBtn = mapGrid.querySelector('button.current:not(:disabled)') || mapGrid.querySelector('button:not(:disabled)');
+      if (firstBtn && typeof firstBtn.focus === 'function') firstBtn.focus();
+    } else {
+      mapOpen = false;
+      mapModal.classList.remove('open');
+      leaveModalPauseIfNeeded();
     }
     AudioEngine.click();
   }
@@ -1545,21 +1633,25 @@
   mapCloseBtn.onclick = () => toggleWorldMap(false);
 
   function toggleWorkshop(forceState = null) {
-    if (mapOpen) toggleWorldMap(false);
-    workshopOpen = forceState !== null ? forceState : !workshopOpen;
-    workshopModal.classList.toggle('open', workshopOpen);
-    if (workshopOpen) {
+    const nextOpen = forceState !== null ? Boolean(forceState) : !workshopOpen;
+    if (nextOpen === workshopOpen) return;
+    if (nextOpen) {
+      enterModalPause();
+      if (mapOpen) {
+        mapOpen = false;
+        mapModal.classList.remove('open');
+      }
+      workshopOpen = true;
+      workshopModal.classList.add('open');
       wsCharTab = charIdx;
       K.clear();
       chargeTime = 0;
+      qChargeTime = 0;
       renderWorkshop();
-      if (state === 'play') {
-        state = 'pause';
-        pauseBtn.textContent = '▶ 繼續';
-      }
-    } else if (state === 'pause') {
-      state = 'play';
-      pauseBtn.textContent = '❚❚ 暫停';
+    } else {
+      workshopOpen = false;
+      workshopModal.classList.remove('open');
+      leaveModalPauseIfNeeded();
     }
     AudioEngine.click();
   }
@@ -1569,10 +1661,12 @@
   wsUnlockAll.onclick = () => {
     progData.unlockedChars = [0, 1, 2];
     progData.starBank += 20;
+    progData.allStagesUnlocked = true;
     if (!progData.bossWeapons.includes('slimeWave')) progData.bossWeapons.push('slimeWave');
     if (!progData.bossWeapons.includes('moonClaw')) progData.bossWeapons.push('moonClaw');
     saveProg();
     refreshCharButtons();
+    refreshLevelSelectOptions();
     updateSkillButtonLabel();
     AudioEngine.starPower();
     renderWorkshop();
@@ -1584,18 +1678,24 @@
       ownedBadges: { 0: [], 1: [], 2: [] },
       equippedBadges: { 0: [], 1: [], 2: [] },
       bossWeapons: [],
+      activeBossWeapon: 'slimeWave',
       useBossWeapon: false,
-      stamps: {}
+      stamps: {},
+      clearedLevels: [],
+      allStagesUnlocked: false
     };
+    bestData = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
     saveProg();
     charIdx = 0;
     maxHp = 3;
     hp = 3;
     wsCharTab = 0;
     refreshCharButtons();
+    refreshLevelSelectOptions();
     updateSkillButtonLabel();
     renderWorkshop();
-    init(level);
+    init(0);
   };
 
   charBtns.forEach(btn => {
@@ -1853,8 +1953,10 @@
     hitStop = 0;
     levelTicks = 0;
     state = 'play';
+    modalAutoPaused = false;
     pauseBtn.textContent = '❚❚ 暫停';
     refreshCharButtons();
+    refreshLevelSelectOptions();
     updateSkillButtonLabel();
   }
 
@@ -2270,7 +2372,16 @@
     AudioEngine.unlock();
     if (state === 'win') { totalCollected = 0; init(0); return; }
     if (state === 'gameover') { init(level); return; }
-    if (state === 'next') { init(level + 1); return; }
+    if (state === 'next') {
+      let nextLvl = level + 1;
+      if (nextLvl >= LEVELS.length || !isLevelUnlocked(nextLvl)) {
+        // Jump to next unlocked un-cleared stage, or open World Map if choices await
+        const candidate = LEVELS.findIndex((_, i) => i !== level && isLevelUnlocked(i) && !isLevelCleared(i));
+        nextLvl = candidate >= 0 ? candidate : 0;
+      }
+      init(nextLvl);
+      return;
+    }
     if (state === 'pause') { togglePause(); return; }
 
     if (k === 'j') {
@@ -2422,9 +2533,16 @@
   resetBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); init(level); resetBtn.blur(); };
   soundBtn.onclick = () => { AudioEngine.toggle(); soundBtn.blur(); };
   levelSelect.onchange = () => {
+    const picked = Number(levelSelect.value);
+    if (!isLevelUnlocked(picked)) {
+      levelSelect.value = String(level);
+      addPopup(x, y - 64, getLevelLockReason(picked), '#ffd166');
+      levelSelect.blur();
+      return;
+    }
     AudioEngine.unlock();
     AudioEngine.click();
-    init(Number(levelSelect.value));
+    init(picked);
     levelSelect.blur();
   };
 
@@ -2460,6 +2578,7 @@
       if (cheatBuf.endsWith('givemylove')) {
         cheatBuf = '';
         AudioEngine.unlock();
+        if (mapOpen) toggleWorldMap(false);
         toggleGodMode();
         return;
       }
@@ -2472,8 +2591,8 @@
       }
     }
 
-    if (e.code === 'Tab' && !e.repeat) {
-      e.preventDefault();
+    // World Map shortcut changed to G (preserving native Tab keyboard focus navigation!)
+    if (e.code === 'KeyG' && !e.repeat) {
       AudioEngine.unlock();
       toggleWorldMap();
       return;
@@ -3509,7 +3628,12 @@
       const starRatio = levelMaxStars ? levelStars / levelMaxStars : 1;
       lastRank = (starRatio >= 1 && hp === maxHp) ? 'S' : (starRatio >= 0.7 ? 'A' : 'B');
       totalCollected += levelStars;
+      if (!progData.clearedLevels.includes(level)) {
+        progData.clearedLevels.push(level);
+        saveProg();
+      }
       saveBest(level, levelStars, levelMaxStars, sec, lastRank);
+      refreshLevelSelectOptions();
       const isFinal = level === LEVELS.length - 1;
       state = isFinal ? 'win' : 'next';
       AudioEngine.clear(isFinal);
