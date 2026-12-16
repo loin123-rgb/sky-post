@@ -1,0 +1,5355 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>浮島郵差 · SKY POST DX</title>
+<style>
+  :root {
+    --bg-deep: #090f1f;
+    --bg-mid: #14223b;
+    --panel-bg: rgba(18, 30, 54, 0.78);
+    --panel-border: rgba(255, 240, 210, 0.16);
+    --text-main: #fff7e6;
+    --text-muted: #a2b8d8;
+    --accent-gold: #ffcf63;
+    --accent-orange: #ff8547;
+    --accent-teal: #5ce1c6;
+    --btn-bg: rgba(40, 57, 92, 0.88);
+    --btn-hover: rgba(58, 82, 128, 0.96);
+  }
+
+  * {
+    box-sizing: border-box;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(72, 122, 198, 0.25), transparent 45%),
+      radial-gradient(circle at 84% 86%, rgba(255, 160, 88, 0.16), transparent 45%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  main {
+    width: min(96vw, 1080px, calc((100dvh - 132px) * 1.92));
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+    border-radius: 24px;
+    padding: 12px 16px 14px;
+    box-shadow:
+      0 26px 64px rgba(3, 7, 18, 0.68),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #ff9d52 0%, #e84855 100%);
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    box-shadow: 0 4px 12px rgba(232, 72, 85, 0.42);
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .brand-title b {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #ffffff 20%, #ffe0a3 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-title small {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    letter-spacing: 2px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(255, 207, 99, 0.12);
+    border: 1px solid rgba(255, 207, 99, 0.25);
+  }
+
+  .char-switcher {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 13px;
+    background: rgba(9, 16, 30, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .char-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    border-bottom-width: 1px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: none;
+  }
+
+  .char-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .char-btn.selected {
+    background: linear-gradient(180deg, #ffd16e 0%, #f5a638 100%);
+    color: #192235;
+    border-color: rgba(255, 248, 224, 0.5);
+    box-shadow: 0 2px 8px rgba(245, 166, 56, 0.36);
+  }
+
+  .char-btn.locked {
+    opacity: 0.52;
+    color: #7c93b5;
+  }
+
+  /* Badge Workshop Modal */
+  .workshop-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 15, 32, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    padding: 14px;
+    z-index: 20;
+  }
+
+  .workshop-modal.open {
+    display: grid;
+  }
+
+  .workshop-card {
+    width: min(94%, 640px);
+    max-height: 94%;
+    overflow-y: auto;
+    background: rgba(21, 34, 60, 0.96);
+    border: 1px solid rgba(255, 228, 168, 0.28);
+    border-radius: 20px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .ws-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ws-head h3 {
+    margin: 0;
+    font-size: 17px;
+    color: #fff7e6;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ws-bank {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffe066;
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: rgba(255, 212, 71, 0.14);
+    border: 1px solid rgba(255, 212, 71, 0.32);
+  }
+
+  .ws-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ws-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .badge-item {
+    background: rgba(12, 21, 40, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 13px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .badge-item.equipped {
+    border-color: rgba(110, 231, 207, 0.65);
+    background: rgba(22, 54, 66, 0.55);
+  }
+
+  .badge-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff7e6;
+  }
+
+  .badge-desc {
+    font-size: 12px;
+    color: #a6bddb;
+    line-height: 1.35;
+  }
+
+  .ws-weapon-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(64, 24, 96, 0.38);
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    font-size: 13px;
+  }
+
+  .ws-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .map-node {
+    background: rgba(12, 21, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 10px 12px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .map-node:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 209, 102, 0.65);
+    background: rgba(26, 44, 78, 0.9);
+  }
+
+  .map-node.current {
+    border-color: #ffcf63;
+    box-shadow: 0 0 0 1px rgba(255, 207, 99, 0.35), 0 6px 18px rgba(245, 166, 56, 0.2);
+  }
+
+  .map-node.boss-node {
+    border-color: rgba(192, 132, 252, 0.45);
+    background: rgba(42, 18, 66, 0.72);
+  }
+
+  .map-node-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #fff7e6;
+  }
+
+  .map-node-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #9eb5d4;
+  }
+
+  .rank-pill {
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(255, 212, 71, 0.18);
+    color: #ffe066;
+  }
+
+  .controls-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-select {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: var(--btn-bg);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font: 700 12.5px inherit;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .level-select option {
+    background: #172540;
+    color: #fff7e6;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    border-radius: 17px;
+    overflow: hidden;
+    box-shadow:
+      0 14px 36px rgba(4, 8, 20, 0.58),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    background: #182642;
+    aspect-ratio: 960 / 500;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  button {
+    appearance: none;
+    background: var(--btn-bg);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(8, 13, 26, 0.65);
+    border-radius: 12px;
+    height: 36px;
+    padding: 0 12px;
+    font: 700 13px inherit;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  button:hover {
+    background: var(--btn-hover);
+  }
+
+  button:active, button.is-active {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+    background: var(--accent-gold);
+    color: #192235;
+  }
+
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px;
+  }
+
+  .pad-dir, .pad-act {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pad-dir button {
+    width: 54px;
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .hint-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  .key-cap {
+    display: inline-block;
+    padding: 2px 6px;
+    margin: 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #e6f0ff;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+  }
+
+  #dash {
+    min-width: 86px;
+    height: 44px;
+    font-size: 13.5px;
+    background: linear-gradient(180deg, #93c5fd 0%, #4f46e5 100%);
+    color: #ffffff;
+    border-color: rgba(219, 234, 254, 0.5);
+    border-bottom-color: #312e81;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
+  }
+
+  #dash:active, #dash.is-active {
+    background: #c7d2fe;
+    color: #1e1b4b;
+  }
+
+  #skill {
+    min-width: 92px;
+    height: 44px;
+    font-size: 14px;
+    background: linear-gradient(180deg, #5eead4 0%, #2cb5a0 100%);
+    color: #0f2529;
+    border-color: rgba(210, 255, 246, 0.5);
+    border-bottom-color: #156e62;
+    box-shadow: 0 4px 14px rgba(44, 181, 160, 0.28);
+  }
+
+  #skill:active, #skill.is-active {
+    background: #99f6e4;
+  }
+
+  #jump {
+    min-width: 100px;
+    height: 44px;
+    font-size: 14.5px;
+    background: linear-gradient(180deg, #ffd16b 0%, #f5a638 100%);
+    color: #1c2436;
+    border-color: rgba(255, 245, 214, 0.5);
+    border-bottom-color: #b86d14;
+    box-shadow: 0 4px 14px rgba(245, 166, 56, 0.32);
+  }
+
+  #jump:active, #jump.is-active {
+    background: #ffe094;
+  }
+
+  @media (max-width: 860px), (max-height: 540px) {
+    body { padding: 6px; }
+    main {
+      width: min(98vw, calc((100dvh - 64px) * 1.92));
+      padding: 8px 10px 10px;
+      border-radius: 16px;
+      gap: 7px;
+    }
+    .brand-title small, .hint-bar { display: none; }
+    .brand-title b { font-size: 15px; }
+    .brand-badge { width: 26px; height: 26px; font-size: 14px; }
+    .char-btn { height: 26px; padding: 0 7px; font-size: 11.5px; }
+    button, .level-select { height: 30px; padding: 0 8px; font-size: 11.5px; }
+    .pad-dir button, #jump, #skill, #dash { height: 38px; min-width: 48px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">✉</div>
+      <div class="brand-title">
+        <b>浮島郵差</b>
+        <small>SKY POST DX</small>
+      </div>
+    </div>
+
+    <div class="char-switcher" role="group" aria-label="選擇主角">
+      <button class="char-btn selected" data-char="0" title="專屬二段跳｜長按 A：超高傷害巨型飛信 (按 1)">🦊 狐狸</button>
+      <button class="char-btn" data-char="1" title="專屬衝刺＋平A最快｜長按 A：三向分裂箭 ×3 (按 2)">🏹 獵人</button>
+      <button class="char-btn" data-char="2" title="一段跳＋空中滑翔｜長按 A：拋物線蘋果＋隨機增攻/補血/毒藥 (按 3)">🧣 小紅帽</button>
+    </div>
+
+    <div class="controls-top">
+      <select id="levelSelect" class="level-select" aria-label="選擇關卡">
+        <option value="0">01 晨光草原</option>
+        <option value="1">02 蜜桃峽谷</option>
+        <option value="2">03 月夜森林 🌲</option>
+        <option value="3">04 雲海風車 ⚡快遞</option>
+        <option value="4">05 星穹郵塔</option>
+        <option value="5">06 史萊姆王 👑</option>
+        <option value="6">07 月夜狼王 🐺</option>
+        <option value="7">08 頭目連戰 ⚔️</option>
+      </select>
+      <button id="mapBtn" title="浮島世界地圖 (Tab)">🗺️ 地圖</button>
+      <button id="workshopBtn" title="角色徽章工坊與 Boss 武器 (B)">🏅 徽章</button>
+      <button id="soundBtn" title="切換音效與音樂 (M)">🔊 音效</button>
+      <button id="resetBtn" title="重新開始本關 (R)">↻ 重玩</button>
+      <button id="pauseBtn" title="暫停遊戲 (Esc)">❚❚ 暫停</button>
+    </div>
+  </header>
+
+  <div class="canvas-wrap">
+    <canvas width="960" height="500" id="game"></canvas>
+    <div id="workshopModal" class="workshop-modal" role="dialog" aria-label="郵差徽章工坊">
+      <div class="workshop-card">
+        <div class="ws-head">
+          <h3>🏅 角色獨立徽章工坊</h3>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="wsBank" class="ws-bank">★ 0 星幣</span>
+            <button id="wsCloseBtn" style="height:30px;padding:0 10px;">✕ 關閉</button>
+          </div>
+        </div>
+        <div id="wsTabs" class="ws-tabs"></div>
+        <div id="wsGrid" class="ws-grid"></div>
+        <div id="wsWeaponBar" class="ws-weapon-bar"></div>
+        <div class="ws-foot">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button id="wsUnlockAll" style="height:30px;font-size:12px;">🧪 試玩解鎖全角+20★+Boss武器</button>
+            <button id="wsResetProg" style="height:30px;font-size:12px;">↺ 重置存檔</button>
+          </div>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <input id="cheatInput" type="text" placeholder="輸入密技指令..." style="height:30px;width:136px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,18,34,0.85);color:#fff7e6;font:700 12px inherit;outline:none;">
+            <button id="cheatApplyBtn" style="height:30px;padding:0 10px;font-size:12px;">套用</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="mapModal" class="workshop-modal" role="dialog" aria-label="浮島世界地圖">
+      <div class="workshop-card" style="width:min(95%, 700px);">
+        <div class="ws-head">
+          <h3>🗺️ 浮島世界地圖 · 自由選區出任務</h3>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="mapStampCount" class="ws-bank">🎫 0 / 15 金色郵票</span>
+            <button id="mapCloseBtn" style="height:30px;padding:0 10px;">✕ 關閉</button>
+          </div>
+        </div>
+        <div id="mapGrid" class="map-grid"></div>
+        <div class="ws-foot">
+          <span style="font-size:12px;color:#9eb5d4;">💡 前 4 大區域可自由決定攻略順序！集滿 3 枚金色郵票衝擊 S 級評價</span>
+          <span style="font-size:12px;color:#7ef7d4;">快捷鍵：Tab 開關地圖</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="pad-dir">
+      <button id="leftBtn" aria-label="向左">◀</button>
+      <button id="rightBtn" aria-label="向右">▶</button>
+    </div>
+    <div class="hint-bar">
+      <span><kbd class="key-cap">←</kbd><kbd class="key-cap">→</kbd> 移動</span>
+      <span><kbd class="key-cap">Space</kbd> 跳躍（🦊二段跳 / 🧣滑翔）</span>
+      <span><kbd class="key-cap">↓</kbd> 下壓重擊</span>
+      <span><kbd class="key-cap">A</kbd> 攻擊／蓄力</span>
+      <span><kbd class="key-cap">Shift</kbd> 🏹衝刺</span>
+    </div>
+    <div class="pad-act">
+      <button id="dash" title="洛克人衝刺 (Shift / D / X)">⚡ 衝刺</button>
+      <button id="skill" title="短按攻擊／長按聚氣放開蓄力砲 (A / K)">✉ 飛信 (A)</button>
+      <button id="jump" title="跳躍 / 二段跳 (Space / W / ↑)">跳躍 ↑</button>
+    </div>
+  </footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  // === DOM References ===
+  const canvas = document.getElementById('game');
+  const c = canvas.getContext('2d');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const soundBtn = document.getElementById('soundBtn');
+  const workshopBtn = document.getElementById('workshopBtn');
+  const workshopModal = document.getElementById('workshopModal');
+  const wsCloseBtn = document.getElementById('wsCloseBtn');
+  const wsBank = document.getElementById('wsBank');
+  const wsTabs = document.getElementById('wsTabs');
+  const wsGrid = document.getElementById('wsGrid');
+  const wsWeaponBar = document.getElementById('wsWeaponBar');
+  const wsUnlockAll = document.getElementById('wsUnlockAll');
+  const wsResetProg = document.getElementById('wsResetProg');
+  const cheatInput = document.getElementById('cheatInput');
+  const cheatApplyBtn = document.getElementById('cheatApplyBtn');
+  const mapBtn = document.getElementById('mapBtn');
+  const mapModal = document.getElementById('mapModal');
+  const mapCloseBtn = document.getElementById('mapCloseBtn');
+  const mapGrid = document.getElementById('mapGrid');
+  const mapStampCount = document.getElementById('mapStampCount');
+  const levelSelect = document.getElementById('levelSelect');
+  const leftBtn = document.getElementById('leftBtn');
+  const rightBtn = document.getElementById('rightBtn');
+  const jumpBtn = document.getElementById('jump');
+  const skillBtn = document.getElementById('skill');
+  const dashBtn = document.getElementById('dash');
+  const charBtns = document.querySelectorAll('.char-btn');
+
+  const W = 960, H = 500;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  // === Procedural Web Audio Engine (Zero External Files) ===
+  const AudioEngine = (() => {
+    let ctx = null;
+    let enabled = true;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'triangle', vol = 0.12, slideTo = null, delay = 0) {
+      const a = ensure();
+      if (!a) return;
+      const now = a.currentTime + delay;
+      const osc = a.createOscillator();
+      const gain = a.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(a.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    const melodies = [
+      [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 880.0, 783.99],
+      [440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0, 523.25],
+      [392.0, 493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 440.0],
+      [587.33, 739.99, 880.0, 783.99, 659.25, 587.33, 659.25, 739.99],
+      [523.25, 587.33, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99]
+    ];
+
+    function startBgm() {
+      if (bgmTimer) return;
+      bgmTimer = setInterval(() => {
+        if (!enabled || state !== 'play' || !ctx || ctx.state !== 'running') return;
+        const seq = melodies[level % melodies.length];
+        const note = seq[bgmStep % seq.length];
+        tone(note, 0.32, 'sine', 0.025);
+        if (bgmStep % 2 === 0) tone(note * 0.5, 0.45, 'triangle', 0.018);
+        bgmStep++;
+      }, 420);
+    }
+
+    return {
+      unlock() {
+        ensure();
+        startBgm();
+      },
+      toggle() {
+        enabled = !enabled;
+        soundBtn.textContent = enabled ? '🔊 音效' : '🔇 靜音';
+        if (enabled) {
+          ensure();
+          startBgm();
+          this.click();
+        }
+      },
+      click() { tone(640, 0.07, 'sine', 0.07, 820); },
+      jump() { tone(290, 0.14, 'triangle', 0.11, 560); },
+      doubleJump() {
+        tone(440, 0.12, 'sine', 0.11, 780);
+        tone(660, 0.14, 'triangle', 0.08, 980, 0.04);
+      },
+      bounce() {
+        tone(220, 0.22, 'sine', 0.16, 680);
+        tone(440, 0.18, 'triangle', 0.09, 880, 0.05);
+      },
+      shoot() { tone(760, 0.09, 'sawtooth', 0.06, 320); },
+      chargeReady(lvl = 1) {
+        if (lvl === 1) tone(520, 0.14, 'sine', 0.07, 780);
+        else {
+          tone(680, 0.14, 'sine', 0.09, 1080);
+          tone(920, 0.18, 'triangle', 0.07, 1320, 0.05);
+        }
+      },
+      chargeFire(lvl = 1) {
+        if (lvl >= 2) {
+          tone(340, 0.24, 'sawtooth', 0.12, 110);
+          tone(960, 0.2, 'square', 0.08, 320, 0.02);
+        } else {
+          tone(520, 0.15, 'sawtooth', 0.09, 190);
+        }
+      },
+      dash() { tone(420, 0.12, 'triangle', 0.09, 860); },
+      blockHit() {
+        tone(987.77, 0.07, 'square', 0.07);
+        tone(1318.5, 0.16, 'square', 0.08, null, 0.06);
+      },
+      brickBreak() {
+        tone(220, 0.09, 'sawtooth', 0.1, 80);
+        tone(140, 0.12, 'square', 0.08, 60, 0.03);
+      },
+      starPower() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, 0.14, 'triangle', 0.1, null, i * 0.05));
+      },
+      bossHit() {
+        tone(280, 0.12, 'square', 0.1, 130);
+        tone(540, 0.1, 'triangle', 0.08, 220, 0.03);
+      },
+      wolfHowl() {
+        tone(290, 0.24, 'triangle', 0.11, 520);
+        tone(520, 0.26, 'sine', 0.09, 360, 0.18);
+      },
+      moonSlash() {
+        tone(880, 0.14, 'sawtooth', 0.09, 310);
+        tone(1240, 0.12, 'triangle', 0.07, 520, 0.03);
+      },
+      trapCrack() {
+        tone(175, 0.08, 'square', 0.08, 110);
+        tone(120, 0.12, 'sawtooth', 0.07, 70, 0.05);
+      },
+      bossDefeat() {
+        [240, 200, 320, 180, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, 0.22, 'sawtooth', 0.1, n * 0.7, i * 0.08));
+      },
+      star(combo = 1) {
+        const mult = Math.min(1.6, 1 + (combo - 1) * 0.08);
+        tone(660 * mult, 0.11, 'sine', 0.11);
+        tone(990 * mult, 0.16, 'triangle', 0.1, null, 0.05);
+      },
+      stomp(combo = 1) {
+        const mult = Math.min(1.5, 1 + (combo - 1) * 0.12);
+        tone(190 * mult, 0.11, 'square', 0.08, 420 * mult);
+        tone(520 * mult, 0.12, 'triangle', 0.09, 760 * mult, 0.04);
+      },
+      hurt() {
+        tone(260, 0.18, 'sawtooth', 0.11, 110);
+        tone(170, 0.22, 'square', 0.08, 85, 0.06);
+      },
+      checkpoint() {
+        tone(523.25, 0.12, 'triangle', 0.1);
+        tone(659.25, 0.12, 'triangle', 0.1, null, 0.08);
+        tone(783.99, 0.22, 'sine', 0.12, null, 0.16);
+      },
+      switchChar() {
+        tone(520, 0.08, 'sine', 0.08, 760);
+        tone(760, 0.1, 'triangle', 0.07, 1020, 0.04);
+      },
+      clear(isFinal = false) {
+        const notes = isFinal
+          ? [523.25, 659.25, 783.99, 1046.5, 880, 1046.5, 1318.5]
+          : [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => tone(n, 0.24, 'triangle', 0.12, null, idx * 0.09));
+      }
+    };
+  })();
+
+  // === Game Metadata & Levels (5 Rich Worlds) ===
+  const CHAR_INFO = [
+    { name: '小狐狸郵差', skill: 'A 魔法飛信', short: '飛信', btnText: '✉ 飛信 (A)', col: '#ff944d', speed: 5.15 },
+    { name: '森林獵人',   skill: 'A 森林羽箭', short: '羽箭', btnText: '🏹 射箭 (A)', col: '#52b788', speed: 4.85 },
+    { name: '小紅帽',     skill: 'A 彈跳蘋果', short: '擲果', btnText: '🍎 擲果 (A)', col: '#ff5964', speed: 4.85 }
+  ];
+
+  // Palette: [skyTop, skyBot, sunCol, farCol, nearCol, grassCol, grassEdge, rockMain, rockDark, theme]
+  const LEVELS = [
+    {
+      name: '晨光草原',
+      pal: ['#42a8dc', '#fff0c4', '#fff9d6', '#7cb8ce', '#488d94', '#a7e864', '#4ca65c', '#7c5360', '#523849'],
+      theme: 'morning',
+      platforms: [
+        { x: 0,    y: 375, w: 390, type: 'solid' },
+        { x: 475,  y: 325, w: 220, type: 'solid', star: [110, -64] },
+        { x: 785,  y: 280, w: 245, type: 'solid', star: [120, -64], slime: 0.6 },
+        { x: 1125, y: 340, w: 225, type: 'solid', star: [110, -66], mushroom: 175 },
+        { x: 1435, y: 205, w: 230, type: 'solid', star: [115, -66], checkpoint: true },
+        { x: 1765, y: 265, w: 190, type: 'moveX', range: 70, speed: 0.025, star: [95, -68] },
+        { x: 2110, y: 315, w: 255, type: 'solid', star: [130, -64], slime: 0.55 },
+        { x: 2460, y: 345, w: 350, type: 'solid', star: [95, -62], goal: true }
+      ]
+    },
+    {
+      name: '蜜桃峽谷',
+      pal: ['#e37782', '#ffe09e', '#fff2c2', '#cc7a86', '#915072', '#ffd166', '#e07a43', '#7a4b5a', '#4e3144'],
+      theme: 'peach',
+      platforms: [
+        { x: 0,    y: 375, w: 350, type: 'solid' },
+        { x: 445,  y: 315, w: 215, type: 'solid', star: [105, -66], mushroom: 168 },
+        { x: 750,  y: 195, w: 235, type: 'solid', star: [115, -64], slime: 0.6 },
+        { x: 1090, y: 285, w: 185, type: 'cloud', star: [92, -62] },
+        { x: 1380, y: 335, w: 250, type: 'solid', star: [125, -66], slime: 0.5, checkpoint: true },
+        { x: 1735, y: 285, w: 185, type: 'moveY', range: 58, speed: 0.03, star: [92, -66] },
+        { x: 2030, y: 225, w: 245, type: 'solid', star: [125, -64], slime: 0.65, bat: [120, -110] },
+        { x: 2380, y: 300, w: 200, type: 'cloud', star: [100, -62] },
+        { x: 2685, y: 335, w: 360, type: 'solid', star: [95, -64], goal: true }
+      ]
+    },
+    {
+      name: '月夜森林',
+      pal: ['#0f1c2e', '#2c4a52', '#f4f8ff', '#1c3b3d', '#142c2e', '#4ab874', '#246b47', '#4a3528', '#2b1e16'],
+      theme: 'forest',
+      platforms: [
+        { x: 0,    y: 375, w: 380, type: 'solid' },
+        { x: 380,  y: 375, w: 145, type: 'trap',  star: [72, -64] },
+        { x: 525,  y: 350, w: 260, type: 'solid', star: [130, -64], slime: 0.58 },
+        { x: 785,  y: 350, w: 140, type: 'trap',  star: [70, -68] },
+        { x: 985,  y: 310, w: 250, type: 'solid', star: [125, -62], mushroom: 190 },
+        { x: 1320, y: 195, w: 260, type: 'solid', star: [130, -64], slime: 0.62, checkpoint: true },
+        { x: 1650, y: 265, w: 155, type: 'trap',  star: [78, -64], bat: [80, -108] },
+        { x: 1875, y: 315, w: 270, type: 'solid', star: [135, -64], slime: 0.52 },
+        { x: 2145, y: 315, w: 150, type: 'trap',  star: [75, -64] },
+        { x: 2365, y: 265, w: 235, type: 'solid', star: [118, -64], bat: [115, -108] },
+        { x: 2685, y: 320, w: 380, type: 'solid', star: [100, -62], goal: true }
+      ]
+    },
+    {
+      name: '雲海風車',
+      pal: ['#2d7fb8', '#d9f4ff', '#ffffff', '#6ea9cf', '#4980a8', '#8ae68c', '#3c9e72', '#8a6b5e', '#59423a'],
+      theme: 'wind',
+      platforms: [
+        { x: 0,    y: 375, w: 330, type: 'solid' },
+        { x: 430,  y: 320, w: 180, type: 'cloud', star: [90, -64] },
+        { x: 715,  y: 265, w: 235, type: 'solid', star: [120, -64], slime: 0.58, mushroom: 185 },
+        { x: 1045, y: 175, w: 195, type: 'moveX', range: 75, speed: 0.032, star: [98, -62] },
+        { x: 1385, y: 255, w: 250, type: 'solid', star: [125, -64], bat: [125, -110], checkpoint: true },
+        { x: 1745, y: 315, w: 175, type: 'cloud', star: [88, -62] },
+        { x: 2030, y: 265, w: 180, type: 'cloud', star: [90, -64] },
+        { x: 2320, y: 330, w: 245, type: 'solid', star: [120, -64], slime: 0.55, mushroom: 195 },
+        { x: 2665, y: 215, w: 185, type: 'moveY', range: 64, speed: 0.034, star: [92, -64], bat: [95, -115] },
+        { x: 2965, y: 280, w: 365, type: 'solid', star: [100, -64], goal: true }
+      ]
+    },
+    {
+      name: '星穹郵塔',
+      pal: ['#0e1538', '#422c7a', '#fff6cc', '#372e78', '#222159', '#7ef7d4', '#269499', '#4a3d75', '#2a224d'],
+      theme: 'aurora',
+      platforms: [
+        { x: 0,    y: 375, w: 320, type: 'solid' },
+        { x: 420,  y: 315, w: 220, type: 'solid', star: [110, -64], slime: 0.55 },
+        { x: 745,  y: 255, w: 175, type: 'cloud', star: [88, -64] },
+        { x: 1025, y: 325, w: 225, type: 'solid', star: [112, -64], mushroom: 175 },
+        { x: 1350, y: 195, w: 190, type: 'moveX', range: 78, speed: 0.035, star: [95, -64], bat: [95, -108] },
+        { x: 1690, y: 260, w: 255, type: 'solid', star: [128, -64], slime: 0.6, checkpoint: true },
+        { x: 2055, y: 220, w: 175, type: 'moveY', range: 66, speed: 0.036, star: [88, -64] },
+        { x: 2345, y: 290, w: 175, type: 'cloud', star: [88, -64], bat: [88, -110] },
+        { x: 2635, y: 345, w: 245, type: 'solid', star: [122, -64], slime: 0.55, mushroom: 195 },
+        { x: 2980, y: 210, w: 185, type: 'moveX', range: 70, speed: 0.034, star: [92, -64] },
+        { x: 3320, y: 265, w: 380, type: 'solid', star: [100, -64], goal: true }
+      ],
+      blocks: [
+        { x: 120, y: 240, kind: 'brick' },
+        { x: 158, y: 240, kind: 'q', reward: 'stars' },
+        { x: 196, y: 240, kind: 'brick' },
+        { x: 158, y: 112, kind: 'q', reward: 'starman' },
+        { x: 1760, y: 126, kind: 'q', reward: 'heart' },
+        { x: 2685, y: 211, kind: 'brick' },
+        { x: 2723, y: 211, kind: 'q', reward: 'stars' },
+        { x: 2704, y: 85,  kind: 'q', reward: 'starman' }
+      ]
+    },
+    {
+      name: '史萊姆王',
+      pal: ['#1a0f2e', '#59235c', '#ffd6a5', '#471d54', '#2c123d', '#ff9f68', '#c94a58', '#4d2b4f', '#2d1733'],
+      theme: 'aurora',
+      bossArena: true,
+      bossKind: 'slimeKing',
+      platforms: [
+        { x: 0,   y: 398, w: 960, type: 'solid', goal: true },
+        { x: 110, y: 278, w: 170, type: 'solid' },
+        { x: 680, y: 278, w: 170, type: 'solid' }
+      ],
+      blocks: [
+        { x: 176, y: 144, kind: 'q', reward: 'heart' },
+        { x: 442, y: 264, kind: 'brick' },
+        { x: 480, y: 264, kind: 'brick' },
+        { x: 461, y: 136, kind: 'q', reward: 'stars' },
+        { x: 746, y: 144, kind: 'q', reward: 'starman' }
+      ]
+    },
+    {
+      name: '月夜狼王',
+      pal: ['#0c1729', '#253f4f', '#eef6ff', '#163038', '#0f2229', '#45b06e', '#1f5e3e', '#463225', '#281b14'],
+      theme: 'forest',
+      bossArena: true,
+      bossKind: 'wolfKing',
+      platforms: [
+        { x: 0,   y: 398, w: 295, type: 'solid' },
+        { x: 295, y: 398, w: 140, type: 'trap' },
+        { x: 435, y: 398, w: 90,  type: 'solid', goal: true },
+        { x: 525, y: 398, w: 140, type: 'trap' },
+        { x: 665, y: 398, w: 295, type: 'solid' },
+        { x: 105, y: 274, w: 165, type: 'solid' },
+        { x: 690, y: 274, w: 165, type: 'solid' }
+      ],
+      blocks: [
+        { x: 168, y: 140, kind: 'q', reward: 'heart' },
+        { x: 461, y: 264, kind: 'brick' },
+        { x: 752, y: 140, kind: 'q', reward: 'starman' }
+      ]
+    },
+    {
+      name: '頭目連戰',
+      pal: ['#10182e', '#3a224d', '#f5f3ff', '#252652', '#171938', '#52c48c', '#246e54', '#3f2e3b', '#221821'],
+      theme: 'forest',
+      bossArena: true,
+      bossRush: true,
+      bossKind: 'slimeKing',
+      platforms: [
+        { x: 0,   y: 398, w: 300, type: 'solid' },
+        { x: 300, y: 398, w: 135, type: 'trap' },
+        { x: 435, y: 398, w: 90,  type: 'solid', goal: true },
+        { x: 525, y: 398, w: 135, type: 'trap' },
+        { x: 660, y: 398, w: 300, type: 'solid' },
+        { x: 110, y: 278, w: 170, type: 'solid' },
+        { x: 680, y: 278, w: 170, type: 'solid' }
+      ],
+      blocks: [
+        { x: 176, y: 144, kind: 'q', reward: 'heart' },
+        { x: 442, y: 264, kind: 'brick' },
+        { x: 480, y: 264, kind: 'brick' },
+        { x: 461, y: 136, kind: 'q', reward: 'heart' },
+        { x: 746, y: 144, kind: 'q', reward: 'starman' }
+      ]
+    }
+  ];
+
+  // Super Mario-style 1-Tier (single-jump bonk & stand) + 2-Tier (stand on Tier 1 brick to bonk Tier 2!)
+  LEVELS[0].blocks = [
+    { x: 180, y: 240, kind: 'brick' },
+    { x: 218, y: 240, kind: 'q', reward: 'stars' },
+    { x: 256, y: 240, kind: 'brick' },
+    { x: 218, y: 112, kind: 'q', reward: 'starman' },
+    { x: 845, y: 146, kind: 'brick' },
+    { x: 883, y: 146, kind: 'q', reward: 'stars' },
+    { x: 921, y: 146, kind: 'brick' },
+    { x: 2160, y: 181, kind: 'q', reward: 'heart' }
+  ];
+  LEVELS[1].blocks = [
+    { x: 145, y: 240, kind: 'brick' },
+    { x: 183, y: 240, kind: 'q', reward: 'stars' },
+    { x: 221, y: 240, kind: 'brick' },
+    { x: 183, y: 112, kind: 'q', reward: 'heart' },
+    { x: 1455, y: 201, kind: 'brick' },
+    { x: 1493, y: 201, kind: 'q', reward: 'heart' },
+    { x: 2085, y: 92,  kind: 'q', reward: 'starman' }
+  ];
+  LEVELS[2].blocks = [
+    { x: 135, y: 240, kind: 'brick' },
+    { x: 173, y: 240, kind: 'q', reward: 'stars' },
+    { x: 211, y: 240, kind: 'brick' },
+    { x: 173, y: 112, kind: 'q', reward: 'starman' },
+    { x: 590, y: 216, kind: 'brick' },
+    { x: 628, y: 216, kind: 'q', reward: 'stars' },
+    { x: 1965, y: 181, kind: 'q', reward: 'heart' }
+  ];
+  LEVELS[3].blocks = [
+    { x: 125, y: 240, kind: 'brick' },
+    { x: 163, y: 240, kind: 'q', reward: 'stars' },
+    { x: 201, y: 240, kind: 'brick' },
+    { x: 163, y: 112, kind: 'q', reward: 'heart' },
+    { x: 790, y: 131, kind: 'brick' },
+    { x: 828, y: 131, kind: 'q', reward: 'stars' },
+    { x: 2395, y: 196, kind: 'q', reward: 'starman' }
+  ];
+
+  LEVELS[0].rescue = { charIdx: 1, x: 2225, y: 315 }; // 解救 🏹 森林獵人
+  LEVELS[1].rescue = { charIdx: 2, x: 2150, y: 225 }; // 解救 🧣 小紅帽
+
+  // Every Adventure Level has 3 Hidden Golden Stamps (對標瑪利歐大金幣!)
+  LEVELS[0].stamps = [
+    { x: 237, y: 66 },    // High above Tier-2 Treasure Chest!
+    { x: 1550, y: 112 },  // Above Bounce Mushroom cliff!
+    { x: 2330, y: 205 }   // High aerial jump past rescue cage!
+  ];
+  LEVELS[1].stamps = [
+    { x: 202, y: 66 },    // Above Tier-2 Chest
+    { x: 1182, y: 185 },  // Above Cloud platform
+    { x: 2480, y: 195 }   // High final cloud leap
+  ];
+  LEVELS[2].stamps = [
+    { x: 192, y: 66 },    // Above Tier-2 Chest
+    { x: 1450, y: 102 },  // High forest canopy cliff
+    { x: 2480, y: 155 }   // High bat territory above forest
+  ];
+  // Level 4 is Express Mail Mode (45s Countdown + Hourglasses!)
+  LEVELS[3].timeLimit = 45;
+  LEVELS[3].hourglasses = [
+    { x: 830, y: 198 },
+    { x: 1510, y: 188 },
+    { x: 2440, y: 260 }
+  ];
+  LEVELS[3].stamps = [
+    { x: 182, y: 66 },
+    { x: 1140, y: 92 },
+    { x: 2755, y: 110 }
+  ];
+  LEVELS[4].stamps = [
+    { x: 177, y: 66 },
+    { x: 1445, y: 105 },
+    { x: 3070, y: 115 }
+  ];
+
+  // === Badge Definitions (Independent per Character) ===
+  const BADGE_DEFS = [
+    { id: 'fastCharge', name: '⚡ 疾速聚氣', cost: 3, desc: '蓄力砲聚氣時間縮短 40%，快速連發滿蓄力砲' },
+    { id: 'extraHeart', name: '❤️ 郵差護心', cost: 4, desc: '此角色最大血量 +1 顆心（3 → 4 顆心）' },
+    { id: 'wingDash',   name: '👟 疾風之靴', cost: 3, desc: '基礎移動速度提升 15%（獵人額外縮短衝刺冷卻 50%）' },
+    { id: 'megaPound',  name: '💥 重擊震波', cost: 4, desc: '空中下壓重擊震波範圍大幅擴張，對 Boss 傷害 +2' }
+  ];
+
+  // === Persistent Best Scores & RPG Progression ===
+  const STORAGE_KEY = 'sky_post_dx_best_v1';
+  const PROG_KEY = 'sky_post_dx_prog_v2';
+  let bestData = {};
+  let progData = {
+    unlockedChars: [0], // Start with Fox; rescue Hunter (Lv1) & Red Riding Hood (Lv2)!
+    starBank: 0,
+    ownedBadges: { 0: [], 1: [], 2: [] },
+    equippedBadges: { 0: [], 1: [], 2: [] },
+    bossWeapons: [],
+    activeBossWeapon: 'slimeWave',
+    useBossWeapon: false,
+    stamps: {} // { levelIdx: [bool, bool, bool] }
+  };
+  try {
+    bestData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    const savedProg = JSON.parse(localStorage.getItem(PROG_KEY) || 'null');
+    if (savedProg && Array.isArray(savedProg.unlockedChars)) {
+      progData = {
+        unlockedChars: savedProg.unlockedChars.length ? savedProg.unlockedChars : [0],
+        starBank: Number(savedProg.starBank) || 0,
+        ownedBadges: savedProg.ownedBadges || { 0: [], 1: [], 2: [] },
+        equippedBadges: savedProg.equippedBadges || { 0: [], 1: [], 2: [] },
+        bossWeapons: Array.isArray(savedProg.bossWeapons) ? savedProg.bossWeapons : [],
+        activeBossWeapon: savedProg.activeBossWeapon || 'slimeWave',
+        useBossWeapon: Boolean(savedProg.useBossWeapon),
+        stamps: savedProg.stamps || {}
+      };
+    }
+  } catch (_) {}
+
+  function saveProg() {
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(progData)); } catch (_) {}
+  }
+
+  function isCharUnlocked(idx) {
+    return progData.unlockedChars.includes(idx);
+  }
+
+  function hasBadge(id, ci = charIdx) {
+    return (progData.equippedBadges[ci] || []).includes(id);
+  }
+
+  function getCharMaxHp(ci = charIdx) {
+    return hasBadge('extraHeart', ci) ? 4 : 3;
+  }
+
+  function saveBest(lvl, stars, maxStars, sec, rank) {
+    const prev = bestData[lvl];
+    const scoreVal = stars * 1000 - Math.round(sec * 10);
+    if (!prev || scoreVal > prev.scoreVal) {
+      bestData[lvl] = { stars, maxStars, sec: Number(sec.toFixed(1)), rank, scoreVal };
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bestData)); } catch (_) {}
+    }
+  }
+
+  // === Game State ===
+  const K = new Set();
+  let level = 0;
+  let charIdx = 0;
+  let state = 'play'; // 'play' | 'pause' | 'next' | 'win' | 'gameover'
+
+  let P = [];           // platforms
+  let E = [];           // enemies (slime & bat)
+  let S = [];           // stars
+  let M = [];           // bounce mushrooms
+  let B = [];           // Sky Post Treasure Chests & brick blocks
+  let STAMPS = [];      // 3 Golden Stamps per adventure level
+  let HOURGLASSES = []; // +6s Hourglasses for Express Mail stages
+  let arrows = [];      // player attack & charge-shot projectiles
+  let drops = [];       // Red Riding Hood random magic apple drops (atk / heal / poison)
+  let cage = null;      // trapped companion rescue cage
+  let boss = null;      // Mega Man-style Boss
+  let bossShots = [];   // Boss projectiles & shockwaves
+  let fx = [];          // particles
+  let popups = [];      // floating texts
+  let trail = [];       // motion trail
+  let rings = [];       // double-jump shockwave rings
+  let ambient = [];     // dust / petals / fireflies
+
+  // Player state
+  let x = 80, y = 375, vx = 0, vy = 0;
+  let face = 1;
+  let ground = true, wasGround = true;
+  let grace = 6, buffer = 0;
+  let airJumps = 1;
+  let gliding = false;
+  let forcedBounce = false;
+  let skillCd = 0;
+  let chargeTime = 0;
+  let qChargeTime = 0;
+  let dashTimer = 0, dashCd = 0;
+  let groundPound = 0, poundPause = 0;
+  let starPower = 0;
+  let atkBuffTimer = 0;
+  let workshopOpen = false;
+  let mapOpen = false;
+  let wsCharTab = 0;
+  let timeLeft = 0;
+  let timeOutLose = false;
+  let bossWave = 1;
+  let godMode = false;
+  let bambooMode = false;
+  let cheatBuf = '';
+  let hp = 3, maxHp = 3;
+  let invuln = 0;
+  let respawnX = 80, respawnY = 375;
+  let checkpointReached = false;
+  let checkpointPos = null;
+  let squashX = 1, squashY = 1;
+  let attackAnim = 0, spinAnim = 0, hurtAnim = 0;
+  let ridingPlat = null;
+
+  // Camera & Juice
+  let cam = 0;
+  let shake = 0;
+  let hitStop = 0;
+  let t = 0;
+  let levelTicks = 0;
+
+  // Scoring & Progress
+  let levelStars = 0, levelMaxStars = 0;
+  let totalCollected = 0;
+  let combo = 0, comboTimer = 0;
+  let goal = 2500, goalY = 345;
+  let lastRank = 'A';
+
+  for (let i = 0; i < 34; i++) {
+    ambient.push({
+      x: Math.random() * W,
+      y: Math.random() * 440,
+      r: 1.2 + Math.random() * 2.4,
+      s: 0.14 + Math.random() * 0.38,
+      p: Math.random() * Math.PI * 2
+    });
+  }
+
+  // === Character Switching (Rescue-to-Unlock) & Badge Workshop ===
+  function refreshCharButtons() {
+    const icons = ['🦊 狐狸', '🏹 獵人', '🧣 小紅帽'];
+    charBtns.forEach((btn, i) => {
+      const unlocked = isCharUnlocked(i);
+      btn.classList.toggle('selected', i === charIdx);
+      btn.classList.toggle('locked', !unlocked);
+      btn.textContent = unlocked ? icons[i] : `🔒 ${icons[i].slice(2).trim()}`;
+    });
+  }
+
+  function updateSkillButtonLabel() {
+    skillBtn.textContent = CHAR_INFO[charIdx].btnText;
+    if (charIdx === 1) {
+      dashBtn.textContent = '⚡ 衝刺';
+      dashBtn.style.opacity = '1';
+      dashBtn.title = '森林獵人專屬衝刺 (Shift / D / X)';
+    } else if (charIdx === 0) {
+      dashBtn.textContent = '🦊 二段跳';
+      dashBtn.style.opacity = '0.45';
+      dashBtn.title = '小狐狸無衝刺，請用 Space 施展專屬二段跳';
+    } else {
+      dashBtn.textContent = '🧣 無衝刺';
+      dashBtn.style.opacity = '0.45';
+      dashBtn.title = '小紅帽為一段跳（空中按住跳躍滑翔），無衝刺';
+    }
+  }
+
+  function cycleBossWeapon() {
+    if (progData.bossWeapons.length <= 1) {
+      addPopup(x, y - 64, progData.bossWeapons.length === 0 ? '擊敗 06 / 07 頭目解鎖 Boss 武器！' : '擊敗另一位頭目解鎖第 2 把武器！', '#f0abfc');
+      return;
+    }
+    const idx = progData.bossWeapons.indexOf(progData.activeBossWeapon);
+    progData.activeBossWeapon = progData.bossWeapons[(idx + 1) % progData.bossWeapons.length];
+    saveProg();
+    AudioEngine.switchChar();
+    const labelW = progData.activeBossWeapon === 'moonClaw' ? '🌙 切換 Boss 武器：銀月狼爪斬 (克史萊姆王)' : '🟣 切換 Boss 武器：王者紫晶波 (克月夜狼王)';
+    addPopup(x, y - 66, labelW, progData.activeBossWeapon === 'moonClaw' ? '#93c5fd' : '#e0aaff');
+    if (workshopOpen) renderWorkshop();
+  }
+
+  function fireBossWeapon(charged = false) {
+    if (state !== 'play') return;
+    if (progData.bossWeapons.length === 0) {
+      addPopup(x, y - 64, '擊敗 06 史萊姆王 / 07 月夜狼王解鎖 Q 鍵武器！', '#f0abfc');
+      return;
+    }
+    if (!charged && skillCd > 0) return;
+    const wep = progData.bossWeapons.includes(progData.activeBossWeapon)
+      ? progData.activeBossWeapon
+      : progData.bossWeapons[0];
+
+    skillCd = charged ? 18 : 24;
+    attackAnim = charged ? 18 : 16;
+    const atkMult = atkBuffTimer > 0 ? 2 : 1;
+
+    if (wep === 'moonClaw') {
+      // 🌙 Wolf King Boss Weapon: Giant Piercing Silver Crescent Slash (2x Weakness vs Slime King!)
+      AudioEngine.moonSlash();
+      shake = Math.max(shake, charged ? 8 : 5);
+      arrows.push({
+        kind: 'moonClaw',
+        x: x + face * 24,
+        y: y - 30,
+        vx: face * (charged ? 15.6 : 13.8),
+        vy: 0,
+        grav: 0,
+        rot: 0,
+        spin: 0,
+        life: charged ? 72 : 62,
+        face,
+        charge: 2,
+        dmg: (charged ? 5 : 3) * atkMult,
+        pierce: true,
+        scale: charged ? 2.0 : 1.55,
+        hitIds: new Set()
+      });
+      squashX = 1.28;
+      squashY = 0.8;
+      burst(x + face * 22, y - 30, ['#93c5fd', '#e0f2fe', '#ffffff'], charged ? 18 : 14);
+      addPopup(x + face * 18, y - 64, charged ? '🌙 極光狼爪斬！' : '🌙 銀月狼爪斬！', '#93c5fd');
+      return;
+    }
+
+    // 🟣 Slime King Boss Weapon: Applies Slime Slow; Long-Press Q adds DISPEL (removes Boss Buffs / Berserk!)
+    AudioEngine.chargeFire(charged ? 2 : 1);
+    shake = Math.max(shake, charged ? 8 : 4);
+    const count = charged ? 5 : 3;
+    for (let i = 0; i < count; i++) {
+      const spread = i - (count - 1) / 2;
+      arrows.push({
+        kind: 'slimeWave',
+        x: x + face * 18,
+        y: y - 28,
+        vx: face * ((charged ? 8.8 : 7.6) + Math.abs(spread) * 1.0) + spread * 1.15,
+        vy: (charged ? -4.8 : -4.2) - Math.abs(spread) * 0.85,
+        grav: 0.34,
+        bounces: charged ? 4 : 3,
+        rot: 0,
+        spin: face * 0.25,
+        life: charged ? 105 : 88,
+        face,
+        charge: charged ? 2 : 1,
+        dmg: (charged ? 3 : 2) * atkMult,
+        pierce: charged,
+        slow: true,
+        dispel: charged,
+        scale: charged ? 1.48 : 1.15,
+        hitIds: new Set()
+      });
+    }
+    squashX = 1.26;
+    squashY = 0.8;
+    burst(x + face * 18, y - 28, charged ? ['#5eead4', '#c084fc', '#ffe066', '#ffffff'] : ['#c084fc', '#ffe066', '#ffffff'], charged ? 18 : 12);
+    addPopup(x + face * 16, y - 64, charged ? '✨ 淨化黏液波（遲緩＋消Buff）！' : '🟣 史萊姆黏液波（遲緩）！', charged ? '#7ef7d4' : '#e0aaff');
+  }
+
+  function releaseQCharge() {
+    if (state === 'play' && progData.bossWeapons.length > 0) {
+      const req = hasBadge('fastCharge') ? 20 : 30;
+      if (qChargeTime >= req) fireBossWeapon(true);
+    }
+    qChargeTime = 0;
+  }
+
+  function setCharacter(idx, silent = false) {
+    const target = (idx + 3) % 3;
+    if (!isCharUnlocked(target)) {
+      if (!silent) {
+        const rescueLvl = target === 1 ? '01 晨光草原' : '02 蜜桃峽谷';
+        addPopup(x, y - 66, `🔒 需先於「${rescueLvl}」解救此夥伴！`, '#ffd166');
+        AudioEngine.click();
+      }
+      return;
+    }
+    charIdx = target;
+    maxHp = getCharMaxHp(charIdx);
+    hp = Math.min(hp, maxHp);
+    refreshCharButtons();
+    updateSkillButtonLabel();
+    squashX = 0.8;
+    squashY = 1.24;
+    if (!silent) {
+      AudioEngine.switchChar();
+      const burstCols = [
+        ['#ff944d', '#fff3c4', '#ffffff'],
+        ['#74c69d', '#ffd166', '#ffffff'],
+        ['#ff5964', '#ffe5ec', '#ffffff']
+      ][charIdx];
+      burst(x, y - 28, burstCols, 14);
+      addPopup(x, y - 66, `${CHAR_INFO[charIdx].name} · ${CHAR_INFO[charIdx].short}`, CHAR_INFO[charIdx].col);
+    }
+  }
+
+  function cycleNextUnlockedChar() {
+    if (progData.unlockedChars.length <= 1) {
+      addPopup(x, y - 66, '🔒 解救更多夥伴後可按 C 切換！', '#ffd166');
+      return;
+    }
+    const pos = progData.unlockedChars.indexOf(charIdx);
+    const nextIdx = progData.unlockedChars[(pos + 1) % progData.unlockedChars.length];
+    setCharacter(nextIdx);
+  }
+
+  function renderWorkshop() {
+    wsBank.textContent = `★ ${progData.starBank} 星幣`;
+    const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽'];
+    wsTabs.innerHTML = '';
+    names.forEach((nm, i) => {
+      const btn = document.createElement('button');
+      const unlocked = isCharUnlocked(i);
+      btn.style.height = '30px';
+      btn.style.fontSize = '12.5px';
+      btn.textContent = unlocked ? nm : `🔒 ${nm.slice(2).trim()} (待解救)`;
+      if (wsCharTab === i) {
+        btn.style.background = 'linear-gradient(180deg,#ffd16e,#f5a638)';
+        btn.style.color = '#192235';
+      }
+      btn.onclick = () => { wsCharTab = i; renderWorkshop(); };
+      wsTabs.appendChild(btn);
+    });
+
+    wsGrid.innerHTML = '';
+    const unlocked = isCharUnlocked(wsCharTab);
+    const owned = progData.ownedBadges[wsCharTab] || [];
+    const eq = progData.equippedBadges[wsCharTab] || [];
+
+    BADGE_DEFS.forEach(bd => {
+      const card = document.createElement('div');
+      const isOwned = owned.includes(bd.id);
+      const isEq = eq.includes(bd.id);
+      card.className = 'badge-item' + (isEq ? ' equipped' : '');
+
+      const top = document.createElement('div');
+      top.className = 'badge-top';
+      top.innerHTML = `<span>${bd.name}</span><span style="color:${isEq ? '#7ef7d4' : '#ffe066'}">${isEq ? '已裝備' : (isOwned ? '已擁有' : `★ ${bd.cost}`)}</span>`;
+
+      const desc = document.createElement('div');
+      desc.className = 'badge-desc';
+      desc.textContent = bd.desc;
+
+      const act = document.createElement('button');
+      act.style.height = '28px';
+      act.style.fontSize = '12px';
+      act.style.marginTop = '3px';
+      if (!unlocked) {
+        act.textContent = '🔒 尚未解救此角色';
+        act.disabled = true;
+        act.style.opacity = '0.5';
+      } else if (isOwned) {
+        act.textContent = isEq ? '卸下徽章' : '裝備徽章';
+        act.onclick = () => {
+          const list = progData.equippedBadges[wsCharTab] || [];
+          progData.equippedBadges[wsCharTab] = isEq ? list.filter(id => id !== bd.id) : [...list, bd.id];
+          if (wsCharTab === charIdx) {
+            const newMax = getCharMaxHp(charIdx);
+            if (newMax > maxHp) hp += (newMax - maxHp);
+            maxHp = newMax;
+            hp = Math.min(hp, maxHp);
+          }
+          saveProg();
+          AudioEngine.click();
+          renderWorkshop();
+        };
+      } else {
+        act.textContent = progData.starBank >= bd.cost ? `花費 ★ ${bd.cost} 解鎖並裝備` : `星幣不足（需 ★ ${bd.cost}）`;
+        act.disabled = progData.starBank < bd.cost;
+        act.style.opacity = act.disabled ? '0.5' : '1';
+        act.onclick = () => {
+          if (progData.starBank < bd.cost) return;
+          progData.starBank -= bd.cost;
+          progData.ownedBadges[wsCharTab] = [...owned, bd.id];
+          progData.equippedBadges[wsCharTab] = [...eq, bd.id];
+          if (wsCharTab === charIdx) {
+            const newMax = getCharMaxHp(charIdx);
+            if (newMax > maxHp) hp += (newMax - maxHp);
+            maxHp = newMax;
+          }
+          saveProg();
+          AudioEngine.starPower();
+          renderWorkshop();
+        };
+      }
+      card.append(top, desc, act);
+      wsGrid.appendChild(card);
+    });
+
+    const hasSlime = progData.bossWeapons.includes('slimeWave');
+    const hasMoon = progData.bossWeapons.includes('moonClaw');
+    if (!hasSlime && !hasMoon) {
+      wsWeaponBar.innerHTML = `<span><b>🟣🌙 Boss 奪取武器：</b>尚未取得（擊敗 <b>06 史萊姆王</b> 或 <b>07 月夜狼王</b> 解鎖，按 <b>Q</b> 直接施放、<b>E</b> 切換！）</span>`;
+    } else {
+      const activeW = progData.bossWeapons.includes(progData.activeBossWeapon) ? progData.activeBossWeapon : progData.bossWeapons[0];
+      const desc = activeW === 'moonClaw'
+        ? `<b>🌙 目前 Q 鍵武器：銀月狼爪斬</b>（穿透月刃・克制 👑 史萊姆王！）`
+        : `<b>🟣 目前 Q 鍵武器：史萊姆黏液波</b>（命中遲緩・<b>長按 Q 消除狂暴 Buff</b>・克制 🐺 月夜狼王！）`;
+      wsWeaponBar.innerHTML = `<span>${desc}</span>`;
+      if (hasSlime && hasMoon) {
+        const sw = document.createElement('button');
+        sw.style.height = '28px';
+        sw.style.fontSize = '12px';
+        sw.textContent = '🔄 切換 Boss 武器 (E)';
+        sw.onclick = () => cycleBossWeapon();
+        wsWeaponBar.appendChild(sw);
+      }
+    }
+  }
+
+  function getTotalStamps() {
+    let total = 0;
+    Object.values(progData.stamps || {}).forEach(arr => {
+      if (Array.isArray(arr)) total += arr.filter(Boolean).length;
+    });
+    return total;
+  }
+
+  function renderWorldMap() {
+    mapStampCount.textContent = `🎫 ${getTotalStamps()} / 15 金色郵票`;
+    mapGrid.innerHTML = '';
+    const tags = [
+      '🌿 自由選區 · 解救 🏹 獵人',
+      '🍑 自由選區 · 解救 🧣 小紅帽',
+      '🌲 自由選區 · 森林崩落陷阱地',
+      '⚡ 限時加急快遞 (45s)',
+      '✨ 最終要塞 · 綜合機關',
+      '👑 Boss 1 · 奪取 🟣 紫晶波',
+      '🐺 Boss 2 · 森林陷阱＋奪取 🌙 狼爪斬',
+      '⚔️ 通關挑戰 · 史萊姆王 → 月夜狼王'
+    ];
+    LEVELS.forEach((lvlCfg, idx) => {
+      const card = document.createElement('button');
+      card.className = 'map-node'
+        + (idx === level ? ' current' : '')
+        + (lvlCfg.bossArena ? ' boss-node' : '');
+      const rec = bestData[idx];
+      const stArr = (progData.stamps && progData.stamps[idx]) || [false, false, false];
+      const stCount = stArr.filter(Boolean).length;
+      const stText = lvlCfg.stamps ? `🎫 ${stCount}/3` : (lvlCfg.bossRush ? '⚔️ 2 Rounds' : '👑 Boss');
+      const rankHtml = rec
+        ? `<span class="rank-pill">評等 ${rec.rank} · ${rec.sec}s</span>`
+        : `<span style="font-size:11px;color:#7c93b5;">尚未通關</span>`;
+      card.innerHTML = `
+        <div class="map-node-top">
+          <span>0${idx + 1} ${lvlCfg.name}</span>
+          ${rankHtml}
+        </div>
+        <div class="map-node-sub">
+          <span>${tags[idx] || ''}</span>
+          <span style="color:#ffe066;font-weight:700;">${stText}</span>
+        </div>`;
+      card.onclick = () => {
+        AudioEngine.unlock();
+        AudioEngine.click();
+        toggleWorldMap(false);
+        init(idx);
+      };
+      mapGrid.appendChild(card);
+    });
+  }
+
+  function toggleWorldMap(forceState = null) {
+    if (workshopOpen) toggleWorkshop(false);
+    mapOpen = forceState !== null ? forceState : !mapOpen;
+    mapModal.classList.toggle('open', mapOpen);
+    if (mapOpen) {
+      K.clear();
+      chargeTime = 0;
+      renderWorldMap();
+      if (state === 'play') {
+        state = 'pause';
+        pauseBtn.textContent = '▶ 繼續';
+      }
+    } else if (state === 'pause') {
+      state = 'play';
+      pauseBtn.textContent = '❚❚ 暫停';
+    }
+    AudioEngine.click();
+  }
+
+  mapBtn.onclick = () => { AudioEngine.unlock(); toggleWorldMap(); mapBtn.blur(); };
+  mapCloseBtn.onclick = () => toggleWorldMap(false);
+
+  function toggleWorkshop(forceState = null) {
+    if (mapOpen) toggleWorldMap(false);
+    workshopOpen = forceState !== null ? forceState : !workshopOpen;
+    workshopModal.classList.toggle('open', workshopOpen);
+    if (workshopOpen) {
+      wsCharTab = charIdx;
+      K.clear();
+      chargeTime = 0;
+      renderWorkshop();
+      if (state === 'play') {
+        state = 'pause';
+        pauseBtn.textContent = '▶ 繼續';
+      }
+    } else if (state === 'pause') {
+      state = 'play';
+      pauseBtn.textContent = '❚❚ 暫停';
+    }
+    AudioEngine.click();
+  }
+
+  workshopBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(); workshopBtn.blur(); };
+  wsCloseBtn.onclick = () => toggleWorkshop(false);
+  wsUnlockAll.onclick = () => {
+    progData.unlockedChars = [0, 1, 2];
+    progData.starBank += 20;
+    if (!progData.bossWeapons.includes('slimeWave')) progData.bossWeapons.push('slimeWave');
+    if (!progData.bossWeapons.includes('moonClaw')) progData.bossWeapons.push('moonClaw');
+    saveProg();
+    refreshCharButtons();
+    updateSkillButtonLabel();
+    AudioEngine.starPower();
+    renderWorkshop();
+  };
+  wsResetProg.onclick = () => {
+    progData = {
+      unlockedChars: [0],
+      starBank: 0,
+      ownedBadges: { 0: [], 1: [], 2: [] },
+      equippedBadges: { 0: [], 1: [], 2: [] },
+      bossWeapons: [],
+      useBossWeapon: false,
+      stamps: {}
+    };
+    saveProg();
+    charIdx = 0;
+    maxHp = 3;
+    hp = 3;
+    wsCharTab = 0;
+    refreshCharButtons();
+    updateSkillButtonLabel();
+    renderWorkshop();
+    init(level);
+  };
+
+  charBtns.forEach(btn => {
+    btn.onclick = () => {
+      AudioEngine.unlock();
+      setCharacter(Number(btn.dataset.char));
+      btn.blur();
+    };
+  });
+
+  // === Level Initialization ===
+  function init(lvl = level) {
+    level = Math.max(0, Math.min(LEVELS.length - 1, lvl));
+    levelSelect.value = String(level);
+    const cfg = LEVELS[level];
+
+    P = [];
+    E = [];
+    S = [];
+    M = [];
+    B = [];
+    STAMPS = [];
+    HOURGLASSES = [];
+    arrows = [];
+    drops = [];
+    cage = null;
+    boss = null;
+    bossShots = [];
+    fx = [];
+    popups = [];
+    trail = [];
+    rings = [];
+    checkpointPos = null;
+    checkpointReached = false;
+
+    cfg.platforms.forEach((spec, idx) => {
+      const plat = {
+        idx,
+        baseX: spec.x,
+        baseY: spec.y,
+        x: spec.x,
+        y: spec.y,
+        prevX: spec.x,
+        prevY: spec.y,
+        w: spec.w,
+        type: spec.type || 'solid',
+        range: spec.range || 0,
+        speed: spec.speed || 0.025,
+        phase: idx * 1.1,
+        cloudState: 'solid', // 'solid' | 'shaking' | 'gone'
+        cloudTimer: 0,
+        trapState: 'solid',  // 'solid' | 'shaking' | 'falling' | 'respawn'
+        trapTimer: 0,
+        trapVy: 0,
+        props: []
+      };
+
+      // Decorative flowers & grass tufts
+      for (let px = 26; px < spec.w - 32; px += 46) {
+        const seed = (idx * 31 + px * 17 + level * 13) % 10;
+        if (seed < 5) {
+          plat.props.push({ type: 'flower', dx: px, col: ['#fff7b2', '#ff9ebb', '#9be7ff'][seed % 3], phase: px * 0.1 });
+        } else if (seed < 8) {
+          plat.props.push({ type: 'tuft', dx: px, phase: px * 0.1 });
+        }
+      }
+
+      P.push(plat);
+
+      if (spec.star) {
+        S.push({
+          platIdx: idx,
+          ox: spec.star[0],
+          oy: spec.star[1],
+          x: spec.x + spec.star[0],
+          y: spec.y + spec.star[1],
+          taken: false
+        });
+      }
+
+      // Bonus floating star above mushrooms or checkpoints for rewarding exploration
+      if (spec.mushroom) {
+        M.push({
+          platIdx: idx,
+          ox: spec.mushroom,
+          x: spec.x + spec.mushroom,
+          y: spec.y,
+          bounceAnim: 0
+        });
+        S.push({
+          platIdx: idx,
+          ox: spec.mushroom,
+          oy: -155,
+          x: spec.x + spec.mushroom,
+          y: spec.y - 155,
+          taken: false
+        });
+      }
+
+      if (spec.checkpoint) {
+        checkpointPos = { platIdx: idx, x: spec.x + 65, y: spec.y };
+      }
+
+      if (typeof spec.slime === 'number') {
+        E.push({
+          kind: 'slime',
+          platIdx: idx,
+          x: spec.x + spec.w * spec.slime,
+          y: spec.y,
+          l: spec.x + 36,
+          r: spec.x + spec.w - 30,
+          d: 1,
+          dead: false
+        });
+      }
+
+      if (spec.bat) {
+        E.push({
+          kind: 'bat',
+          baseX: spec.x + spec.bat[0],
+          baseY: spec.y + spec.bat[1],
+          x: spec.x + spec.bat[0],
+          y: spec.y + spec.bat[1],
+          rangeX: 72,
+          phase: idx * 1.4,
+          d: 1,
+          dead: false
+        });
+      }
+
+      if (spec.goal) {
+        goal = cfg.bossArena ? 480 : (spec.x + spec.w - 92);
+        goalY = spec.y;
+      }
+    });
+
+    // Load Mario-style [?] Question Blocks & Bricks
+    (cfg.blocks || []).forEach(b => {
+      B.push({
+        x: b.x,
+        y: b.y,
+        w: 38,
+        h: 36,
+        kind: b.kind || 'brick',
+        reward: b.reward || 'stars',
+        hit: false,
+        broken: false,
+        bump: 0
+      });
+    });
+
+    // Spawn Companion Rescue Cage if not yet rescued!
+    if (cfg.rescue && !isCharUnlocked(cfg.rescue.charIdx)) {
+      cage = {
+        charIdx: cfg.rescue.charIdx,
+        x: cfg.rescue.x,
+        y: cfg.rescue.y,
+        freed: false
+      };
+    }
+
+    // Load 3 Hidden Golden Stamps
+    const savedStamps = (progData.stamps && progData.stamps[level]) || [false, false, false];
+    (cfg.stamps || []).forEach((st, idx) => {
+      STAMPS.push({ idx, x: st.x, y: st.y, taken: Boolean(savedStamps[idx]) });
+    });
+
+    // Load Express Mail Time Hourglasses (+6s)
+    (cfg.hourglasses || []).forEach(hg => {
+      HOURGLASSES.push({ x: hg.x, y: hg.y, taken: false });
+    });
+    timeLeft = (cfg.timeLimit || 0) * 60;
+    timeOutLose = false;
+    bossWave = 1;
+
+    // Helper to create Boss (Slime King OR Moonlight Wolf King!)
+    function makeBoss(kind, roundLabel = '') {
+      if (kind === 'wolfKing') {
+        return {
+          kind: 'wolfKing',
+          name: roundLabel ? `🐺 ${roundLabel} · 月夜狼王` : '🐺 森林霸主 · 月夜狼王',
+          x: 760,
+          y: 398,
+          vx: 0,
+          vy: 0,
+          r: 48,
+          hp: 26,
+          maxHp: 26,
+          face: -1,
+          state: 'idle', // 'idle' | 'tele_slash' | 'tele_pounce' | 'pounce' | 'tele_dash' | 'dash'
+          timer: 48,
+          pattern: 0,
+          hurtFlash: 0,
+          dead: false
+        };
+      }
+      return {
+        kind: 'slimeKing',
+        name: roundLabel ? `👑 ${roundLabel} · 史萊姆大王` : '👑 郵件大盜 · 史萊姆王',
+        x: 750,
+        y: 398,
+        vx: 0,
+        vy: 0,
+        r: 46,
+        hp: roundLabel ? 20 : 24,
+        maxHp: roundLabel ? 20 : 24,
+        face: -1,
+        state: 'idle',
+        timer: 54,
+        pattern: 0,
+        hurtFlash: 0,
+        dead: false
+      };
+    }
+
+    if (cfg.bossArena) {
+      boss = makeBoss(cfg.bossKind || 'slimeKing', cfg.bossRush ? 'Round 1' : '');
+    }
+
+    levelStars = 0;
+    levelMaxStars = S.length + B.filter(b => b.kind === 'q' && b.reward === 'stars').length * 3;
+    combo = 0;
+    comboTimer = 0;
+
+    x = cfg.bossArena ? 120 : 80;
+    y = P[0].y;
+    respawnX = x;
+    respawnY = P[0].y;
+    vx = 0;
+    vy = 0;
+    face = 1;
+    ground = wasGround = true;
+    ridingPlat = P[0];
+    grace = 6;
+    buffer = 0;
+    airJumps = 1;
+    gliding = false;
+    forcedBounce = false;
+    skillCd = 0;
+    chargeTime = 0;
+    qChargeTime = 0;
+    dashTimer = 0;
+    dashCd = 0;
+    groundPound = 0;
+    poundPause = 0;
+    starPower = 0;
+    atkBuffTimer = 0;
+    maxHp = getCharMaxHp(charIdx);
+    hp = maxHp;
+    invuln = 0;
+    squashX = squashY = 1;
+    attackAnim = spinAnim = hurtAnim = 0;
+    cam = 0;
+    shake = 0;
+    hitStop = 0;
+    levelTicks = 0;
+    state = 'play';
+    pauseBtn.textContent = '❚❚ 暫停';
+    refreshCharButtons();
+    updateSkillButtonLabel();
+  }
+
+  // === Particles & Popups ===
+  function burst(a, b, cols = ['#fff4a2', '#ffca57', '#ffffff'], count = 12) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+      const spd = 1.4 + Math.random() * 4.4;
+      fx.push({
+        x: a,
+        y: b,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 2.1,
+        life: 24 + Math.random() * 12,
+        max: 36,
+        size: 3 + Math.random() * 3.8,
+        col: cols[i % cols.length]
+      });
+    }
+  }
+
+  function addPopup(px, py, text, col = '#ffe680') {
+    popups.push({ x: px, y: py, text, col, life: 48, max: 48 });
+  }
+
+  function spawnRandomAppleDrop(px, py, dirFace) {
+    const r = Math.random();
+    const kind = r < 0.45 ? 'atk' : (r < 0.8 ? 'heal' : 'poison');
+    drops.push({
+      kind,
+      x: px,
+      y: py,
+      vx: dirFace * (2.6 + Math.random() * 1.4),
+      vy: -5.8,
+      age: 0,
+      life: 440,
+      max: 440
+    });
+    const labelMap = {
+      atk: ['🍎 掉落力量蘋果！', '#ff9f43'],
+      heal: ['🍏 掉落治癒蘋果！', '#6ee7b7'],
+      poison: ['☠️ 掉落劇毒蘋果！小心！', '#c084fc']
+    };
+    addPopup(px, py - 24, labelMap[kind][0], labelMap[kind][1]);
+  }
+
+  // === Mega Man Attack / Charge Shot (A Key) & Dash (Shift) ===
+  function fireShot(chargeLvl = 0) {
+    if (state !== 'play') return;
+    if (chargeLvl === 0 && skillCd > 0) return;
+
+    attackAnim = chargeLvl > 0 ? 18 : (charIdx === 1 ? 9 : 14);
+    skillCd = chargeLvl > 0 ? 14 : (charIdx === 1 ? 10 : (charIdx === 0 ? 18 : 20));
+    const atkMult = atkBuffTimer > 0 ? 2 : 1;
+    const baseDmg = (chargeLvl === 2 ? 4 : (chargeLvl === 1 ? 2 : 1)) * atkMult;
+    const pierce = chargeLvl >= 2;
+    const scale = chargeLvl === 2 ? 1.85 : (chargeLvl === 1 ? 1.38 : 1);
+
+    if (chargeLvl >= 2) {
+      shake = Math.max(shake, 7);
+      AudioEngine.chargeFire(2);
+    } else if (chargeLvl === 1) {
+      shake = Math.max(shake, 3);
+      AudioEngine.chargeFire(1);
+    } else {
+      AudioEngine.shoot();
+    }
+
+    if (charIdx === 0) {
+      // 🦊 Fox: Long-press A massively boosts damage (Lv.1 = 3 dmg, Lv.2 = 6 dmg!)
+      const foxDmg = (chargeLvl >= 2 ? 6 : (chargeLvl === 1 ? 3 : 1)) * atkMult;
+      const foxScale = chargeLvl >= 2 ? 2.2 : (chargeLvl === 1 ? 1.55 : 1);
+      if (chargeLvl >= 2) {
+        shake = Math.max(shake, 10);
+        addPopup(x + face * 18, y - 66, `🔥 超高傷飛信 (${foxDmg})!`, '#ff9f43');
+      } else if (chargeLvl === 1) {
+        addPopup(x + face * 16, y - 60, `⚡ 強化飛信 (${foxDmg})`, '#67e8f9');
+      }
+      arrows.push({
+        kind: 'mail',
+        x: x + face * 20,
+        y: y - 28,
+        vx: face * (chargeLvl >= 2 ? 14.2 : (chargeLvl === 1 ? 11.8 : 9.8)),
+        vy: chargeLvl > 0 ? 0 : -0.22,
+        grav: chargeLvl > 0 ? 0 : 0.015,
+        rot: 0,
+        spin: face * (chargeLvl >= 2 ? 0.38 : 0.24),
+        life: chargeLvl >= 2 ? 72 : 54,
+        face,
+        charge: chargeLvl,
+        dmg: foxDmg,
+        pierce,
+        scale: foxScale,
+        hitIds: new Set()
+      });
+      squashX = 1.28;
+      squashY = 0.78;
+      burst(x + face * 18, y - 28, chargeLvl >= 2 ? ['#ff5964', '#ffe066', '#ffffff'] : ['#ff944d', '#fff3c4', '#ffffff'], chargeLvl >= 2 ? 18 : (chargeLvl ? 12 : 7));
+    } else if (charIdx === 1) {
+      // 🏹 Hunter: Long-press A fires Triple Split Arrows (×3 fan spread!)
+      const angles = chargeLvl >= 1 ? [-0.22, 0, 0.22] : [0];
+      const spd = chargeLvl >= 2 ? 15.8 : (chargeLvl === 1 ? 13.8 : 12.2);
+      const arrowDmg = (chargeLvl >= 2 ? 3 : (chargeLvl === 1 ? 2 : 1)) * atkMult;
+      const arrowScale = chargeLvl >= 2 ? 1.48 : (chargeLvl === 1 ? 1.18 : 1);
+      if (chargeLvl >= 1) {
+        addPopup(x + face * 18, y - 64, chargeLvl >= 2 ? '🏹 貫穿分裂箭 ×3!' : '🏹 分裂箭 ×3!', '#7ef7d4');
+      }
+      for (const ang of angles) {
+        arrows.push({
+          kind: 'arrow',
+          x: x + face * 20,
+          y: y - 28,
+          vx: Math.cos(ang) * spd * face,
+          vy: Math.sin(ang) * spd + (chargeLvl === 0 ? -0.45 : 0),
+          grav: chargeLvl > 0 ? 0.01 : 0.035,
+          rot: 0,
+          spin: 0,
+          life: chargeLvl >= 2 ? 68 : 54,
+          face,
+          charge: chargeLvl,
+          dmg: arrowDmg,
+          pierce,
+          scale: arrowScale,
+          hitIds: new Set()
+        });
+      }
+      squashX = 1.2;
+      squashY = 0.86;
+      burst(x + face * 18, y - 28, chargeLvl >= 2 ? ['#7ef7d4', '#ffe066', '#ffffff'] : ['#b7e4c7', '#ffd166', '#ffffff'], chargeLvl ? 14 : 6);
+    } else if (charIdx === 2) {
+      // 🧣 Red Riding Hood: Parabolic bouncing apple (both normal & charged!) + random magic apple drop on charge
+      arrows.push({
+        kind: 'apple',
+        x: x + face * 18,
+        y: y - 30,
+        vx: face * (chargeLvl >= 2 ? 8.6 : (chargeLvl === 1 ? 8.1 : 7.6)),
+        vy: chargeLvl >= 2 ? -6.2 : (chargeLvl === 1 ? -5.8 : -5.4),
+        grav: 0.34,
+        bounces: chargeLvl >= 2 ? 3 : 2,
+        rot: 0,
+        spin: face * 0.26,
+        life: chargeLvl >= 2 ? 90 : 75,
+        face,
+        charge: chargeLvl,
+        dmg: baseDmg,
+        pierce,
+        scale,
+        hitIds: new Set()
+      });
+      if (chargeLvl >= 1) {
+        const dropChance = chargeLvl >= 2 ? 1.0 : 0.65;
+        if (Math.random() < dropChance) {
+          spawnRandomAppleDrop(x + face * 26, y - 34, face);
+        }
+      }
+      squashX = 1.2;
+      squashY = 0.85;
+      burst(x + face * 16, y - 30, chargeLvl >= 2 ? ['#ffe066', '#ff5964', '#ffffff'] : ['#ff5964', '#ffe5ec', '#ffd166'], chargeLvl ? 14 : 7);
+    }
+  }
+
+  function releaseCharge() {
+    if (state === 'play') {
+      const fast = hasBadge('fastCharge');
+      const lv2 = fast ? 36 : 58;
+      const lv1 = fast ? 15 : 24;
+      if (chargeTime >= lv2) fireShot(2);
+      else if (chargeTime >= lv1) fireShot(1);
+    }
+    chargeTime = 0;
+  }
+
+  function triggerDash() {
+    // Only Hunter (charIdx === 1) can Dash!
+    if (state !== 'play' || charIdx !== 1 || dashCd > 0) return;
+    dashTimer = 11;
+    dashCd = hasBadge('wingDash') ? 14 : 28;
+    groundPound = 0;
+    gliding = false;
+    vx = face * (hasBadge('wingDash') ? 11.4 : 10.4);
+    if (!ground) vy = Math.min(vy, 0.2);
+    squashX = 1.32;
+    squashY = 0.74;
+    AudioEngine.dash();
+    rings.push({ x: x - face * 8, y: y - 22, r: 6, maxR: 26, col: '#67e8f9', life: 12, max: 12 });
+    burst(x - face * 12, y - 16, ['#67e8f9', '#c7d2fe', '#ffffff'], 10);
+  }
+
+  function triggerGroundPound() {
+    if (bambooMode) return;
+    if (state !== 'play' || ground || groundPound > 0) return;
+    groundPound = 1;
+    poundPause = 7;
+    dashTimer = 0;
+    gliding = false;
+    vx = 0;
+    vy = 0;
+    spinAnim = 10;
+    AudioEngine.doubleJump();
+  }
+
+  function onGroundPoundLand(hitBlk = null) {
+    groundPound = 0;
+    poundPause = 0;
+    const mega = hasBadge('megaPound');
+    const radius = mega ? 175 : 115;
+    shake = Math.max(shake, mega ? 12 : 8);
+    squashX = 1.42;
+    squashY = 0.64;
+    AudioEngine.brickBreak();
+    rings.push({ x, y: y - 4, r: 12, maxR: radius, col: mega ? '#ff5964' : '#ffe066', life: 18, max: 18 });
+    burst(x, y - 6, ['#ffe066', '#ff944d', '#ffffff'], mega ? 22 : 14);
+    addPopup(x, y - 58, mega ? '💥 超級震波！' : '⬇ 重擊！', '#ffe066');
+
+    if (hitBlk) hitBlock(hitBlk);
+
+    // Shockwave blasts nearby enemies!
+    for (const e of E) {
+      if (e.dead) continue;
+      const ey = e.kind === 'slime' ? e.y - 15 : e.y;
+      if (Math.hypot(x - e.x, (y - 10) - ey) < radius) {
+        defeatEnemy(e, false);
+      }
+    }
+
+    // Rescue cage within shockwave!
+    if (cage && !cage.freed && Math.hypot(x - cage.x, y - cage.y) < radius) {
+      freeCompanion();
+    }
+
+    // Nearby Boss takes shockwave damage!
+    if (boss && !boss.dead && Math.hypot(x - boss.x, y - boss.y) < radius + boss.r * 0.5) {
+      damageBoss(mega ? 3 : 2, false);
+    }
+  }
+
+  function freeCompanion() {
+    if (!cage || cage.freed) return;
+    cage.freed = true;
+    const ci = cage.charIdx;
+    if (!progData.unlockedChars.includes(ci)) {
+      progData.unlockedChars.push(ci);
+      progData.unlockedChars.sort((a, b) => a - b);
+      saveProg();
+    }
+    refreshCharButtons();
+    shake = 8;
+    AudioEngine.clear(false);
+    burst(cage.x, cage.y - 34, [CHAR_INFO[ci].col, '#ffe066', '#ffffff'], 28);
+    rings.push({ x: cage.x, y: cage.y - 30, r: 10, maxR: 70, col: '#ffe066', life: 22, max: 22 });
+    addPopup(cage.x, cage.y - 78, `🎉 解救 ${CHAR_INFO[ci].name}！按 ${ci + 1} 切換`, '#7ef7d4');
+  }
+
+  function hitBlock(b) {
+    if (b.broken) return;
+    if (b.kind === 'brick') {
+      b.broken = true;
+      shake = Math.max(shake, 4);
+      AudioEngine.brickBreak();
+      burst(b.x + b.w / 2, b.y + b.h / 2, ['#c46a45', '#8c3f26', '#ffd6a5'], 14);
+      addPopup(b.x + b.w / 2, b.y - 8, 'SMASH!', '#ffb770');
+      return;
+    }
+    if (b.kind === 'q' && !b.hit) {
+      b.hit = true;
+      b.bump = 1;
+      AudioEngine.blockHit();
+      const cx = b.x + b.w / 2, cy = b.y - 10;
+      if (b.reward === 'stars') {
+        levelStars += 3;
+        progData.starBank += 3;
+        saveProg();
+        burst(cx, cy, ['#ffe66d', '#ffb703', '#ffffff'], 16);
+        addPopup(cx, cy - 12, '★ +3 郵政寶箱！', '#ffe66d');
+      } else if (b.reward === 'heart') {
+        if (hp < maxHp) {
+          hp++;
+          addPopup(cx, cy - 12, '♥ 回復 +1', '#ff758f');
+        } else {
+          levelStars += 2;
+          progData.starBank += 2;
+          saveProg();
+          addPopup(cx, cy - 12, '滿血獎勵 ★ +2', '#ffe66d');
+        }
+        burst(cx, cy, ['#ff5964', '#ffc2d1', '#ffffff'], 16);
+      } else if (b.reward === 'starman') {
+        starPower = 480;
+        AudioEngine.starPower();
+        burst(cx, cy, ['#ff5964', '#ffe066', '#5eead4', '#a78bfa', '#ffffff'], 24);
+        addPopup(cx, cy - 14, '✨ 無敵星光 8s！', '#7ef7d4');
+      }
+    } else if (b.kind === 'q') {
+      b.bump = 0.55;
+    }
+  }
+
+  function damageBoss(dmg, stomped = false, weaponKind = '', opts = null) {
+    if (!boss || boss.dead) return;
+    // Mega Man Elemental Weakness System!
+    const isWeakness = (boss.kind === 'wolfKing' && weaponKind === 'slimeWave')
+      || (boss.kind === 'slimeKing' && weaponKind === 'moonClaw');
+    const finalDmg = isWeakness ? dmg * 2 : dmg;
+
+    boss.hp = Math.max(0, boss.hp - finalDmg);
+    boss.hurtFlash = 10;
+    hitStop = (finalDmg >= 3 || isWeakness) ? 5 : 3;
+    shake = Math.max(shake, (finalDmg >= 3 || isWeakness) ? 10 : 6);
+    AudioEngine.bossHit();
+    burst(boss.x, boss.y - boss.r, isWeakness ? ['#7ef7d4', '#ffe066', '#ffffff'] : ['#ffd166', '#c084fc', '#ffffff'], 12 + finalDmg * 2);
+    const hitText = isWeakness ? `💥 弱點克制 -${finalDmg}!` : (stomped ? `踩頭 -${finalDmg}!` : `-${finalDmg}`);
+    addPopup(boss.x, boss.y - boss.r * 2 - 12, hitText, isWeakness ? '#7ef7d4' : (finalDmg >= 3 ? '#ffe066' : '#f0abfc'));
+
+    // Slime King Weapon Effects: Sticky Slime Slow + Long-Press DISPEL Buff!
+    if (opts && opts.slow && boss.hp > 0) {
+      boss.slowTimer = Math.max(boss.slowTimer || 0, opts.dispel ? 300 : 240);
+      addPopup(boss.x, boss.y - boss.r * 2 - 34, '🐌 黏液遲緩！', '#d8b4fe');
+    }
+    if (opts && opts.dispel && boss.hp > 0) {
+      const hadBuff = (boss.berserkTimer || 0) > 0
+        || boss.hp <= boss.maxHp / 2
+        || boss.state === 'tele_berserk'
+        || boss.state === 'berserk_dash'
+        || boss.state === 'berserk_leap';
+      boss.berserkTimer = 0;
+      boss.dispelledTimer = 360; // Suppresses rage/berserk buffs for 6s!
+      rings.push({ x: boss.x, y: boss.y - boss.r, r: 14, maxR: 115, col: '#5eead4', life: 20, max: 20 });
+      burst(boss.x, boss.y - boss.r, ['#5eead4', '#c084fc', '#ffffff'], 24);
+      if (boss.state === 'tele_berserk' || boss.state === 'berserk_dash' || boss.state === 'berserk_leap') {
+        boss.state = 'idle';
+        boss.vx = 0;
+        boss.vy = 0;
+        boss.y = P[0].y;
+        boss.timer = 65;
+      }
+      addPopup(boss.x, boss.y - boss.r * 2 - 56, hadBuff ? '✨ 血月狂暴已解除！' : '✨ 淨化壓制！(6s 無法狂暴)', '#7ef7d4');
+    }
+
+    if (stomped) {
+      vy = -13.6;
+      forcedBounce = true;
+      airJumps = 1;
+      squashX = 0.72;
+      squashY = 1.32;
+    }
+
+    if (boss.hp <= 0) {
+      // Boss Rush: Round 1 (Slime King) -> Round 2 (Moonlight Wolf King!)
+      if (LEVELS[level].bossRush && bossWave === 1) {
+        bossWave = 2;
+        bossShots = [];
+        shake = 16;
+        hitStop = 6;
+        if (hp < maxHp) hp++;
+        AudioEngine.wolfHowl();
+        burst(boss.x, boss.y - 40, ['#93c5fd', '#ffd166', '#c084fc', '#ffffff'], 36);
+        addPopup(boss.x, boss.y - 96, '🐺 Round 2：月夜狼王降臨！(回血 +1♥)', '#93c5fd');
+        boss = {
+          kind: 'wolfKing',
+          name: '🐺 Round 2 · 月夜狼王',
+          x: 760,
+          y: 398,
+          vx: 0,
+          vy: 0,
+          r: 48,
+          hp: 26,
+          maxHp: 26,
+          face: -1,
+          state: 'idle',
+          timer: 42,
+          pattern: 0,
+          hurtFlash: 0,
+          dead: false
+        };
+        return;
+      }
+
+      const defeatedKind = boss.kind;
+      boss.dead = true;
+      bossShots = [];
+      shake = 18;
+      hitStop = 8;
+      const unlockWep = defeatedKind === 'wolfKing' ? 'moonClaw' : 'slimeWave';
+      const firstGet = !progData.bossWeapons.includes(unlockWep);
+      if (firstGet) {
+        progData.bossWeapons.push(unlockWep);
+        progData.activeBossWeapon = unlockWep;
+        saveProg();
+      }
+      AudioEngine.bossDefeat();
+      burst(boss.x, boss.y - 40, ['#ff5964', '#ffd166', '#5eead4', '#93c5fd', '#ffffff'], 42);
+      const getMsg = defeatedKind === 'wolfKing'
+        ? (firstGet ? '🌙 WEAPON GET! 按 Q 施放銀月狼爪斬' : '🐺 月夜狼王擊敗！')
+        : (firstGet ? '🟣 WEAPON GET! 按 Q 施放王者紫晶波' : '👑 史萊姆大王擊敗！');
+      addPopup(boss.x, boss.y - 96, getMsg, '#ffe066');
+      addPopup(goal, goalY - 120, '✉ 皇家郵筒降臨！', '#7ef7d4');
+    }
+  }
+
+  function performDoubleJump() {
+    vy = -11.8;
+    airJumps--;
+    gliding = false;
+    spinAnim = 18;
+    squashX = 0.74;
+    squashY = 1.3;
+    AudioEngine.doubleJump();
+    const ringCol = CHAR_INFO[charIdx].col;
+    rings.push({ x, y: y - 4, r: 8, maxR: 34, col: ringCol, life: 16, max: 16 });
+    burst(x, y - 6, [ringCol, '#fff5cc', '#ffffff'], 11);
+  }
+
+  function action(k) {
+    AudioEngine.unlock();
+    if (state === 'win') { totalCollected = 0; init(0); return; }
+    if (state === 'gameover') { init(level); return; }
+    if (state === 'next') { init(level + 1); return; }
+    if (state === 'pause') { togglePause(); return; }
+
+    if (k === 'j') {
+      // Only Fox (charIdx === 0) has Double Jump!
+      if (!ground && grace <= 0 && charIdx === 0 && airJumps > 0) {
+        performDoubleJump();
+      } else {
+        buffer = 8;
+      }
+    }
+    if (k === 's') {
+      fireShot(0);
+    }
+    if (k === 'd') {
+      triggerDash();
+    }
+    if (k === 'p') {
+      triggerGroundPound();
+    }
+    K.add(k);
+  }
+
+  function togglePause() {
+    if (state === 'play' || state === 'pause') {
+      state = state === 'play' ? 'pause' : 'play';
+      pauseBtn.textContent = state === 'pause' ? '▶ 繼續' : '❚❚ 暫停';
+      K.clear();
+      AudioEngine.click();
+    }
+  }
+
+  function toggleGodMode(forceVal = null) {
+    godMode = forceVal !== null ? Boolean(forceVal) : !godMode;
+    if (godMode) {
+      hp = maxHp;
+      AudioEngine.starPower();
+      burst(x, y - 32, ['#ff5964', '#ffc2d1', '#ffe066', '#ffffff'], 24);
+      rings.push({ x, y: y - 28, r: 10, maxR: 64, col: '#ff758f', life: 22, max: 22 });
+      addPopup(x, y - 74, '💖 鎖血模式 ON（不失血！）', '#ff8fa3');
+    } else {
+      AudioEngine.click();
+      addPopup(x, y - 74, '💔 鎖血模式 OFF', '#9eb5d4');
+    }
+  }
+
+  function toggleBambooMode(forceVal = null) {
+    bambooMode = forceVal !== null ? Boolean(forceVal) : !bambooMode;
+    if (bambooMode) {
+      groundPound = 0;
+      vy = -3.5;
+      AudioEngine.starPower();
+      burst(x, y - 56, ['#ffe066', '#67e8f9', '#ffffff'], 22);
+      rings.push({ x, y: y - 54, r: 8, maxR: 56, col: '#ffe066', life: 20, max: 20 });
+      addPopup(x, y - 78, '🚁 竹蜻蜓 ON（飄浮不會掉落！）', '#ffe066');
+    } else {
+      AudioEngine.click();
+      addPopup(x, y - 78, '🚁 竹蜻蜓 OFF', '#9eb5d4');
+    }
+  }
+
+  function applyCheatCode(raw) {
+    const code = String(raw || '').trim().toLowerCase();
+    if (code === 'givemylove') {
+      toggleGodMode();
+      return true;
+    }
+    if (code === 'bamboocopter') {
+      toggleBambooMode();
+      return true;
+    }
+    return false;
+  }
+
+  if (cheatApplyBtn && cheatInput) {
+    cheatApplyBtn.onclick = () => {
+      AudioEngine.unlock();
+      const raw = cheatInput.value;
+      if (applyCheatCode(raw)) {
+        cheatInput.value = '';
+        cheatInput.placeholder = raw.trim().toLowerCase() === 'bamboocopter'
+          ? (bambooMode ? '🚁 竹蜻蜓 ON' : '已關閉竹蜻蜓')
+          : (godMode ? '💖 鎖血模式 ON' : '已關閉鎖血');
+      } else {
+        cheatInput.value = '';
+        cheatInput.placeholder = '無效指令';
+      }
+      cheatApplyBtn.blur();
+    };
+    cheatInput.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') cheatApplyBtn.onclick();
+    });
+  }
+
+  function hurtPlayer(fell = false) {
+    if (invuln > 0 && !fell) return;
+    if (godMode) {
+      hp = maxHp;
+      if (fell) {
+        x = respawnX;
+        y = respawnY - 12;
+        vx = 0;
+        vy = -5;
+        airJumps = 1;
+        invuln = 60;
+        AudioEngine.checkpoint();
+        burst(x, y - 24, ['#ff758f', '#ffe066', '#ffffff'], 12);
+        addPopup(x, y - 55, '💖 鎖血無傷復活！', '#ff8fa3');
+      } else {
+        invuln = 42;
+        AudioEngine.click();
+        burst(x, y - 26, ['#ff758f', '#ffc2d1', '#ffffff'], 8);
+        addPopup(x, y - 55, '💖 鎖血守護', '#ff8fa3');
+      }
+      return;
+    }
+    hp--;
+    combo = 0;
+    shake = 11;
+    hitStop = 4;
+    hurtAnim = 28;
+    AudioEngine.hurt();
+    burst(x, y - 24, ['#ff5964', '#ffd166', '#ffffff'], 16);
+
+    if (hp <= 0) {
+      state = 'gameover';
+      K.clear();
+      return;
+    }
+
+    if (fell) {
+      x = respawnX;
+      y = respawnY - 12;
+      vx = 0;
+      vy = -5;
+      airJumps = 1;
+      invuln = 85;
+      addPopup(x, y - 55, '回到安全浮島 -1 ♥', '#ff858d');
+    } else {
+      vy = -8.5;
+      vx = -face * 5.2;
+      invuln = 78;
+      addPopup(x, y - 55, '-1 ♥', '#ff6b6b');
+    }
+  }
+
+  // === Controls Binding ===
+  pauseBtn.onclick = () => { AudioEngine.unlock(); togglePause(); pauseBtn.blur(); };
+  resetBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); init(level); resetBtn.blur(); };
+  soundBtn.onclick = () => { AudioEngine.toggle(); soundBtn.blur(); };
+  levelSelect.onchange = () => {
+    AudioEngine.unlock();
+    AudioEngine.click();
+    init(Number(levelSelect.value));
+    levelSelect.blur();
+  };
+
+  const keyMap = {
+    ArrowLeft: 'l',
+    ArrowRight: 'r',
+    ArrowDown: 'p', KeyS: 'p',
+    Space: 'j', ArrowUp: 'j', KeyW: 'j',
+    KeyA: 's', KeyK: 's',
+    ShiftLeft: 'd', ShiftRight: 'd', KeyD: 'd', KeyX: 'd'
+  };
+
+  window.addEventListener('keydown', e => {
+    // Do not hijack typing inside the cheat input field
+    if (document.activeElement === cheatInput) return;
+
+    // Direct keyboard cheat code detector: "givemylove" (God Mode) & "bamboocopter" (Hover Flight!)
+    let cheatConsumed = false;
+    if (!e.repeat && typeof e.key === 'string' && /^[a-z]$/i.test(e.key)) {
+      const ch = e.key.toLowerCase();
+      const nextBuf = (cheatBuf + ch).slice(-14);
+      // Prevent mid-word letters from firing game hotkeys (m, e, b, c, r)
+      const inGive = (ch === 'e' && (cheatBuf.endsWith('giv') || cheatBuf.endsWith('givemylov')))
+        || (ch === 'm' && cheatBuf.endsWith('give'));
+      const inBamboo = (ch === 'm' && cheatBuf.endsWith('ba'))
+        || (ch === 'b' && cheatBuf.endsWith('bam'))
+        || (ch === 'c' && cheatBuf.endsWith('bamboo'))
+        || (ch === 'e' && cheatBuf.endsWith('bamboocopt'))
+        || (ch === 'r' && cheatBuf.endsWith('bamboocopte'));
+      if (inGive || inBamboo) cheatConsumed = true;
+
+      cheatBuf = nextBuf;
+      if (cheatBuf.endsWith('givemylove')) {
+        cheatBuf = '';
+        AudioEngine.unlock();
+        toggleGodMode();
+        return;
+      }
+      if (cheatBuf.endsWith('bamboocopter')) {
+        cheatBuf = '';
+        AudioEngine.unlock();
+        if (workshopOpen) toggleWorkshop(false);
+        toggleBambooMode();
+        return;
+      }
+    }
+
+    if (e.code === 'Tab' && !e.repeat) {
+      e.preventDefault();
+      AudioEngine.unlock();
+      toggleWorldMap();
+      return;
+    }
+    if (e.code === 'KeyB' && !e.repeat) {
+      if (cheatConsumed) return;
+      AudioEngine.unlock();
+      toggleWorkshop();
+      return;
+    }
+    if (workshopOpen || mapOpen) {
+      if (e.code === 'Escape') {
+        if (workshopOpen) toggleWorkshop(false);
+        if (mapOpen) toggleWorldMap(false);
+      }
+      return;
+    }
+    if (cheatConsumed) return;
+    if (keyMap[e.code]) {
+      e.preventDefault();
+      if (!e.repeat) action(keyMap[e.code]);
+    } else if (e.code === 'Escape') {
+      togglePause();
+    } else if (e.code === 'KeyR') {
+      AudioEngine.unlock();
+      init(level);
+    } else if (e.code === 'KeyM') {
+      AudioEngine.toggle();
+    } else if (e.code === 'KeyQ' && !e.repeat) {
+      AudioEngine.unlock();
+      fireBossWeapon(false);
+      K.add('q');
+    } else if (e.code === 'KeyE' && !e.repeat) {
+      AudioEngine.unlock();
+      cycleBossWeapon();
+    } else if (e.code === 'KeyC' && !e.repeat) {
+      AudioEngine.unlock();
+      cycleNextUnlockedChar();
+    } else if (e.code === 'Digit1' && !e.repeat) {
+      AudioEngine.unlock();
+      setCharacter(0);
+    } else if (e.code === 'Digit2' && !e.repeat) {
+      AudioEngine.unlock();
+      setCharacter(1);
+    } else if (e.code === 'Digit3' && !e.repeat) {
+      AudioEngine.unlock();
+      setCharacter(2);
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    if (e.code === 'KeyQ') {
+      releaseQCharge();
+      K.delete('q');
+      return;
+    }
+    const k = keyMap[e.code];
+    if (k) {
+      if (k === 's') releaseCharge();
+      K.delete(k);
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    chargeTime = 0;
+    qChargeTime = 0;
+    K.clear();
+    if (state === 'play') togglePause();
+  });
+
+  for (const [btn, k] of [[leftBtn, 'l'], [rightBtn, 'r'], [jumpBtn, 'j'], [skillBtn, 's'], [dashBtn, 'd'], [canvas, 'j']]) {
+    btn.addEventListener('pointerdown', e => {
+      btn.setPointerCapture(e.pointerId);
+      if (btn !== canvas) btn.classList.add('is-active');
+      action(k);
+    });
+    btn.addEventListener('lostpointercapture', () => {
+      btn.classList.remove('is-active');
+      if (k === 's') releaseCharge();
+      K.delete(k);
+    });
+  }
+
+  // === Main Physics & Gameplay Step (60Hz fixed timestep) ===
+  function step() {
+    if (state !== 'play') return;
+    t++;
+    if (hitStop > 0) {
+      hitStop--;
+      return;
+    }
+    levelTicks++;
+
+    // Express Mail Countdown!
+    if (LEVELS[level].timeLimit) {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        timeOutLose = true;
+        AudioEngine.hurt();
+        state = 'gameover';
+        K.clear();
+        return;
+      }
+    }
+
+    if (shake > 0) shake *= 0.84;
+    if (shake < 0.3) shake = 0;
+    if (invuln > 0) invuln--;
+    if (skillCd > 0) skillCd--;
+    if (dashCd > 0) dashCd--;
+    if (starPower > 0) starPower--;
+    if (atkBuffTimer > 0) atkBuffTimer--;
+    if (attackAnim > 0) attackAnim--;
+    if (spinAnim > 0) spinAnim--;
+    if (hurtAnim > 0) hurtAnim--;
+
+    // Mega Man Charge Shot accumulation while holding A (faster with fastCharge badge!)
+    if (K.has('s')) {
+      const fast = hasBadge('fastCharge');
+      const lv1 = fast ? 15 : 24;
+      const lv2 = fast ? 36 : 58;
+      chargeTime++;
+      if (chargeTime === lv1) AudioEngine.chargeReady(1);
+      if (chargeTime === lv2) AudioEngine.chargeReady(2);
+      if (chargeTime >= lv1 - 5 && t % 4 === 0) {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 32;
+        fx.push({
+          x: x + Math.cos(ang) * rad,
+          y: y - 28 + Math.sin(ang) * rad,
+          vx: -Math.cos(ang) * 2.2,
+          vy: -Math.sin(ang) * 2.2 - 0.2,
+          life: 13,
+          max: 13,
+          size: chargeTime >= lv2 ? 4.5 : 3.2,
+          col: chargeTime >= lv2 ? '#ffe066' : '#67e8f9'
+        });
+      }
+    }
+    // Long-Press Q Charge accumulation for Boss Weapons (Slime Dispel / Charged Moon Claw)
+    if (K.has('q') && progData.bossWeapons.length > 0) {
+      const qReq = hasBadge('fastCharge') ? 20 : 30;
+      qChargeTime++;
+      if (qChargeTime === qReq) AudioEngine.chargeReady(2);
+      if (qChargeTime >= 10 && t % 4 === 0) {
+        const ang = Math.random() * Math.PI * 2;
+        fx.push({
+          x: x + Math.cos(ang) * 32,
+          y: y - 28 + Math.sin(ang) * 32,
+          vx: -Math.cos(ang) * 2.2,
+          vy: -Math.sin(ang) * 2.2 - 0.2,
+          life: 13,
+          max: 13,
+          size: qChargeTime >= qReq ? 4.6 : 3.2,
+          col: qChargeTime >= qReq ? '#5eead4' : '#c084fc'
+        });
+      }
+    }
+
+    if (comboTimer > 0) {
+      comboTimer--;
+      if (comboTimer === 0) combo = 0;
+    }
+
+    // 1. Update Moving & Cloud Platforms
+    for (const p of P) {
+      p.prevX = p.x;
+      p.prevY = p.y;
+      if (p.type === 'moveX') {
+        p.x = p.baseX + Math.sin(t * p.speed + p.phase) * p.range;
+      } else if (p.type === 'moveY') {
+        p.y = p.baseY + Math.sin(t * p.speed + p.phase) * p.range;
+      } else if (p.type === 'cloud') {
+        if (p.cloudState === 'shaking') {
+          p.cloudTimer--;
+          if (p.cloudTimer <= 0) {
+            p.cloudState = 'gone';
+            p.cloudTimer = 150;
+            burst(p.x + p.w * 0.5, p.y, ['#ffffff', '#dceeff'], 14);
+          }
+        } else if (p.cloudState === 'gone') {
+          p.cloudTimer--;
+          if (p.cloudTimer <= 0) {
+            p.cloudState = 'solid';
+          }
+        }
+      } else if (p.type === 'trap') {
+        if (p.trapState === 'shaking') {
+          p.trapTimer--;
+          if (t % 4 === 0) {
+            fx.push({ x: p.x + Math.random() * p.w, y: p.y + 18, vx: (Math.random() - 0.5) * 1.4, vy: 1.8, life: 16, max: 16, size: 4, col: '#5c4030' });
+          }
+          if (p.trapTimer <= 0) {
+            p.trapState = 'falling';
+            p.trapVy = 1.5;
+            p.trapTimer = 160;
+            shake = Math.max(shake, 5);
+            AudioEngine.brickBreak();
+            burst(p.x + p.w * 0.5, p.y + 14, ['#5c4030', '#4ab874', '#ffd166'], 12);
+          }
+        } else if (p.trapState === 'falling') {
+          p.trapVy = Math.min(18, p.trapVy + 0.65);
+          p.y += p.trapVy;
+          p.trapTimer--;
+          if (p.trapTimer <= 0) {
+            p.trapState = 'solid';
+            p.y = p.baseY;
+            p.prevY = p.baseY;
+            p.trapVy = 0;
+          }
+        }
+      }
+    }
+
+    // Carry player on moving platform
+    if (ground && ridingPlat && (ridingPlat.type === 'moveX' || ridingPlat.type === 'moveY')) {
+      x += ridingPlat.x - ridingPlat.prevX;
+      y += ridingPlat.y - ridingPlat.prevY;
+    }
+
+    // 2. Player Horizontal Movement (Crisp Mario acceleration + Mega Man X Dash + Ground Pound)
+    const dir = (+K.has('r')) - (+K.has('l'));
+    const spdBoost = (starPower > 0 ? 1.22 : 1) * (hasBadge('wingDash') ? 1.15 : 1);
+    const maxSpd = CHAR_INFO[charIdx].speed * spdBoost;
+
+    if (groundPound > 0) {
+      vx = 0;
+      if (groundPound === 1) {
+        vy = 0;
+        poundPause--;
+        if (poundPause <= 0) {
+          groundPound = 2;
+          vy = 16.5;
+        }
+      } else {
+        vy = 16.5;
+        if (t % 2 === 0) {
+          trail.push({ x, y: y - 26, col: '#ffe066', life: 10, max: 10 });
+        }
+      }
+    } else if (dashTimer > 0) {
+      dashTimer--;
+      vx = face * ((hasBadge('wingDash') ? 11.4 : 10.4) * (starPower > 0 ? 1.22 : 1));
+      if (t % 2 === 0) {
+        trail.push({ x, y: y - 26, col: '#67e8f9', life: 13, max: 13 });
+      }
+    } else if (dir !== 0) {
+      face = dir;
+      const accel = ground ? 0.72 : 0.48;
+      vx += dir * accel;
+      if (Math.abs(vx) > maxSpd && Math.sign(vx) === dir) {
+        vx += (dir * maxSpd - vx) * 0.22;
+      }
+    } else {
+      vx *= ground ? 0.76 : 0.9;
+      if (Math.abs(vx) < 0.08) vx = 0;
+    }
+
+    // Footstep dust when running fast
+    if (ground && Math.abs(vx) > 3.2 && t % 9 === 0) {
+      fx.push({
+        x: x - face * 8,
+        y: y - 2,
+        vx: -face * (0.6 + Math.random()),
+        vy: -0.6 - Math.random() * 0.8,
+        life: 14,
+        max: 14,
+        size: 3.5,
+        col: 'rgba(255, 248, 224, 0.7)'
+      });
+    }
+
+    // 3. Jump, Coyote Time, Variable Jump Height, Dash Jump, Glide & Bamboocopter Hover Flight!
+    if (bambooMode) {
+      groundPound = 0;
+      gliding = false;
+      const wantUp = K.has('j');
+      const wantDown = K.has('p');
+      if (wantUp) {
+        vy += (-5.0 - vy) * 0.25;
+        ground = false;
+      } else if (wantDown) {
+        vy += (4.8 - vy) * 0.25;
+      } else {
+        // Weightless gentle hover — NEVER falls!
+        const hoverV = Math.sin(t * 0.12) * 0.45;
+        vy += (hoverV - vy) * 0.22;
+      }
+      if (t % 7 === 0) {
+        fx.push({ x: x + (Math.random() - 0.5) * 18, y: y - 64, vx: (Math.random() - 0.5) * 1.4, vy: 1.6, life: 12, max: 12, size: 2.6, col: 'rgba(255,245,190,0.75)' });
+      }
+    } else {
+      if (buffer > 0 && grace > 0) {
+        vy = -12.8;
+        if (dashTimer > 0) {
+          // Mega Man X Dash Jump momentum boost!
+          vx = face * 8.6;
+          dashTimer = 0;
+        }
+        ground = false;
+        ridingPlat = null;
+        buffer = 0;
+        grace = 0;
+        squashX = 0.78;
+        squashY = 1.26;
+        AudioEngine.jump();
+        burst(x, y - 4, ['#ffffffbb', '#fff3c4bb'], 6);
+      }
+
+      // Variable jump cut when releasing Jump early (never cut mushroom/stomp bounces!)
+      if (vy >= 0 || ground) forcedBounce = false;
+      if (!K.has('j') && !forcedBounce && vy < -5.2) {
+        vy *= 0.78;
+      }
+
+      // Red Riding Hood Gliding (hold Jump in mid-air)
+      gliding = (charIdx === 2 && !ground && dashTimer <= 0 && groundPound === 0 && vy > 0.6 && K.has('j'));
+      if (groundPound === 0) {
+        const grav = dashTimer > 0 ? 0.06 : (gliding ? 0.14 : 0.56);
+        vy = Math.min(gliding ? 2.1 : 13.5, vy + grav);
+      }
+    }
+
+    if (buffer > 0) buffer--;
+    if (grace > 0) grace--;
+
+    const maxX = LEVELS[level].bossArena ? (W - 22) : (goal + 72);
+    x = Math.max(20, Math.min(maxX, x + vx));
+    const prevY = y;
+    y += vy;
+    if (bambooMode) {
+      // Safe sky & abyss ceiling/floor clamp: NEVER falls out of the world!
+      if (y < 76) { y = 76; vy = 0; }
+      if (y > H - 36) { y = H - 36; vy = 0; }
+    }
+
+    // Motion trail during fast movement / double jump / glide / Star Power
+    if ((starPower > 0 || (!ground && (Math.abs(vx) > 5.5 || gliding || airJumps === 0))) && t % 2 === 0) {
+      const tCol = starPower > 0 ? `hsl(${(t * 14) % 360}, 95%, 68%)` : CHAR_INFO[charIdx].col;
+      trail.push({ x, y: y - 26, col: tCol, life: 12, max: 12 });
+    }
+
+    // 4. Platform Collision
+    wasGround = ground;
+    ground = false;
+    ridingPlat = null;
+
+    if (vy >= 0) {
+      for (const p of P) {
+        if (p.type === 'cloud' && p.cloudState === 'gone') continue;
+        if (p.type === 'trap' && p.trapState === 'falling') continue;
+        if (x > p.x - 10 && x < p.x + p.w + 10) {
+          if (prevY <= p.prevY + 6 && y >= p.y) {
+            y = p.y;
+            vy = 0;
+            ground = true;
+            ridingPlat = p;
+            grace = 6;
+            airJumps = 1;
+            if (p.type === 'solid') {
+              respawnX = Math.max(p.x + 28, Math.min(p.x + p.w - 28, x));
+              respawnY = p.y;
+            }
+            if (p.type === 'cloud' && p.cloudState === 'solid') {
+              p.cloudState = 'shaking';
+              p.cloudTimer = 42;
+            }
+            if (p.type === 'trap' && p.trapState === 'solid') {
+              p.trapState = 'shaking';
+              p.trapTimer = 26;
+              AudioEngine.trapCrack();
+              addPopup(p.x + p.w * 0.5, p.y - 26, '⚠ 地面崩落！', '#ffd166');
+            }
+            if (!wasGround) {
+              if (groundPound === 2) {
+                onGroundPoundLand(null);
+              } else {
+                squashX = 1.24;
+                squashY = 0.78;
+                burst(x, y - 2, ['rgba(255,250,230,0.75)'], 4);
+              }
+            }
+            groundPound = 0;
+            break;
+          }
+        }
+      }
+    }
+
+    // 4b. Mario [?] Question Blocks & Bricks (stand on top OR head-bonk from below!)
+    for (const b of B) {
+      if (b.bump > 0) b.bump *= 0.78;
+      if (b.bump < 0.03) b.bump = 0;
+      if (b.broken) continue;
+
+      // Stand on top (generous horizontal margin so stepping onto Tier 1 bricks feels crisp!)
+      if (x > b.x - 11 && x < b.x + b.w + 11 && vy >= 0 && prevY <= b.y + 8 && y >= b.y) {
+        if (groundPound === 2) {
+          y = b.y;
+          vy = b.kind === 'brick' ? 6 : 0;
+          if (b.kind !== 'brick') ground = true;
+          onGroundPoundLand(b);
+        } else {
+          y = b.y;
+          vy = 0;
+          ground = true;
+          grace = 6;
+          airJumps = 1;
+        }
+      }
+      // Head-bonk from underneath (tighter horizontal margin so jumping beside a brick doesn't clip your forehead!)
+      else if (x > b.x - 6 && x < b.x + b.w + 6 && vy < 0 && (prevY - 52) >= b.y + b.h - 10 && (y - 52) <= b.y + b.h) {
+        y = b.y + b.h + 52;
+        vy = 2.4;
+        hitBlock(b);
+      }
+    }
+
+    squashX += (1 - squashX) * 0.22;
+    squashY += (1 - squashY) * 0.22;
+
+    // 5. Fall Out of World
+    if (y > H + 75) {
+      hurtPlayer(true);
+      return;
+    }
+
+    // 6. Bounce Mushrooms (Never clipped by jump-cut; Ground Pound triggers Super Bounce!)
+    for (const m of M) {
+      const plat = P[m.platIdx];
+      m.x = plat.x + m.ox;
+      m.y = plat.y;
+      if (m.bounceAnim > 0) m.bounceAnim *= 0.84;
+      if (Math.abs(x - m.x) < 30 && y >= m.y - 28 && y <= m.y + 10 && vy >= 0) {
+        const isSuper = groundPound === 2 || K.has('j');
+        groundPound = 0;
+        poundPause = 0;
+        vy = isSuper ? -19.2 : -16.8;
+        forcedBounce = true;
+        ground = false;
+        ridingPlat = null;
+        airJumps = 1;
+        m.bounceAnim = 1;
+        squashX = 0.68;
+        squashY = 1.38;
+        shake = isSuper ? 7 : 4;
+        AudioEngine.bounce();
+        rings.push({ x: m.x, y: m.y - 14, r: 8, maxR: isSuper ? 52 : 34, col: isSuper ? '#ffe066' : '#ff758f', life: 16, max: 16 });
+        burst(m.x, m.y - 16, isSuper ? ['#ffe066', '#ff758f', '#7ef7d4', '#ffffff'] : ['#ff758f', '#ffe5ec', '#ffd166'], isSuper ? 18 : 12);
+        addPopup(m.x, m.y - 46, isSuper ? '🚀 超級彈跳！' : '🍄 彈跳！', isSuper ? '#ffe066' : '#ff9ebb');
+      }
+    }
+
+    // 7. Mid-level Checkpoint
+    if (checkpointPos && !checkpointReached) {
+      if (Math.abs(x - checkpointPos.x) < 38 && Math.abs(y - checkpointPos.y) < 60) {
+        checkpointReached = true;
+        respawnX = checkpointPos.x;
+        respawnY = checkpointPos.y;
+        if (hp < maxHp) hp++;
+        AudioEngine.checkpoint();
+        burst(checkpointPos.x, checkpointPos.y - 45, ['#ffd166', '#6ee7cf', '#ffffff'], 18);
+        addPopup(checkpointPos.x, checkpointPos.y - 72, '🚩 檢查點 +1 ♥', '#7ef7d4');
+      }
+    }
+
+    // 8. Stars, Golden Stamps & Express Hourglasses Collection
+    for (const s of S) {
+      if (s.taken) continue;
+      const plat = P[s.platIdx];
+      s.x = plat.x + s.ox;
+      s.y = plat.y + s.oy;
+      if (Math.hypot(x - s.x, (y - 26) - s.y) < 42) {
+        collectStar(s);
+      }
+    }
+
+    for (const st of STAMPS) {
+      if (st.taken) continue;
+      if (Math.hypot(x - st.x, (y - 26) - st.y) < 40) {
+        st.taken = true;
+        if (!progData.stamps[level]) progData.stamps[level] = [false, false, false];
+        progData.stamps[level][st.idx] = true;
+        progData.starBank += 2;
+        saveProg();
+        AudioEngine.starPower();
+        rings.push({ x: st.x, y: st.y, r: 8, maxR: 54, col: '#ffe066', life: 20, max: 20 });
+        burst(st.x, st.y, ['#ffe066', '#ff9f43', '#ffffff'], 22);
+        addPopup(st.x, st.y - 24, `🎫 金色郵票 #${st.idx + 1}！(+2 ★)`, '#ffe066');
+      }
+    }
+
+    for (const hg of HOURGLASSES) {
+      if (hg.taken) continue;
+      if (Math.hypot(x - hg.x, (y - 26) - hg.y) < 38) {
+        hg.taken = true;
+        timeLeft += 360;
+        AudioEngine.checkpoint();
+        burst(hg.x, hg.y, ['#67e8f9', '#ffe066', '#ffffff'], 16);
+        addPopup(hg.x, hg.y - 20, '⏳ 快遞加時 +6.0s！', '#67e8f9');
+      }
+    }
+
+    // 9. Player Attack Projectiles (Mail / Arrow / Bouncing Apple)
+    arrows = arrows.filter(a => {
+      const prevAy = a.y;
+      a.x += a.vx;
+      a.y += a.vy;
+      a.vy += a.grav || 0.04;
+      a.rot = (a.rot || 0) + (a.spin || 0);
+      a.life--;
+
+      // Bouncing apple & Boss Slime Wave rebound off platforms
+      if ((a.kind === 'apple' || a.kind === 'slimeWave') && a.vy > 0) {
+        for (const p of P) {
+          if (p.type === 'cloud' && p.cloudState === 'gone') continue;
+          if (p.type === 'trap' && p.trapState === 'falling') continue;
+          if (a.x > p.x - 4 && a.x < p.x + p.w + 4 && prevAy <= p.y + 6 && a.y >= p.y - 6) {
+            if (a.bounces > 0) {
+              a.y = p.y - 6;
+              a.vy = a.kind === 'slimeWave' ? -6.2 : -5.4;
+              a.bounces--;
+              burst(a.x, p.y, a.kind === 'slimeWave' ? ['#c084fc', '#ffe066'] : ['#ff5964', '#ffe5ec'], 5);
+            } else {
+              burst(a.x, p.y, a.kind === 'slimeWave' ? ['#c084fc', '#ffffff'] : ['#ff5964', '#ffd166'], 7);
+              return false;
+            }
+            break;
+          }
+        }
+      }
+
+      // Attack can shatter Companion Rescue Cage!
+      if (cage && !cage.freed && Math.hypot(a.x - cage.x, a.y - (cage.y - 32)) < 36) {
+        freeCompanion();
+        if (!a.pierce) return false;
+      }
+
+      // Attack projectiles can collect stars!
+      const hitRad = 26 * (a.scale || 1);
+      for (const s of S) {
+        if (!s.taken && Math.hypot(a.x - s.x, a.y - s.y) < hitRad + 6) {
+          collectStar(s);
+        }
+      }
+
+      // Charge Shots can trigger [?] blocks and shatter bricks!
+      if ((a.charge || 0) >= 1) {
+        for (const b of B) {
+          if (b.broken) continue;
+          if (a.x > b.x - 10 && a.x < b.x + b.w + 10 && a.y > b.y - 10 && a.y < b.y + b.h + 10) {
+            hitBlock(b);
+            if (!a.pierce) return false;
+          }
+        }
+      }
+
+      // Attack hits Boss! (passes weaponKind & slow/dispel opts!)
+      if (boss && !boss.dead && !a.hitIds.has('boss')) {
+        if (Math.hypot(a.x - boss.x, a.y - (boss.y - boss.r)) < boss.r + hitRad * 0.55) {
+          a.hitIds.add('boss');
+          damageBoss(a.dmg || 1, false, a.kind, { slow: Boolean(a.slow), dispel: Boolean(a.dispel) });
+          if (!a.pierce) return false;
+        }
+      }
+
+      // Attack hits enemy
+      for (const e of E) {
+        if (e.dead || a.hitIds.has(e)) continue;
+        const ey = (e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 16 : e.y;
+        if (Math.hypot(a.x - e.x, a.y - ey) < hitRad) {
+          a.hitIds.add(e);
+          if (a.slow) e.slowTimer = 240;
+          defeatEnemy(e, false);
+          if (!a.pierce) return false;
+        }
+      }
+      return a.life > 0;
+    });
+
+    // 10. Enemies (Slimes & Moon Bats)
+    for (const e of E) {
+      if (e.dead) continue;
+      if (e.kind === 'slime') {
+        const plat = P[e.platIdx];
+        e.y = plat.y;
+        e.l = plat.x + 32;
+        e.r = plat.x + plat.w - 28;
+        e.x += e.d * (1.05 + level * 0.16);
+        if (e.x > e.r) { e.x = e.r; e.d = -1; }
+        if (e.x < e.l) { e.x = e.l; e.d = 1; }
+
+        if (Math.abs(e.x - x) < 30 && y > e.y - 30 && y < e.y + 34) {
+          if (starPower > 0) {
+            defeatEnemy(e, false);
+          } else if (prevY <= e.y - 16 && vy > 0) {
+            defeatEnemy(e, true);
+          } else {
+            hurtPlayer(false);
+          }
+        }
+      } else if (e.kind === 'bat') {
+        const prevEx = e.x;
+        e.x = e.baseX + Math.sin(t * 0.032 + e.phase) * e.rangeX;
+        e.y = e.baseY + Math.sin(t * 0.064 + e.phase) * 16;
+        e.d = e.x >= prevEx ? 1 : -1;
+
+        if (Math.abs(e.x - x) < 28 && Math.abs((y - 24) - e.y) < 26) {
+          if (starPower > 0) {
+            defeatEnemy(e, false);
+          } else if (prevY - 6 <= e.y && vy > 0) {
+            defeatEnemy(e, true);
+          } else {
+            hurtPlayer(false);
+          }
+        }
+      } else if (e.kind === 'wolfCub') {
+        // Summoned Shadow Wolf Cub patrolling the arena floor!
+        e.x += e.d * 2.25;
+        if (e.x > e.r) { e.x = e.r; e.d = -1; }
+        if (e.x < e.l) { e.x = e.l; e.d = 1; }
+        if (Math.abs(e.x - x) < 28 && y > e.y - 28 && y < e.y + 32) {
+          if (starPower > 0) {
+            defeatEnemy(e, false);
+          } else if (prevY <= e.y - 14 && vy > 0) {
+            defeatEnemy(e, true);
+          } else {
+            hurtPlayer(false);
+          }
+        }
+      }
+    }
+
+    // 10b. Mega Man × Mario Boss AI (Slime King & Moonlight Wolf King!)
+    if (boss && !boss.dead) {
+      const dispelled = (boss.dispelledTimer || 0) > 0;
+      const enraged = !dispelled && boss.hp <= boss.maxHp / 2;
+      const isSlowed = (boss.slowTimer || 0) > 0;
+      const spdMul = isSlowed ? 0.48 : 1;
+      const floorY = P[0].y;
+      if (boss.hurtFlash > 0) boss.hurtFlash--;
+      if (boss.berserkTimer > 0) boss.berserkTimer--;
+      if (boss.dispelledTimer > 0) boss.dispelledTimer--;
+      if (boss.slowTimer > 0) {
+        boss.slowTimer--;
+        if (t % 7 === 0) {
+          fx.push({ x: boss.x + (Math.random() - 0.5) * 56, y: boss.y - 22 - Math.random() * 44, vx: 0, vy: 1.4, life: 16, max: 16, size: 4.5, col: '#c084fc' });
+        }
+      }
+      // Slowed bosses wind up attacks at half speed!
+      if (!isSlowed || t % 2 === 0) boss.timer--;
+
+      if (boss.kind === 'wolfKing') {
+        // === 🐺 Moonlight Wolf King 3-Move AI: 1.長嘯召喚小怪(全清掉補血) 2.衝刺 3.血月狂暴 ===
+        const isBerserk = !dispelled && (enraged || boss.berserkTimer > 0);
+        if (boss.state === 'idle') {
+          boss.face = x < boss.x ? -1 : 1;
+          boss.vx *= 0.85;
+          if (boss.timer <= 0) {
+            const mode = boss.pattern % 3;
+            boss.pattern++;
+            const activeMinions = E.filter(m => !m.dead && m.summoned).length;
+            if (mode === 0 && activeMinions === 0) {
+              // Move 1: 長嘯召喚小怪
+              boss.state = 'tele_howl';
+              boss.timer = 32;
+              AudioEngine.wolfHowl();
+              addPopup(boss.x, boss.y - 110, '🐺 長嘯召喚狼群！（全滅掉補血）', '#93c5fd');
+            } else if (mode === 2 && !dispelled) {
+              // Move 3: 血月狂暴 (blocked while dispelled!)
+              boss.state = 'tele_berserk';
+              boss.timer = 30;
+              boss.berserkTimer = 260;
+              boss.berserkCharges = 2;
+              AudioEngine.wolfHowl();
+              shake = Math.max(shake, 8);
+              rings.push({ x: boss.x, y: boss.y - 45, r: 16, maxR: 130, col: '#ff4d6d', life: 22, max: 22 });
+              burst(boss.x, boss.y - 48, ['#ff4d6d', '#ffe066', '#ffffff'], 24);
+              addPopup(boss.x, boss.y - 114, '🔥 血月狂暴！', '#ff5964');
+            } else {
+              // Move 2: 衝刺
+              boss.state = 'tele_dash';
+              boss.timer = isBerserk ? 20 : 28;
+            }
+          }
+        } else if (boss.state === 'tele_howl') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (t % 5 === 0) {
+            burst(boss.x, boss.y - 78, ['#93c5fd', '#e0f2fe', '#ffffff'], 4);
+          }
+          if (boss.timer <= 0) {
+            // Spawn wolf cubs (and an extra bat when enraged!) — killing ALL drops a healing Heart!
+            const spawnXs = [Math.max(95, boss.x - 160), Math.min(W - 95, boss.x + 150)];
+            spawnXs.forEach((sx, idx) => {
+              E.push({
+                kind: 'wolfCub',
+                summoned: true,
+                x: sx,
+                y: floorY,
+                l: 60,
+                r: W - 60,
+                d: idx === 0 ? -1 : 1,
+                dead: false
+              });
+              burst(sx, floorY - 18, ['#93c5fd', '#60a5fa', '#ffffff'], 12);
+            });
+            if (isBerserk) {
+              E.push({
+                kind: 'bat',
+                summoned: true,
+                baseX: W * 0.5,
+                baseY: 225,
+                x: W * 0.5,
+                y: 225,
+                rangeX: 160,
+                phase: t * 0.1,
+                d: 1,
+                dead: false
+              });
+              burst(W * 0.5, 225, ['#c084fc', '#93c5fd', '#ffffff'], 12);
+            }
+            boss.state = 'idle';
+            boss.timer = isBerserk ? 34 : 46;
+          }
+        } else if (boss.state === 'tele_dash') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (boss.timer <= 0) {
+            boss.state = 'dash';
+            boss.vx = boss.face * (isBerserk ? 10.6 : 9.2);
+            boss.timer = 44;
+            AudioEngine.dash();
+          }
+        } else if (boss.state === 'dash') {
+          boss.x += boss.vx * spdMul;
+          if (t % 2 === 0) burst(boss.x - boss.face * 34, boss.y - 26, ['#93c5fd', '#e0f2fe'], 2);
+          // Wolf dash shakes trap floors!
+          for (const p of P) {
+            if (p.type === 'trap' && p.trapState === 'solid' && Math.abs(boss.x - (p.x + p.w * 0.5)) < p.w * 0.45) {
+              p.trapState = 'shaking';
+              p.trapTimer = 26;
+              AudioEngine.trapCrack();
+            }
+          }
+          if (boss.x < 70 || boss.x > W - 70 || boss.timer <= 0) {
+            boss.x = Math.max(70, Math.min(W - 70, boss.x));
+            boss.vx = 0;
+            boss.state = 'idle';
+            boss.timer = isBerserk ? 28 : 42;
+          }
+        } else if (boss.state === 'tele_berserk') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (t % 3 === 0) burst(boss.x, boss.y - 45, ['#ff4d6d', '#ffe066'], 3);
+          if (boss.timer <= 0) {
+            boss.state = 'berserk_dash';
+            boss.vx = boss.face * 12.2;
+            boss.timer = 42;
+            AudioEngine.dash();
+          }
+        } else if (boss.state === 'berserk_dash') {
+          boss.x += boss.vx * spdMul;
+          if (t % 2 === 0) burst(boss.x - boss.face * 34, boss.y - 30, ['#ff4d6d', '#ffe066'], 3);
+          if (boss.x < 70 || boss.x > W - 70 || boss.timer <= 0) {
+            boss.x = Math.max(70, Math.min(W - 70, boss.x));
+            boss.berserkCharges--;
+            if (boss.berserkCharges > 0) {
+              // Instant furious reverse dash!
+              boss.face = x < boss.x ? -1 : 1;
+              boss.vx = boss.face * 12.6;
+              boss.timer = 42;
+              shake = Math.max(shake, 6);
+              AudioEngine.dash();
+            } else {
+              // Finish berserk rampage with a crushing Blood-Moon Leap!
+              boss.state = 'berserk_leap';
+              boss.face = x < boss.x ? -1 : 1;
+              boss.vy = -14.8;
+              boss.vx = Math.max(-7.6, Math.min(7.6, (x - boss.x) / 36));
+              AudioEngine.jump();
+            }
+          }
+        } else if (boss.state === 'berserk_leap') {
+          boss.x = Math.max(70, Math.min(W - 70, boss.x + boss.vx * spdMul));
+          boss.y += boss.vy += 0.56;
+          if (boss.y >= floorY) {
+            boss.y = floorY;
+            boss.vy = 0;
+            boss.vx = 0;
+            shake = 12;
+            AudioEngine.moonSlash();
+            burst(boss.x, floorY - 8, ['#ff4d6d', '#ffe066', '#ffffff'], 22);
+            // Crack nearby trap floors + launch twin blood-moon crescents!
+            for (const p of P) {
+              if (p.type === 'trap' && p.trapState === 'solid' && Math.abs(boss.x - (p.x + p.w * 0.5)) < p.w * 0.75) {
+                p.trapState = 'shaking';
+                p.trapTimer = 26;
+                AudioEngine.trapCrack();
+              }
+            }
+            for (const sd of [-1, 1]) {
+              bossShots.push({ kind: 'crescent', x: boss.x + sd * 30, y: floorY - 32, vx: sd * 7.2, vy: 0, face: sd, life: 130 });
+            }
+            // Brief panting punish window for the player!
+            boss.state = 'idle';
+            boss.timer = 52;
+          }
+        }
+      } else {
+        // === 👑 Slime King AI ===
+        if (boss.state === 'idle') {
+          boss.face = x < boss.x ? -1 : 1;
+          boss.vx *= 0.85;
+          if (boss.timer <= 0) {
+            const mode = boss.pattern % 3;
+            boss.pattern++;
+            if (mode === 0) { boss.state = 'tele_jump'; boss.timer = enraged ? 22 : 30; }
+            else if (mode === 1) { boss.state = 'tele_shoot'; boss.timer = enraged ? 24 : 32; }
+            else { boss.state = 'tele_dash'; boss.timer = enraged ? 24 : 34; }
+          }
+        } else if (boss.state === 'tele_jump') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (boss.timer <= 0) {
+            boss.state = 'jump';
+            boss.vy = enraged ? -15.5 : -14.2;
+            boss.vx = Math.max(-6.8, Math.min(6.8, (x - boss.x) / 42));
+            AudioEngine.bounce();
+          }
+        } else if (boss.state === 'jump') {
+          boss.x = Math.max(70, Math.min(W - 70, boss.x + boss.vx * spdMul));
+          boss.y += boss.vy += 0.52;
+          if (boss.y >= floorY) {
+            boss.y = floorY;
+            boss.vy = 0;
+            boss.vx = 0;
+            shake = 9;
+            AudioEngine.brickBreak();
+            burst(boss.x, floorY - 6, ['#c084fc', '#ffd166', '#ffffff'], 16);
+            for (const sd of [-1, 1]) {
+              bossShots.push({ kind: 'wave', x: boss.x + sd * 36, y: floorY - 12, vx: sd * (enraged ? 6.4 : 5.2), vy: 0, life: 130 });
+            }
+            boss.state = 'idle';
+            boss.timer = enraged ? 32 : 48;
+          }
+        } else if (boss.state === 'tele_shoot') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (boss.timer <= 0) {
+            AudioEngine.shoot();
+            const baseAng = Math.atan2((y - 26) - (boss.y - 44), x - boss.x);
+            const angles = enraged ? [-0.28, 0, 0.28] : [-0.22, 0.22];
+            for (const da of angles) {
+              const spd = enraged ? 5.6 : 4.8;
+              bossShots.push({ kind: 'orb', x: boss.x + boss.face * 32, y: boss.y - 44, vx: Math.cos(baseAng + da) * spd, vy: Math.sin(baseAng + da) * spd, life: 150 });
+            }
+            boss.state = 'idle';
+            boss.timer = enraged ? 34 : 50;
+          }
+        } else if (boss.state === 'tele_dash') {
+          boss.face = x < boss.x ? -1 : 1;
+          if (boss.timer <= 0) {
+            boss.state = 'dash';
+            boss.vx = boss.face * (enraged ? 8.8 : 7.2);
+            boss.timer = 46;
+            AudioEngine.dash();
+          }
+        } else if (boss.state === 'dash') {
+          boss.x += boss.vx * spdMul;
+          if (t % 3 === 0) burst(boss.x - boss.face * 32, boss.y - 10, ['#c084fc', '#ff9f68'], 2);
+          if (boss.x < 70 || boss.x > W - 70 || boss.timer <= 0) {
+            boss.x = Math.max(70, Math.min(W - 70, boss.x));
+            boss.vx = 0;
+            boss.state = 'idle';
+            boss.timer = enraged ? 32 : 48;
+          }
+        }
+      }
+
+      // Player vs Boss contact (Ground Pound Slam OR Mario Crown Stomp OR Star Power OR Hurt!)
+      const dxB = Math.abs(x - boss.x);
+      const dyB = (y - 24) - (boss.y - boss.r);
+      if (dxB < boss.r + 16 && Math.abs(dyB) < boss.r + 18) {
+        if (groundPound === 2) {
+          groundPound = 0;
+          damageBoss(hasBadge('megaPound') ? 5 : 3, true);
+        } else if (prevY <= boss.y - boss.r * 1.4 && vy > 0) {
+          damageBoss(2, true);
+        } else if (starPower > 0) {
+          if (boss.hurtFlash <= 0) {
+            damageBoss(2, false);
+            vx = (x < boss.x ? -1 : 1) * 6;
+            vy = -6;
+          }
+        } else {
+          hurtPlayer(false);
+        }
+      }
+    }
+
+    // Companion Rescue Cage direct touch check
+    if (cage && !cage.freed && Math.hypot(x - cage.x, (y - 26) - (cage.y - 32)) < 46) {
+      freeCompanion();
+    }
+
+    // 10c. Red Riding Hood Random Apple Drops (ATK+ / Heal / Poison!)
+    drops = drops.filter(d => {
+      const prevDy = d.y;
+      d.age++;
+      d.life--;
+      d.x += d.vx;
+      d.vx *= 0.94;
+      d.vy = Math.min(10, d.vy + 0.34);
+      d.y += d.vy;
+
+      // Land & gently bounce on platforms
+      if (d.vy >= 0) {
+        for (const p of P) {
+          if (p.type === 'cloud' && p.cloudState === 'gone') continue;
+          if (p.type === 'trap' && p.trapState === 'falling') continue;
+          if (d.x > p.x - 4 && d.x < p.x + p.w + 4 && prevDy <= p.y + 6 && d.y >= p.y - 10) {
+            d.y = p.y - 10;
+            d.vy = Math.abs(d.vy) > 2.2 ? -d.vy * 0.42 : 0;
+            d.vx *= 0.7;
+            break;
+          }
+        }
+      }
+
+      // Poison apple emits eerie purple smoke & can poison enemies or Boss!
+      if (d.kind === 'poison') {
+        if (t % 12 === 0) {
+          fx.push({ x: d.x + (Math.random() - 0.5) * 10, y: d.y - 8, vx: (Math.random() - 0.5) * 0.5, vy: -1.1, life: 18, max: 18, size: 3.5, col: '#c084fc' });
+        }
+        for (const e of E) {
+          if (e.dead) continue;
+          const ey = e.kind === 'slime' ? e.y - 15 : e.y;
+          if (Math.hypot(d.x - e.x, d.y - ey) < 28) {
+            defeatEnemy(e, false);
+            addPopup(e.x, ey - 22, '☠️ 怪物中毒！', '#c084fc');
+            return false;
+          }
+        }
+        if (boss && !boss.dead && Math.hypot(d.x - boss.x, d.y - (boss.y - boss.r * 0.7)) < boss.r + 12) {
+          damageBoss(4, false);
+          addPopup(boss.x, boss.y - boss.r * 2 - 28, '☠️ Boss 中毒 -4!', '#c084fc');
+          return false;
+        }
+      }
+
+      // Player pickup (brief 24-frame grace so player can see what dropped!)
+      if (d.age > 24 && Math.hypot(x - d.x, (y - 24) - d.y) < 32) {
+        if (d.kind === 'heartDrop') {
+        oval('rgba(255, 89, 100, 0.42)', 0, 0, 18, 18);
+        drawHeart(0, 1, 11, true);
+        c.textAlign = 'center';
+        label('+1 ♥', 0, -15, 12, '#ffc2d1', true);
+      } else if (d.kind === 'atk') {
+          atkBuffTimer = 600;
+          AudioEngine.starPower();
+          burst(d.x, d.y, ['#ff9f43', '#ff5964', '#ffe066', '#ffffff'], 18);
+          addPopup(x, y - 64, '⚔ 攻擊力 ×2 (10s)!', '#ff9f43');
+        } else if (d.kind === 'heal' || d.kind === 'heartDrop') {
+          if (hp < maxHp) {
+            hp++;
+            AudioEngine.checkpoint();
+            addPopup(x, y - 64, d.kind === 'heartDrop' ? '♥ 補血愛心 +1 ♥!' : '💚 蘋果補血 +1 ♥!', d.kind === 'heartDrop' ? '#ff758f' : '#6ee7b7');
+          } else {
+            levelStars += 2;
+            progData.starBank += 2;
+            saveProg();
+            AudioEngine.star(3);
+            addPopup(x, y - 64, '♥ 滿血轉星幣 +2 ★', '#ffe066');
+          }
+          burst(d.x, d.y, d.kind === 'heartDrop' ? ['#ff5964', '#ffc2d1', '#ffffff'] : ['#6ee7b7', '#bbf7d0', '#ffffff'], 16);
+        } else {
+          if (starPower > 0) {
+            AudioEngine.click();
+            burst(d.x, d.y, ['#ffe066', '#ffffff'], 10);
+            addPopup(x, y - 64, '✨ 無敵星光免疫毒藥！', '#7ef7d4');
+          } else {
+            hurtPlayer(false);
+            addPopup(x, y - 72, '☠️ 誤食毒蘋果！-1 ♥', '#c084fc');
+          }
+        }
+        return false;
+      }
+
+      return d.life > 0 && d.y < H + 60;
+    });
+
+    // Update Boss Projectiles
+    bossShots = bossShots.filter(bs => {
+      bs.x += bs.vx;
+      bs.y += bs.vy;
+      bs.life--;
+      if (Math.hypot(x - bs.x, (y - 26) - bs.y) < (bs.kind === 'wave' ? 24 : 20)) {
+        if (starPower > 0) {
+          burst(bs.x, bs.y, ['#ffe066', '#ffffff'], 8);
+          return false;
+        }
+        hurtPlayer(false);
+        return false;
+      }
+      return bs.life > 0 && bs.x > -40 && bs.x < W + 40 && bs.y > -40 && bs.y < H + 40;
+    });
+
+    // 11. Particles, Popups & Trail
+    fx = fx.filter(f => {
+      f.x += f.vx;
+      f.y += f.vy += 0.2;
+      return --f.life > 0;
+    });
+
+    popups = popups.filter(p => {
+      p.y -= 0.85;
+      return --p.life > 0;
+    });
+
+    trail = trail.filter(tr => --tr.life > 0);
+    rings = rings.filter(rg => {
+      rg.r += (rg.maxR - rg.r) * 0.28;
+      return --rg.life > 0;
+    });
+
+    // 12. Smooth Camera (locked in Boss Arena)
+    const targetCam = LEVELS[level].bossArena
+      ? 0
+      : Math.min(goal - 640, Math.max(0, x - 310 + face * 55));
+    cam += (targetCam - cam) * 0.11;
+
+    // 13. Goal Mailbox Check (Unlocked after Boss defeat in Boss Arena)
+    const goalActive = !boss || boss.dead;
+    if (goalActive && Math.abs(x - goal) < 38 && Math.abs(y - goalY) < 62) {
+      const sec = levelTicks / 60;
+      const starRatio = levelMaxStars ? levelStars / levelMaxStars : 1;
+      lastRank = (starRatio >= 1 && hp === maxHp) ? 'S' : (starRatio >= 0.7 ? 'A' : 'B');
+      totalCollected += levelStars;
+      saveBest(level, levelStars, levelMaxStars, sec, lastRank);
+      const isFinal = level === LEVELS.length - 1;
+      state = isFinal ? 'win' : 'next';
+      AudioEngine.clear(isFinal);
+      burst(goal, goalY - 68, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ffffff'], 34);
+    }
+  }
+
+  function collectStar(s) {
+    s.taken = true;
+    levelStars++;
+    progData.starBank++;
+    saveProg();
+    combo++;
+    comboTimer = 110;
+    AudioEngine.star(combo);
+    burst(s.x, s.y, ['#fff799', '#ffbe3b', '#ffffff'], 14);
+    addPopup(s.x, s.y - 16, combo > 1 ? `★ +1 (x${combo})` : '★ +1', '#ffe66d');
+  }
+
+  function defeatEnemy(e, stomped) {
+    e.dead = true;
+    combo++;
+    comboTimer = 120;
+    hitStop = 3;
+    shake = 6;
+    AudioEngine.stomp(combo);
+    const cols = e.kind === 'wolfCub'
+      ? ['#93c5fd', '#3b82f6', '#ffffff']
+      : (e.kind === 'bat' ? ['#80ed99', '#5e60ce', '#ffffff'] : ['#d896ff', '#9c52c9', '#ffffff']);
+    burst(e.x, (e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 16 : e.y, cols, 16);
+    if (stomped) {
+      vy = -11.4;
+      forcedBounce = true;
+      airJumps = 1;
+      squashX = 0.74;
+      squashY = 1.3;
+    }
+    addPopup(e.x, ((e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 34 : e.y - 18), combo > 1 ? `POP! x${combo}` : 'NICE!', '#e0aaff');
+
+    // Wolf King Summon Reward: clearing ALL summoned minions drops a Healing Heart!
+    if (e.summoned) {
+      const remaining = E.filter(m => !m.dead && m.summoned).length;
+      if (remaining === 0) {
+        drops.push({
+          kind: 'heartDrop',
+          x: e.x,
+          y: (e.kind === 'bat' ? e.y : e.y - 24),
+          vx: 0,
+          vy: -6.2,
+          age: 16,
+          life: 600,
+          max: 600
+        });
+        AudioEngine.starPower();
+        burst(e.x, e.y - 24, ['#ff5964', '#ffc2d1', '#ffe066', '#ffffff'], 20);
+        addPopup(e.x, e.y - 54, '♥ 狼群全滅！掉落補血！', '#ff758f');
+      }
+    }
+  }
+
+  // === Drawing Primitives ===
+  function poly(col, ...p) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+    c.closePath();
+    c.fill();
+  }
+
+  function oval(col, a, b, w, h) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.ellipse(a, b, Math.max(0.1, w), Math.max(0.1, h), 0, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  function box(col, a, b, w, h, r = 0) {
+    c.fillStyle = col;
+    c.beginPath();
+    c.roundRect(a, b, w, h, r);
+    c.fill();
+  }
+
+  function label(str, a, b, size = 18, col = '#ffffff', shadow = false) {
+    c.font = `800 ${size}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+    if (shadow) {
+      c.fillStyle = 'rgba(10, 16, 32, 0.5)';
+      c.fillText(str, a, b + 2);
+    }
+    c.fillStyle = col;
+    c.fillText(str, a, b);
+  }
+
+  function drawStar(cx, cy, outerR, innerR, rot = 0) {
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? innerR : outerR;
+      const ang = rot + (i * Math.PI) / 5;
+      const px = cx + Math.sin(ang) * r;
+      const py = cy - Math.cos(ang) * r;
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fill();
+  }
+
+  function drawHeart(cx, cy, r, filled) {
+    c.save();
+    c.translate(cx, cy);
+    c.beginPath();
+    c.moveTo(0, r * 0.85);
+    c.bezierCurveTo(-r * 1.35, 0, -r * 1.15, -r * 1.1, 0, -r * 0.35);
+    c.bezierCurveTo(r * 1.15, -r * 1.1, r * 1.35, 0, 0, r * 0.85);
+    c.fillStyle = filled ? '#ff5964' : 'rgba(255, 255, 255, 0.18)';
+    c.fill();
+    if (filled) {
+      oval('rgba(255,255,255,0.45)', -r * 0.36, -r * 0.28, r * 0.22, r * 0.14);
+    }
+    c.restore();
+  }
+
+  // === Stylized 2.5D Character Modeling Helpers ===
+  function styledBox(fill, stroke, a, b, w, h, r = 0, lw = 1.8) {
+    c.beginPath();
+    c.roundRect(a, b, w, h, r);
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = lw;
+      c.lineJoin = 'round';
+      c.stroke();
+    }
+  }
+
+  function styledOval(fill, stroke, a, b, w, h, lw = 1.8) {
+    c.beginPath();
+    c.ellipse(a, b, Math.max(0.1, w), Math.max(0.1, h), 0, 0, Math.PI * 2);
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = lw;
+      c.stroke();
+    }
+  }
+
+  function styledPoly(fill, stroke, lw, ...p) {
+    c.beginPath();
+    c.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = lw;
+      c.lineJoin = 'round';
+      c.stroke();
+    }
+  }
+
+  function drawEyesPair(xs, cy, ink, irisCol, mood, blinking, rx = 2.8, ry = 4.2) {
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (mood === 'hurt') {
+      c.strokeStyle = ink;
+      c.lineWidth = 2.1;
+      for (let idx = 0; idx < xs.length; idx++) {
+        const ex = xs[idx];
+        const dir = idx === 0 ? 1 : -1;
+        c.beginPath();
+        c.moveTo(ex - 2.6 * dir, cy - 2.5);
+        c.lineTo(ex + 2.2 * dir, cy);
+        c.lineTo(ex - 2.6 * dir, cy + 2.5);
+        c.stroke();
+      }
+      // Cute sweat drop
+      oval('#7cd4ff', xs[0] - 8, cy - 4, 2.2, 3.6);
+      oval('#ffffff', xs[0] - 8.6, cy - 5, 0.8, 1.2);
+      return;
+    }
+    if (mood === 'win') {
+      c.strokeStyle = ink;
+      c.lineWidth = 2.2;
+      for (const ex of xs) {
+        c.beginPath();
+        c.arc(ex, cy + 1.2, 3.1, Math.PI * 1.12, Math.PI * 1.88);
+        c.stroke();
+      }
+      return;
+    }
+    if (blinking) {
+      c.strokeStyle = ink;
+      c.lineWidth = 2;
+      for (const ex of xs) {
+        c.beginPath();
+        c.moveTo(ex - 2.8, cy + 0.5);
+        c.quadraticCurveTo(ex, cy + 2, ex + 2.8, cy + 0.5);
+        c.stroke();
+      }
+      return;
+    }
+    for (const ex of xs) {
+      oval(ink, ex, cy, rx, ry);
+      if (irisCol) oval(irisCol, ex + 0.3, cy + 1.1, rx * 0.68, ry * 0.52);
+      oval('#ffffff', ex + 0.9, cy - ry * 0.36, rx * 0.42, ry * 0.34);
+      oval('rgba(255,255,255,0.75)', ex - 0.8, cy + ry * 0.34, rx * 0.22, ry * 0.18);
+      if (mood === 'attack') {
+        // Determined angled brow
+        c.strokeStyle = ink;
+        c.lineWidth = 1.9;
+        c.beginPath();
+        c.moveTo(ex - 3.6, cy - ry - 2.2);
+        c.lineTo(ex + 3.2, cy - ry - 0.4);
+        c.stroke();
+      }
+    }
+  }
+
+  // === Upgraded Storybook 2.5D Character Models ===
+  function drawFox(anim) {
+    const { runCycle, bobBody, idleBreath, atkT, mood, blinking } = anim;
+    const outline = '#331c2c';
+    const orange = '#ff7d3b', orangeHi = '#ffa85c', orangeShade = '#d95326';
+    const cream = '#fff6df', pawCol = '#3b2438';
+    const by = bobBody + idleBreath;
+    const swing = ground ? runCycle : (vy < 0 ? 0.55 : -0.45);
+
+    // 1. Articulated Fluffy Tail (behind body)
+    c.save();
+    c.translate(-11, -15 - by * 0.6);
+    c.rotate(Math.sin(t * 0.15) * 0.14 - (ground ? 0 : 0.28) - atkT * 0.25);
+    c.beginPath();
+    c.moveTo(2, 4);
+    c.quadraticCurveTo(-22, 6, -34, -10);
+    c.quadraticCurveTo(-40, -24, -22, -26);
+    c.quadraticCurveTo(-8, -24, 2, -6);
+    c.closePath();
+    c.fillStyle = orange;
+    c.fill();
+    c.strokeStyle = outline;
+    c.lineWidth = 1.8;
+    c.stroke();
+    // Fluffy cream tail tip + soft sheen
+    poly(cream, -34, -10, -37, -21, -24, -25, -18, -15, -26, -12);
+    oval(orangeHi, -14, -16, 7, 3.2);
+    c.restore();
+
+    // 2. Back Leg & Back Arm
+    c.save();
+    c.translate(-5, -11);
+    c.rotate(-swing * 0.45);
+    styledBox(pawCol, outline, -4.5, -1, 9, 12, 4, 1.7);
+    c.restore();
+
+    c.save();
+    c.translate(-9, -27 - by);
+    c.rotate(-swing * 0.35 - atkT * 0.5);
+    styledBox(orangeShade, outline, -3.5, 0, 7, 13, 3.5, 1.6);
+    styledBox(pawCol, outline, -3.5, 9, 7, 5, 2.5, 1.5);
+    c.restore();
+
+    // 3. Torso (layered gradient + warm cream belly)
+    const bodyGrad = c.createLinearGradient(0, -36 - by, 0, -8 - by);
+    bodyGrad.addColorStop(0, orangeHi);
+    bodyGrad.addColorStop(0.55, orange);
+    bodyGrad.addColorStop(1, orangeShade);
+    styledBox(bodyGrad, outline, -13, -35 - by, 26, 26, 10, 1.8);
+    oval(cream, 3, -21 - by, 8.5, 10);
+
+    // 4. Front Leg
+    c.save();
+    c.translate(6, -11);
+    c.rotate(swing * 0.48);
+    styledBox(pawCol, outline, -4.5, -1, 9.5, 12, 4, 1.7);
+    oval('rgba(255,255,255,0.2)', 1, 2, 2.5, 1.2);
+    c.restore();
+
+    // 5. Postman Cross-body Strap & Leather Mail Satchel
+    c.strokeStyle = '#753824';
+    c.lineWidth = 3.2;
+    c.beginPath();
+    c.moveTo(-10, -33 - by);
+    c.lineTo(10, -16 - by);
+    c.stroke();
+
+    c.save();
+    c.translate(-14, -22 - by);
+    c.rotate(-0.08 + swing * 0.1 + atkT * 0.2);
+    styledBox('#8f452c', outline, -8, -4, 19, 15, 4, 1.6);
+    box('#b8623d', -6, -3, 15, 4, 2);
+    // Peeking envelope inside satchel
+    styledBox('#fff6d6', outline, -4, -9, 13, 8, 2, 1.2);
+    poly('#e64550', -2, -9, 2.5, -5, 7, -9);
+    // Brass clasp
+    styledBox('#ffd166', outline, -1, 3, 5, 4, 1.5, 1.1);
+    c.restore();
+
+    // 6. Fluttering Red Postman Scarf
+    const scarfWave = Math.sin(t * 0.24) * 3.8 + Math.abs(vx) * 0.6;
+    styledPoly('#c9323e', outline, 1.6,
+      -10, -31 - by, -29, -29 - by + scarfWave * 0.8, -25, -22 - by + scarfWave, -9, -26 - by);
+    styledPoly('#f04e59', outline, 1.6,
+      -10, -32 - by, -26, -34 - by + scarfWave * 0.5, -24, -27 - by + scarfWave * 0.7, -9, -27 - by);
+    styledBox('#e64550', outline, -14, -34 - by, 28, 7, 3.5, 1.7);
+    box('rgba(255,220,210,0.35)', -11, -33 - by, 22, 2, 1);
+
+    // 7. Articulated Front Throwing Arm (swings forward on A attack!)
+    c.save();
+    c.translate(8, -27 - by);
+    const armAng = atkT > 0
+      ? (-1.45 * Math.sin(atkT * Math.PI))
+      : (swing * 0.42);
+    c.rotate(armAng);
+    styledBox(orange, outline, -3.5, 0, 7.5, 13, 3.5, 1.6);
+    styledBox(pawCol, outline, -3.5, 9, 7.5, 5, 2.5, 1.5);
+    c.restore();
+
+    // 8. Head, Fluffy Cheeks, Ears & Postman Cap
+    const headBob = by * 1.08;
+    // Back ear
+    c.save();
+    c.translate(-12, -49 - headBob);
+    c.rotate(-0.18 - atkT * 0.18 + Math.sin(t * 0.12) * 0.04);
+    styledPoly(orangeShade, outline, 1.8, -6, 4, -8, -19, 8, -4);
+    poly('#ff9eb5', -4, 0, -6, -11, 3, -3);
+    poly(pawCol, -7, -11, -8, -19, -1, -13);
+    c.restore();
+
+    // Front ear
+    c.save();
+    c.translate(12, -49 - headBob);
+    c.rotate(0.14 - atkT * 0.15 - Math.sin(t * 0.12) * 0.04);
+    styledPoly(orange, outline, 1.8, -7, -4, 7, -19, 8, 5);
+    poly('#ffb0c2', -3, -2, 5, -11, 5, 1);
+    poly(pawCol, 1, -13, 7, -19, 7, -10);
+    c.restore();
+
+    // Head shape with warm gradient
+    const headGrad = c.createLinearGradient(0, -54 - headBob, 0, -28 - headBob);
+    headGrad.addColorStop(0, orangeHi);
+    headGrad.addColorStop(1, orange);
+    styledBox(headGrad, outline, -19, -53 - headBob, 39, 24, 11, 1.9);
+
+    // Cheek fur tufts & cream muzzle
+    poly(cream, -17, -34 - headBob, -23, -31 - headBob, -15, -29 - headBob);
+    oval(cream, 7, -34.5 - headBob, 16.5, 8.2);
+    oval('rgba(255, 110, 125, 0.36)', 1, -37.5 - headBob, 4.6, 2.5);
+    oval('rgba(255, 110, 125, 0.36)', 15.5, -37 - headBob, 3.4, 2.1);
+
+    // Postman Cap with Golden Mail Emblem
+    styledBox('#226180', outline, -15, -57 - headBob, 30, 8, 4, 1.7);
+    styledBox('#3489b0', outline, -11, -61 - headBob, 22, 6, 3.5, 1.6);
+    styledBox('#184861', outline, 5, -53.5 - headBob, 18, 4.2, 2, 1.5);
+    // Golden badge on cap front
+    styledBox('#ffd166', outline, 5, -59.5 - headBob, 7, 4.5, 1.2, 1);
+
+    // Eyes, Nose & Expression
+    drawEyesPair([-3.5, 13.5], -43 - headBob, outline, '#a64d24', mood, blinking, 2.8, 4.3);
+    styledOval(pawCol, outline, 20, -36.5 - headBob, 3.4, 2.5, 1.2);
+    oval('#ffffff', 19.2, -37.4 - headBob, 1, 0.7);
+    // Mouth
+    c.strokeStyle = outline;
+    c.lineWidth = 1.6;
+    c.beginPath();
+    if (mood === 'attack' || mood === 'win') {
+      c.arc(12, -33 - headBob, 3.5, 0.1, Math.PI * 0.9);
+    } else if (mood === 'hurt') {
+      c.arc(12, -31 - headBob, 2.4, Math.PI * 1.1, Math.PI * 1.9);
+    } else {
+      c.moveTo(9, -32.5 - headBob);
+      c.quadraticCurveTo(12, -30.5 - headBob, 15, -32.5 - headBob);
+    }
+    c.stroke();
+  }
+
+  function drawHunter(anim) {
+    const { runCycle, bobBody, idleBreath, atkT, mood, blinking } = anim;
+    const outline = '#241812';
+    const greenHi = '#40916c', greenMain = '#2d6a4f', greenDark = '#1b4332';
+    const leather = '#7f4f24', leatherHi = '#a97142', skin = '#ffdfb8', hair = '#4a2c18';
+    const by = bobBody + idleBreath;
+    const swing = ground ? runCycle : (vy < 0 ? 0.5 : -0.4);
+
+    // 1. Back Quiver (with arrows) & Slung Bow (moves to hands when attacking!)
+    c.save();
+    c.translate(-12, -27 - by);
+    c.rotate(-0.32);
+    styledBox('#6b3e26', outline, -5, -14, 10, 24, 3, 1.6);
+    box('#a47148', -4, -12, 8, 3, 1);
+    // Arrow fletchings sticking out
+    poly('#fff3d6', -4, -14, -8, -22, 0, -17);
+    poly('#ff6b6b', 1, -14, -1, -23, 6, -17);
+    poly('#ffd166', 4, -14, 5, -21, 9, -15);
+    if (atkT <= 0) {
+      c.strokeStyle = outline;
+      c.lineWidth = 5.5;
+      c.beginPath();
+      c.arc(3, 0, 22, Math.PI * 0.64, Math.PI * 1.36);
+      c.stroke();
+      c.strokeStyle = '#c48b58';
+      c.lineWidth = 3;
+      c.stroke();
+    }
+    c.restore();
+
+    // 2. Flowing Ranger Cloak
+    const capeWave = Math.sin(t * 0.2) * 3.8 + Math.abs(vx) * 0.7;
+    styledPoly(greenDark, outline, 1.7,
+      -10, -34 - by, -29, -11 - by + capeWave, -15, -8 - by + capeWave * 0.5, -5, -12 - by);
+
+    // 3. Back Boot
+    c.save();
+    c.translate(-5, -12);
+    c.rotate(-swing * 0.45);
+    styledBox('#3d2817', outline, -4.5, -1, 9.5, 13, 3, 1.7);
+    styledBox(leatherHi, outline, -5, -1, 10.5, 4.5, 1.5, 1.3);
+    c.restore();
+
+    // 4. Layered Ranger Tunic + Belt + Buckle
+    const tunicGrad = c.createLinearGradient(0, -36 - by, 0, -10 - by);
+    tunicGrad.addColorStop(0, greenHi);
+    tunicGrad.addColorStop(1, greenMain);
+    styledBox(tunicGrad, outline, -13, -36 - by, 26, 26, 8, 1.8);
+    // Cream laced V-collar
+    styledPoly('#e8f7ee', outline, 1.3, -3, -36 - by, 7, -36 - by, 2, -25 - by);
+    // Leather belt & gold buckle
+    styledBox(leather, outline, -14, -21 - by, 28, 5.5, 2, 1.5);
+    styledBox('#ffd166', outline, 2, -22 - by, 6.5, 7.5, 1.5, 1.3);
+
+    // 5. Front Boot
+    c.save();
+    c.translate(6, -12);
+    c.rotate(swing * 0.45);
+    styledBox('#4d321d', outline, -4.5, -1, 9.5, 13, 3, 1.7);
+    styledBox(leatherHi, outline, -5, -1, 10.5, 4.5, 1.5, 1.3);
+    c.restore();
+
+    // 6. Side Leather Pouch
+    styledBox('#9c6644', outline, -18, -24 - by, 15, 12, 3, 1.5);
+    box('#fff8e6', -16, -23 - by, 11, 6, 1.5);
+
+    // 7. Head, Hair & Feathered Ranger Hat
+    const headBob = by * 1.06;
+    styledBox(skin, outline, -15, -53 - headBob, 31, 22, 10, 1.8);
+    // Hair back & bangs
+    styledBox(hair, outline, -16, -55 - headBob, 32, 10, 6, 1.6);
+    styledBox(hair, outline, -16, -50 - headBob, 8, 13, 3, 1.5);
+    poly(hair, -8, -48 - headBob, -2, -44 - headBob, 3, -48 - headBob, 9, -45 - headBob, 14, -49 - headBob, -8, -51 - headBob);
+
+    // Feathered Robin-Hood Cap
+    styledPoly(greenDark, outline, 1.8, -20, -50 - headBob, 23, -50 - headBob, 15, -62 - headBob, -12, -62 - headBob);
+    styledBox(greenMain, outline, -23, -51.5 - headBob, 46, 5.5, 2.8, 1.7);
+    styledBox('#d4a373', outline, -15, -53.5 - headBob, 30, 3.2, 1, 1.2);
+    // Crimson feather
+    c.save();
+    c.translate(-12, -54 - headBob);
+    c.rotate(-0.38 + Math.sin(t * 0.16) * 0.1 - atkT * 0.15);
+    styledPoly('#ff595e', outline, 1.4, 0, 0, -6, -17, 2, -19, 5, -3);
+    c.strokeStyle = '#ffd166';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.moveTo(0, -1);
+    c.lineTo(-1, -15);
+    c.stroke();
+    c.restore();
+
+    // Eyes & Confident Smile
+    drawEyesPair([-2, 11], -42.5 - headBob, outline, '#2d6a4f', mood, blinking, 2.5, 3.8);
+    oval('rgba(255, 130, 120, 0.28)', -5, -38 - headBob, 3.2, 1.8);
+    oval('rgba(255, 130, 120, 0.28)', 13, -38 - headBob, 3.2, 1.8);
+    c.strokeStyle = '#8c4638';
+    c.lineWidth = 1.8;
+    c.beginPath();
+    if (mood === 'hurt') {
+      c.arc(6, -34 - headBob, 2.8, Math.PI * 1.1, Math.PI * 1.9);
+    } else {
+      c.arc(6, -36.5 - headBob, 3.8, 0.1, Math.PI * 0.85);
+    }
+    c.stroke();
+
+    // 8. Front Arm + Dynamic Drawn Recurve Bow during Attack!
+    if (atkT > 0) {
+      const pull = Math.sin(atkT * Math.PI);
+      c.save();
+      c.translate(10, -27 - by);
+      // Extended bow arm + glove
+      styledBox(greenHi, outline, -2, -3, 14, 6.5, 3, 1.5);
+      styledBox(leather, outline, 9, -3.2, 5.5, 6.8, 2, 1.4);
+      // Recurve bow held forward
+      c.strokeStyle = outline;
+      c.lineWidth = 5.5;
+      c.beginPath();
+      c.arc(10, 0, 17, -Math.PI * 0.44, Math.PI * 0.44);
+      c.stroke();
+      c.strokeStyle = '#c48b58';
+      c.lineWidth = 3;
+      c.stroke();
+      // Vibrating bowstring
+      c.strokeStyle = '#fff3d6';
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.moveTo(13, -16.5);
+      c.lineTo(13 - pull * 9, 0);
+      c.lineTo(13, 16.5);
+      c.stroke();
+      c.restore();
+    } else {
+      c.save();
+      c.translate(8, -28 - by);
+      c.rotate(swing * 0.4);
+      styledBox(greenHi, outline, -3.5, 0, 7, 13, 3, 1.6);
+      styledBox(leather, outline, -3.5, 9, 7, 4.5, 2, 1.4);
+      c.restore();
+    }
+  }
+
+  function drawRedRidingHood(anim) {
+    const { runCycle, bobBody, idleBreath, atkT, mood, blinking } = anim;
+    const outline = '#331a21';
+    const redHi = '#ff5463', redMain = '#e63946', redDark = '#ad1825';
+    const skin = '#ffe5cc', hairGold = '#f4b942', hairShade = '#d49022';
+    const by = bobBody + idleBreath;
+    const swing = ground ? runCycle : (vy < 0 ? 0.45 : -0.4);
+
+    // 1. Dramatic Wing-like Glide Canopy when Gliding!
+    if (gliding) {
+      c.save();
+      const billow = Math.sin(t * 0.25) * 3.5;
+      styledPoly(redDark, outline, 1.8,
+        -38, -36 + billow, 0, -46, 36, -36 - billow, 28, -16, -28, -16);
+      poly(redMain, -34, -37 + billow, 0, -44, 32, -37 - billow, 20, -22, -20, -22);
+      poly('rgba(255, 215, 220, 0.24)', -20, -37, 0, -42, 18, -37, 10, -28, -10, -28);
+      c.restore();
+    }
+
+    // 2. Flowing Back Crimson Cloak
+    const cloakWave = Math.sin(t * 0.19) * 4.2 + Math.abs(vx) * 0.7;
+    styledPoly(redDark, outline, 1.8,
+      -12, -37 - by, -31, -8 - by + cloakWave, -15, -6 - by + cloakWave * 0.5, -5, -9 - by);
+
+    // 3. White Stockings & Glossy Red Mary-Jane Shoes
+    for (const i of [-1, 1]) {
+      c.save();
+      c.translate(i * 6, -11);
+      c.rotate(swing * i * 0.42);
+      styledBox('#fff9f2', outline, -3.8, -1, 7.6, 10, 2.5, 1.5);
+      styledBox(redDark, outline, -4.6, 6, 10.2, 5.5, 2.8, 1.6);
+      oval('rgba(255,255,255,0.4)', 1, 7.6, 2.2, 1);
+      c.restore();
+    }
+
+    // 4. Layered Dress + White Ruffled Apron
+    styledPoly('#2b2d42', outline, 1.8, -11, -34 - by, 11, -34 - by, 17, -9 - by, -17, -9 - by);
+    styledPoly('#ffffff', outline, 1.5, -4, -33 - by, 11, -33 - by, 15, -10 - by, -5, -10 - by);
+    // Scalloped lace hem
+    for (let lx = -3; lx <= 13; lx += 4.5) {
+      oval('#ffe5ec', lx, -10 - by, 2.6, 2.2);
+    }
+
+    // 5. Shoulder Capelet + Golden Clasp
+    const capeGrad = c.createLinearGradient(0, -37 - by, 0, -19 - by);
+    capeGrad.addColorStop(0, redHi);
+    capeGrad.addColorStop(1, redMain);
+    styledPoly(capeGrad, outline, 1.8, -15, -36 - by, 15, -36 - by, 20, -20 - by, -20, -20 - by);
+    styledOval('#ffd166', outline, 6, -31.5 - by, 4.2, 2.8, 1.3);
+
+    // 6. Swinging Golden Braids + Hair Ribbons
+    const braidSwing = Math.sin(t * 0.25) * 2.4 + swing * 2;
+    for (const bx of [-12, 11]) {
+      styledOval(hairGold, outline, bx + braidSwing * 0.6, -31 - by, 4.2, 8.2, 1.5);
+      oval(hairShade, bx + braidSwing * 0.6, -28 - by, 2.4, 2);
+      styledOval(redMain, outline, bx + braidSwing * 0.8, -23.5 - by, 3.2, 2, 1.1);
+    }
+
+    // 7. Hooded Head, Soft Bangs & Sparkling Eyes
+    const headBob = by * 1.07;
+    // Hood back tail
+    styledPoly(redDark, outline, 1.7, -18, -53 - headBob, -28, -44 - headBob + cloakWave * 0.45, -17, -37 - headBob);
+
+    // Outer Hood
+    c.beginPath();
+    c.roundRect(-20, -58 - headBob, 39, 27, [17, 15, 7, 11]);
+    c.fillStyle = capeGrad;
+    c.fill();
+    c.strokeStyle = outline;
+    c.lineWidth = 1.9;
+    c.stroke();
+
+    // Inner Hood Shadow Rim + Face
+    box(redDark, -14, -51 - headBob, 29, 20, 10);
+    styledBox(skin, outline, -11, -49 - headBob, 25, 18, 9, 1.6);
+
+    // Layered Golden Bangs
+    styledPoly(hairGold, outline, 1.4,
+      -11, -46 - headBob, -4, -51 - headBob, 9, -51 - headBob, 14, -44 - headBob,
+      9, -43 - headBob, 4, -46 - headBob, -1, -43 - headBob, -7, -44 - headBob);
+
+    // Expressive Eyes, Rosy Cheeks & Smile
+    drawEyesPair([-1.5, 10.5], -40 - headBob, outline, '#b84a62', mood, blinking, 2.8, 4.1);
+    oval('rgba(255, 105, 125, 0.45)', -4.2, -35.8 - headBob, 3.8, 2.1);
+    oval('rgba(255, 105, 125, 0.45)', 12.2, -35.8 - headBob, 3.8, 2.1);
+    c.strokeStyle = '#9e4756';
+    c.lineWidth = 1.6;
+    c.beginPath();
+    if (mood === 'hurt') {
+      c.arc(5, -33.5 - headBob, 2.3, Math.PI * 1.1, Math.PI * 1.9);
+    } else if (mood === 'attack' || mood === 'win') {
+      c.arc(5, -35.5 - headBob, 3.2, 0.1, Math.PI * 0.9);
+    } else {
+      c.arc(5, -35.2 - headBob, 2.4, 0.15, Math.PI * 0.85);
+    }
+    c.stroke();
+
+    // 8. Woven Picnic Basket (with Red Apples!) & Throwing Arm Animation
+    c.save();
+    c.translate(14, -18 - by);
+    const basketRot = atkT > 0
+      ? (-1.15 * Math.sin(atkT * Math.PI))
+      : (swing * 0.18);
+    c.rotate(basketRot);
+    c.strokeStyle = outline;
+    c.lineWidth = 4;
+    c.beginPath();
+    c.arc(0, -2, 7.5, Math.PI, 0);
+    c.stroke();
+    c.strokeStyle = '#c48f5a';
+    c.lineWidth = 2;
+    c.stroke();
+    // Peeking red apples & napkin
+    styledOval('#e63946', outline, -3, -3.5, 4.2, 4, 1.2);
+    styledOval('#ff5463', outline, 3.5, -3, 3.8, 3.6, 1.2);
+    box('#fff8e6', -6, -3, 12, 4, 1);
+    // Woven basket body
+    styledPoly('#d4a373', outline, 1.6, -9.5, -1, 9.5, -1, 7.5, 9.5, -7.5, 9.5);
+    styledBox('#b88352', outline, -10, -1.5, 20, 3.5, 1.2, 1.3);
+    c.restore();
+  }
+
+  // === Main Render ===
+  function draw() {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cfg = LEVELS[level];
+    const [skyTop, skyBot, sunCol, farCol, nearCol, grassCol, grassEdge, rockMain, rockDark] = cfg.pal;
+    const isNight = cfg.theme === 'moon' || cfg.theme === 'aurora' || cfg.theme === 'forest';
+    const isForest = cfg.theme === 'forest';
+
+    // Sky gradient
+    const skyGrad = c.createLinearGradient(0, 0, 0, 480);
+    skyGrad.addColorStop(0, skyTop);
+    skyGrad.addColorStop(1, skyBot);
+    box(skyGrad, 0, 0, W, H);
+
+    // Night stars & Aurora
+    if (isNight) {
+      for (let i = 0; i < 42; i++) {
+        const sx = (i * 193 + 47) % W;
+        const sy = (i * 89 + 23) % 245;
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.03 + i));
+        c.fillStyle = `rgba(255, 252, 230, ${twinkle})`;
+        c.beginPath();
+        c.arc(sx, sy, (i % 3 === 0 ? 1.8 : 1.1), 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+
+    if (cfg.theme === 'aurora') {
+      c.save();
+      for (let b = 0; b < 2; b++) {
+        const grad = c.createLinearGradient(0, 35, 0, 220);
+        grad.addColorStop(0, b === 0 ? 'rgba(94, 234, 212, 0.0)' : 'rgba(167, 139, 250, 0.0)');
+        grad.addColorStop(0.5, b === 0 ? 'rgba(94, 234, 212, 0.22)' : 'rgba(192, 132, 252, 0.18)');
+        grad.addColorStop(1, 'rgba(94, 234, 212, 0.0)');
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(0, 220);
+        for (let px = 0; px <= W; px += 48) {
+          const py = 95 + b * 24 + Math.sin(px * 0.008 + t * 0.018 + b * 2) * 32;
+          c.lineTo(px, py);
+        }
+        c.lineTo(W, 240);
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+    }
+
+    // Sun or Moon (Turns into a glowing Crimson Blood Moon during Wolf King's Blood-Moon Berserk!)
+    const isBloodMoon = boss && !boss.dead && boss.kind === 'wolfKing'
+      && (boss.dispelledTimer || 0) <= 0
+      && ((boss.berserkTimer || 0) > 0 || boss.hp <= boss.maxHp / 2);
+    const pulse = Math.sin(t * 0.025) * 4;
+    oval(isBloodMoon ? 'rgba(255, 45, 85, 0.16)' : 'rgba(255, 250, 224, 0.08)', 760, 108, 128 + pulse, 128 + pulse);
+    oval(isBloodMoon ? 'rgba(255, 65, 100, 0.28)' : 'rgba(255, 250, 224, 0.16)', 760, 108, 86 + pulse * 0.6, 86 + pulse * 0.6);
+    oval(isBloodMoon ? '#ff4769' : sunCol, 760, 108, 50, 50);
+    if (isNight) {
+      oval('rgba(170, 165, 220, 0.25)', 745, 98, 11, 9);
+      oval('rgba(170, 165, 220, 0.2)', 774, 118, 8, 7);
+    }
+
+    // Parallax Clouds
+    for (let i = 0; i < 12; i++) {
+      const cx = ((i * 290 - cam * 0.08 + t * 0.15 + 4800) % 1260) - 150;
+      const cy = 62 + (i * 47) % 145;
+      const sc = 0.85 + (i % 3) * 0.2;
+      c.fillStyle = isNight ? 'rgba(205, 190, 255, 0.18)' : 'rgba(255, 255, 255, 0.54)';
+      c.beginPath();
+      c.ellipse(cx, cy, 56 * sc, 14 * sc, 0, 0, Math.PI * 2);
+      c.ellipse(cx - 22 * sc, cy - 6 * sc, 28 * sc, 16 * sc, 0, 0, Math.PI * 2);
+      c.ellipse(cx + 12 * sc, cy - 10 * sc, 34 * sc, 20 * sc, 0, 0, Math.PI * 2);
+      c.ellipse(cx + 34 * sc, cy - 4 * sc, 22 * sc, 13 * sc, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Distant Birds (Morning) or Spinning Windmills (Wind)
+    if (cfg.theme === 'morning') {
+      c.strokeStyle = 'rgba(45, 85, 115, 0.45)';
+      c.lineWidth = 2;
+      for (let b = 0; b < 4; b++) {
+        const bx = ((b * 180 + t * 0.85 - cam * 0.12 + 2000) % 1100) - 60;
+        const by = 95 + b * 18 + Math.sin(t * 0.08 + b) * 4;
+        const wing = Math.sin(t * 0.18 + b * 1.4) * 5;
+        c.beginPath();
+        c.moveTo(bx - 8, by + wing);
+        c.quadraticCurveTo(bx - 4, by - 4, bx, by);
+        c.quadraticCurveTo(bx + 4, by - 4, bx + 8, by + wing);
+        c.stroke();
+      }
+    }
+
+    // Parallax Hills
+    for (let j = 0; j < 2; j++) {
+      const baseH = j === 0 ? 235 : 325;
+      const amp = j === 0 ? 58 : 44;
+      const speed = j === 0 ? 0.16 : 0.34;
+      const stepW = 180;
+      const shift = (cam * speed) % (stepW * 4);
+
+      c.fillStyle = j === 0 ? farCol : nearCol;
+      c.beginPath();
+      c.moveTo(-240, H);
+      for (let k = -2; k <= 8; k++) {
+        const wx = k * stepW - shift;
+        const wy = baseH + Math.sin((k + j * 2) * 1.7) * amp + Math.cos(k * 0.9) * 20;
+        const nx = (k + 1) * stepW - shift;
+        const ny = baseH + Math.sin((k + 1 + j * 2) * 1.7) * amp + Math.cos((k + 1) * 0.9) * 20;
+        if (k === -2) c.lineTo(wx, wy);
+        c.quadraticCurveTo(wx, wy, (wx + nx) / 2, (wy + ny) / 2);
+      }
+      c.lineTo(1200, H);
+      c.closePath();
+      c.fill();
+
+      // Distant Windmills in Level 4
+      if (cfg.theme === 'wind' && j === 1) {
+        for (let wIdx = 0; wIdx < 3; wIdx++) {
+          const wx = ((wIdx * 390 - cam * 0.28 + 2000) % 1170) - 80;
+          const wy = 290 + (wIdx % 2) * 28;
+          poly('rgba(46, 82, 112, 0.55)', wx - 11, wy + 52, wx + 11, wy + 52, wx + 6, wy, wx - 6, wy);
+          c.save();
+          c.translate(wx, wy + 4);
+          c.rotate(t * 0.025 + wIdx);
+          c.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+          c.lineWidth = 3;
+          for (let bl = 0; bl < 4; bl++) {
+            c.rotate(Math.PI / 2);
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.lineTo(0, -28);
+            c.stroke();
+          }
+          c.restore();
+        }
+      }
+    }
+
+    // Forest Canopy Silhouettes & Diagonal Moonlight Rays (transforms sky islands into deep fairy-tale forest!)
+    if (isForest) {
+      // Soft diagonal moonlight shafts streaming through the trees
+      c.save();
+      for (let r = 0; r < 4; r++) {
+        const rx = ((r * 270 - cam * 0.1 + 1400) % 1160) - 100;
+        const beamGrad = c.createLinearGradient(rx, 0, rx - 80, H);
+        beamGrad.addColorStop(0, 'rgba(220, 245, 255, 0.12)');
+        beamGrad.addColorStop(1, 'rgba(180, 235, 220, 0.0)');
+        poly(beamGrad, rx, 0, rx + 76, 0, rx - 30, H, rx - 115, H);
+      }
+      // Deep ancient forest tree trunks & canopy arches (parallax layer)
+      for (let ti = 0; ti < 11; ti++) {
+        const tx = ((ti * 155 - cam * 0.24 + 3200) % 1420) - 140;
+        const tw = 26 + (ti % 3) * 12;
+        box('rgba(13, 30, 34, 0.72)', tx, 70, tw, H - 70);
+        oval('rgba(15, 38, 40, 0.78)', tx + tw * 0.5, 68 + (ti % 3) * 20, 68 + (ti % 2) * 18, 54);
+      }
+      c.restore();
+    }
+
+    // Mist & Ambient Particles
+    const mist = c.createLinearGradient(0, 350, 0, H);
+    mist.addColorStop(0, 'rgba(255, 248, 232, 0)');
+    mist.addColorStop(1, isNight ? 'rgba(130, 110, 210, 0.22)' : 'rgba(255, 246, 224, 0.32)');
+    box(mist, 0, 350, W, 150);
+
+    for (const d of ambient) {
+      const dx = (d.x - cam * d.s + 2400) % W;
+      const dy = (d.y + Math.sin(t * 0.03 + d.p) * 6 + (cfg.theme === 'peach' ? (t * 0.45) % 440 : 0)) % 440;
+      const col = cfg.theme === 'peach'
+        ? 'rgba(255, 198, 216, 0.65)'
+        : (isNight ? 'rgba(155, 255, 225, 0.55)' : 'rgba(255, 252, 230, 0.45)');
+      oval(col, dx, dy, d.r, cfg.theme === 'peach' ? d.r * 0.6 : d.r);
+    }
+
+    // === World Space (Camera + Screen Shake) ===
+    const shakeX = shake ? (Math.random() - 0.5) * shake : 0;
+    const shakeY = shake ? (Math.random() - 0.5) * shake : 0;
+
+    c.save();
+    c.translate(-cam + shakeX, shakeY);
+
+    // Platforms
+    for (const p of P) {
+      const a = p.x - 14;
+      const b = p.y + 18;
+      const z = a + p.w;
+      if (z < cam - 90 || a > cam + W + 90) continue;
+
+      if (p.type === 'cloud') {
+        if (p.cloudState === 'gone') {
+          // Faint ghostly outline showing it will regenerate
+          c.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          c.setLineDash([6, 6]);
+          c.lineWidth = 2;
+          c.beginPath();
+          c.roundRect(p.x, p.y - 2, p.w, 22, 12);
+          c.stroke();
+          c.setLineDash([]);
+          continue;
+        }
+        const jx = p.cloudState === 'shaking' ? (Math.random() - 0.5) * 6 : 0;
+        const jy = p.cloudState === 'shaking' ? (Math.random() - 0.5) * 3 : 0;
+        const alpha = p.cloudState === 'shaking' ? 0.82 : 0.96;
+        c.save();
+        c.globalAlpha = alpha;
+        c.translate(jx, jy);
+        box('#b8d6f0', p.x + 4, p.y + 8, p.w - 8, 22, 12);
+        box('#ffffff', p.x, p.y - 2, p.w, 24, 14);
+        for (let cx = p.x + 24; cx < p.x + p.w - 18; cx += 34) {
+          oval('#ffffff', cx, p.y - 1, 20, 13);
+        }
+        c.restore();
+        continue;
+      }
+
+      if (p.type === 'trap') {
+        if (p.trapState === 'falling' && p.y > H + 120) {
+          // Ghostly outline at original location showing trap floor will regenerate
+          c.strokeStyle = 'rgba(255, 210, 120, 0.28)';
+          c.setLineDash([6, 6]);
+          c.lineWidth = 2;
+          c.beginPath();
+          c.roundRect(p.x, p.baseY, p.w, 34, 6);
+          c.stroke();
+          c.setLineDash([]);
+          continue;
+        }
+        const jx = p.trapState === 'shaking' ? (Math.random() - 0.5) * 7 : 0;
+        const jy = p.trapState === 'shaking' ? (Math.random() - 0.5) * 3 : 0;
+        c.save();
+        c.translate(jx, jy);
+        // Looks like mossy forest earth slab with subtle fracture cracks!
+        styledBox('#593b29', '#24150d', p.x, p.y + 8, p.w, 46, [3, 3, 10, 10], 2);
+        box('#3d271a', p.x + 6, p.y + 28, p.w - 12, 20, 4);
+        styledBox(grassCol, '#1d4d32', p.x - 2, p.y - 2, p.w + 4, 14, 5, 1.8);
+        // Tell-tale fracture cracks & faint glowing warning rune
+        c.strokeStyle = p.trapState === 'shaking' ? '#ff9f43' : 'rgba(25, 14, 10, 0.75)';
+        c.lineWidth = p.trapState === 'shaking' ? 2.4 : 1.7;
+        c.beginPath();
+        c.moveTo(p.x + p.w * 0.28, p.y + 10);
+        c.lineTo(p.x + p.w * 0.34, p.y + 26);
+        c.lineTo(p.x + p.w * 0.26, p.y + 44);
+        c.moveTo(p.x + p.w * 0.68, p.y + 10);
+        c.lineTo(p.x + p.w * 0.62, p.y + 28);
+        c.lineTo(p.x + p.w * 0.72, p.y + 46);
+        c.stroke();
+        if (p.trapState === 'shaking') {
+          oval('rgba(255, 180, 70, 0.38)', p.x + p.w * 0.5, p.y + 12, 24, 9);
+        }
+        c.restore();
+        continue;
+      }
+
+      // Forest Deep-Rooted Earth Platforms vs Classic Floating Sky Islands!
+      if (isForest && p.type === 'solid') {
+        // Thick mossy forest earth extending down to the forest floor (no floating rock cone!)
+        const depth = Math.max(120, H - b + 60);
+        // Background ancient forest trees standing on this terrain
+        for (let i = 0; i < Math.max(2, Math.floor(p.w / 140)); i++) {
+          const tx = p.x + 42 + i * 125;
+          if (tx > p.x + p.w - 30) break;
+          const th = 72 + ((p.w + i * 41) % 58);
+          box('#3d281f', tx - 8, p.y - th * 0.6, 16, th * 0.62, 3);
+          box('#52362a', tx - 6, p.y - th * 0.6, 5, th * 0.6, 2);
+          oval('#1a4734', tx, p.y - th * 0.72, 34, 28);
+          oval('#246347', tx - 14, p.y - th * 0.62, 22, 18);
+          oval('#2c7854', tx + 12, p.y - th * 0.78, 20, 16);
+        }
+        styledBox(rockMain, '#21140d', p.x, p.y + 8, p.w, depth, [4, 4, 0, 0], 2);
+        box(rockDark, p.x + 8, p.y + 34, p.w - 16, depth - 34, 4);
+        // Subtle earthy root stones
+        for (let rx = p.x + 28; rx < p.x + p.w - 28; rx += 68) {
+          oval('rgba(255, 210, 170, 0.08)', rx, p.y + 42 + (rx % 24), 16, 9);
+        }
+        // Thick lush moss turf
+        styledBox(grassEdge, '#163d28', p.x - 3, p.y + 2, p.w + 6, 16, 6, 1.8);
+        box(grassCol, p.x - 1, p.y - 2, p.w + 2, 9, 4);
+        box('rgba(210, 255, 220, 0.4)', p.x + 4, p.y - 1, p.w - 8, 2.8, 2);
+        for (let i = 16; i < p.w - 14; i += 32) {
+          poly(grassEdge, p.x + i, p.y + 14, p.x + i + 8, p.y + 26, p.x + i + 16, p.y + 14);
+        }
+      } else {
+        // Pine Trees on Solid Sky Islands
+        if (p.type === 'solid') {
+          for (let i = 0; i < 2; i++) {
+            const u = z - 36 - i * 38;
+            const m = b - 34;
+            const th = 50 + ((p.w + i * 35) % 60);
+            box('#5e3d4c', u - 4, m - th * 0.45, 8, th * 0.45, 2);
+            for (let n = 0; n < 3; n++) {
+              const q = m - th + n * th * 0.2;
+              poly(nearCol, u, q, u - 26 + n * 2, q + th * 0.48, u + 26 - n * 2, q + th * 0.48);
+              poly('rgba(15, 28, 48, 0.24)', u, q, u, q + th * 0.48, u + 26 - n * 2, q + th * 0.48);
+            }
+          }
+        }
+
+        // Moving island crystal underglow
+        const rockDepth = p.type === 'solid' ? 136 : 56;
+        poly(rockMain, a, b, z, b, z - 22, b + rockDepth * 0.65, a + p.w * 0.46, b + rockDepth, a + 22, b + rockDepth * 0.68);
+        poly(rockDark, z, b, z + 26, b - 32, z + 6, b + rockDepth * 0.48, z - 22, b + rockDepth * 0.65);
+        poly('rgba(255, 195, 165, 0.16)', a, b, a + p.w * 0.45, b + 20, a + 22, b + rockDepth * 0.68);
+
+        if (p.type === 'moveX' || p.type === 'moveY') {
+          const glow = 0.55 + Math.sin(t * 0.1) * 0.25;
+          oval(`rgba(110, 231, 207, ${glow * 0.35})`, a + p.w * 0.5, b + rockDepth + 2, 34, 10);
+          poly('#7ef7d4', a + p.w * 0.5, b + rockDepth + 14, a + p.w * 0.5 - 10, b + rockDepth - 4, a + p.w * 0.5 + 10, b + rockDepth - 4);
+        }
+
+        // Grass top
+        poly(grassEdge, a, b, z, b, z, b + 16, a + 14, b + 16, a, b + 10);
+        poly('rgba(20, 55, 52, 0.52)', z, b, z + 26, b - 32, z + 26, b - 16, z, b + 16);
+        poly(grassCol, a, b, a + 26, b - 32, z + 26, b - 32, z, b);
+        box('rgba(255, 250, 195, 0.55)', a + 2, b - 3, p.w - 4, 3.5, 2);
+
+        for (let i = 16; i < p.w - 12; i += 30) {
+          const u = a + i;
+          poly(grassEdge, u, b + 10, u + 8, b + 25, u + 17, b + 10);
+        }
+      }
+
+      // Flowers & Grass Tufts
+      if (p.type === 'solid') {
+        for (const item of p.props) {
+          const fxPos = a + item.dx + 14;
+          const fyPos = b - 18;
+          const sway = Math.sin(t * 0.06 + item.phase) * 2.5;
+          if (item.type === 'flower') {
+            c.strokeStyle = grassEdge;
+            c.lineWidth = 2;
+            c.beginPath();
+            c.moveTo(fxPos, fyPos);
+            c.quadraticCurveTo(fxPos + sway * 0.5, fyPos - 7, fxPos + sway, fyPos - 13);
+            c.stroke();
+            oval(item.col, fxPos + sway, fyPos - 14, 4.2, 4.2);
+            oval('#ff9d3b', fxPos + sway, fyPos - 14, 1.8, 1.8);
+          } else {
+            poly(grassEdge, fxPos - 5, fyPos, fxPos - 2 + sway, fyPos - 9, fxPos + 1, fyPos);
+            poly(grassEdge, fxPos, fyPos, fxPos + 4 + sway, fyPos - 11, fxPos + 7, fyPos);
+          }
+        }
+      }
+    }
+
+    // Bounce Mushrooms
+    for (const m of M) {
+      const sq = 1 + m.bounceAnim * 0.35;
+      const sy = 1 - m.bounceAnim * 0.3;
+      c.save();
+      c.translate(m.x, m.y);
+      c.scale(sq, sy);
+      oval('rgba(25, 35, 50, 0.3)', 0, 0, 20, 5);
+      box('#fff1d6', -7, -18, 14, 18, 4);
+      c.fillStyle = '#ff4d6d';
+      c.beginPath();
+      c.ellipse(0, -18, 22, 13, 0, Math.PI, 0);
+      c.closePath();
+      c.fill();
+      oval('#fff7f8', -9, -24, 4, 3);
+      oval('#fff7f8', 6, -25, 3.2, 2.4);
+      oval('#fff7f8', 1, -21, 2.5, 2);
+      c.restore();
+    }
+
+    // Checkpoint Flag
+    if (checkpointPos) {
+      const cx = checkpointPos.x, cy = checkpointPos.y;
+      oval('rgba(25, 35, 50, 0.3)', cx, cy, 16, 4.5);
+      box('#5e4352', cx - 3, cy - 60, 6, 60, 2);
+      const wave = Math.sin(t * 0.14) * 3;
+      const flagY = checkpointReached ? cy - 58 : cy - 32;
+      poly(checkpointReached ? '#5eead4' : '#94a3b8', cx + 3, flagY, cx + 34, flagY + 8 + wave, cx + 3, flagY + 18);
+      if (checkpointReached) {
+        oval('rgba(94, 234, 212, 0.35)', cx, cy - 62, 10, 10);
+      }
+      oval('#ffd166', cx, cy - 62, 5, 5);
+    }
+
+    // Sky Post Treasure Chests (replaces [?] blocks!) & Breakable Bricks
+    for (const b of B) {
+      if (b.broken) continue;
+      if (b.x + b.w < cam - 40 || b.x > cam + W + 40) continue;
+      const by = b.y - b.bump * 10;
+      if (b.kind === 'q') {
+        const cx = b.x + b.w / 2;
+        if (!b.hit) {
+          // Warm golden treasure shimmer behind closed chest
+          const shimmer = 0.2 + Math.sin(t * 0.12 + b.x) * 0.08;
+          oval(`rgba(255, 224, 110, ${shimmer})`, cx, by + b.h / 2, 27, 25);
+
+          // Chest bottom wooden body
+          styledBox('#8f3f21', '#38180c', b.x + 1, by + 13, b.w - 2, b.h - 13, [2, 2, 6, 6], 1.9);
+          // Domed treasure chest lid
+          styledBox('#b8532a', '#38180c', b.x, by + 1, b.w, 15, [9, 9, 3, 3], 1.9);
+          box('#df7c4d', b.x + 4, by + 3.5, b.w - 8, 4, 2);
+
+          // Golden trim bands (left, right & seam)
+          styledBox('#ffca3a', '#4a2b08', b.x + 4, by + 2, 5.5, b.h - 3, 1.5, 1.2);
+          styledBox('#ffca3a', '#4a2b08', b.x + b.w - 9.5, by + 2, 5.5, b.h - 3, 1.5, 1.2);
+          box('#ffca3a', b.x + 1, by + 13.5, b.w - 2, 3.2, 1);
+
+          // Golden clasp + mini red-sealed mail emblem in center!
+          styledBox('#ffe066', '#4a2b08', cx - 6, by + 11, 12, 11, 3, 1.3);
+          box('#fff8e6', cx - 4.2, by + 13.5, 8.4, 5.8, 1);
+          oval('#e63946', cx, by + 16.4, 1.8, 1.8);
+        } else {
+          // Opened Treasure Chest (stays solid as permanent stepping stone!)
+          // Tilted-back open lid
+          styledBox('#6b3a29', '#2b140c', b.x + 2, by - 5, b.w - 4, 11, [7, 7, 2, 2], 1.6);
+          box('#3d1f16', b.x + 4, by + 3, b.w - 8, 7, 2);
+          // Lower chest base (muted bronze)
+          styledBox('#6e3f2d', '#2b140c', b.x + 1, by + 11, b.w - 2, b.h - 11, [2, 2, 6, 6], 1.8);
+          box('#26120c', b.x + 4, by + 11, b.w - 8, 4, 1);
+          styledBox('#9c815c', '#3b2914', b.x + 4, by + 11, 5.5, b.h - 12, 1, 1.1);
+          styledBox('#9c815c', '#3b2914', b.x + b.w - 9.5, by + 11, 5.5, b.h - 12, 1, 1.1);
+          styledBox('#b59870', '#3b2914', cx - 4.5, by + 14, 9, 6, 2, 1.1);
+        }
+      } else {
+        styledBox('#b85c38', '#3d1e14', b.x, by, b.w, b.h, 5, 2);
+        box('#d97952', b.x + 3, by + 3, b.w - 6, 5, 2);
+        c.strokeStyle = 'rgba(61, 30, 20, 0.65)';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.moveTo(b.x + 2, by + b.h / 2);
+        c.lineTo(b.x + b.w - 2, by + b.h / 2);
+        c.moveTo(b.x + b.w / 2, by + 2);
+        c.lineTo(b.x + b.w / 2, by + b.h / 2);
+        c.moveTo(b.x + b.w * 0.28, by + b.h / 2);
+        c.lineTo(b.x + b.w * 0.28, by + b.h - 2);
+        c.moveTo(b.x + b.w * 0.72, by + b.h / 2);
+        c.lineTo(b.x + b.w * 0.72, by + b.h - 2);
+        c.stroke();
+      }
+    }
+
+    // Trapped Companion Rescue Cage (Glows with crystal bars!)
+    if (cage && !cage.freed) {
+      const cx = cage.x, cy = cage.y;
+      const hover = Math.sin(t * 0.08) * 3;
+      oval('rgba(20, 15, 42, 0.35)', cx, cy, 28, 6);
+      oval('rgba(192, 132, 252, 0.28)', cx, cy - 34 + hover, 40, 42);
+      // Captive companion mini preview inside cage
+      c.save();
+      c.translate(cx, cy - 6 + hover);
+      c.scale(0.72, 0.72);
+      const idleAnim = { runCycle: 0, bobBody: 0, idleBreath: Math.sin(t * 0.1) * 1.2, atkT: 0, mood: 'hurt', blinking: false };
+      if (cage.charIdx === 1) drawHunter(idleAnim);
+      else drawRedRidingHood(idleAnim);
+      c.restore();
+      // Glowing Crystal Cage Bars
+      styledBox('rgba(168, 85, 247, 0.2)', '#d8b4fe', cx - 28, cy - 66 + hover, 56, 62, 12, 2.2);
+      c.strokeStyle = '#e9d5ff';
+      c.lineWidth = 2.4;
+      for (const bx of [-14, 0, 14]) {
+        c.beginPath();
+        c.moveTo(cx + bx, cy - 64 + hover);
+        c.lineTo(cx + bx, cy - 6 + hover);
+        c.stroke();
+      }
+      c.textAlign = 'center';
+      label('🔓 打破解救夥伴！', cx, cy - 76 + hover, 13, '#ffe066', true);
+      c.textAlign = 'left';
+    }
+
+    // Goal Mailbox (Golden Royal Mailbox on final levels; revealed after Boss defeat!)
+    const showGoal = !boss || boss.dead;
+    const isFinalLvl = level >= LEVELS.length - 2;
+    if (showGoal) {
+      oval('rgba(25, 35, 50, 0.35)', goal, goalY, 26, 6.5);
+      box('#59384a', goal - 6, goalY - 68, 12, 68, 3);
+      box('#784c60', goal - 4, goalY - 66, 4, 64, 2);
+      box(isFinalLvl ? '#c98a18' : '#b82d3b', goal - 25, goalY - 90, 52, 48, 12);
+      box(isFinalLvl ? '#ffca3a' : '#e64550', goal - 27, goalY - 92, 52, 46, 12);
+      box('rgba(255, 255, 255, 0.28)', goal - 21, goalY - 88, 40, 6, 3);
+      box(isFinalLvl ? '#6e4208' : '#5c192b', goal - 18, goalY - 77, 34, 8, 4);
+
+      const flagAng = (state === 'next' || state === 'win') ? -0.85 : 0;
+      c.save();
+      c.translate(goal + 24, goalY - 70);
+      c.rotate(flagAng);
+      box('#ffd166', -2, -22, 4, 22, 2);
+      poly('#fff6d6', 2, -22, 16, -17, 2, -12);
+      c.restore();
+
+      box('#fff8e6', goal - 11, goalY - 63, 20, 13, 2);
+      c.strokeStyle = '#d97b43';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(goal - 10, goalY - 62);
+      c.lineTo(goal - 1, goalY - 55);
+      c.lineTo(goal + 8, goalY - 62);
+      c.stroke();
+    }
+
+    // Stars
+    for (const s of S) {
+      if (s.taken) continue;
+      const bob = Math.sin(t * 0.07 + s.x * 0.05) * 5.5;
+      const sy = s.y + bob;
+      const rot = Math.sin(t * 0.04 + s.x * 0.02) * 0.22;
+      oval('rgba(255, 242, 130, 0.22)', s.x, sy, 26, 26);
+      oval('rgba(255, 248, 190, 0.35)', s.x, sy, 16, 16);
+      c.fillStyle = '#ff9f1c';
+      drawStar(s.x, sy + 2, 16.5, 7.8, rot);
+      c.fillStyle = '#ffe659';
+      drawStar(s.x, sy, 16.5, 7.8, rot);
+      c.fillStyle = '#fffbe0';
+      drawStar(s.x - 1, sy - 2, 9.5, 4.2, rot);
+    }
+
+    // Hidden Golden Stamps (3 per Adventure Level!)
+    for (const st of STAMPS) {
+      if (st.taken) continue;
+      const sy = st.y + Math.sin(t * 0.08 + st.idx * 2) * 5;
+      c.save();
+      c.translate(st.x, sy);
+      c.rotate(Math.sin(t * 0.05 + st.idx) * 0.14);
+      oval('rgba(255, 224, 102, 0.35)', 0, 0, 25, 25);
+      // Notched golden postage stamp frame
+      styledBox('#ffca3a', '#593306', -15, -18, 30, 36, 4, 2);
+      box('#fff6cc', -11, -14, 22, 28, 2);
+      styledBox('#ff9f1c', '#593306', -8, -8, 16, 14, 2, 1.2);
+      // Mini envelope emblem inside stamp
+      c.strokeStyle = '#fff9e0';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(-7, -6);
+      c.lineTo(0, -1);
+      c.lineTo(7, -6);
+      c.stroke();
+      c.textAlign = 'center';
+      label(String(st.idx + 1), 0, 12, 10, '#8f4506');
+      c.textAlign = 'left';
+      c.restore();
+    }
+
+    // Express Mail Time Hourglasses (+6s)
+    for (const hg of HOURGLASSES) {
+      if (hg.taken) continue;
+      const hy = hg.y + Math.sin(t * 0.1 + hg.x) * 4;
+      c.save();
+      c.translate(hg.x, hy);
+      oval('rgba(103, 232, 249, 0.32)', 0, 0, 22, 22);
+      styledBox('#ffd166', '#3b2416', -11, -15, 22, 4, 2, 1.4);
+      styledBox('#ffd166', '#3b2416', -11, 11, 22, 4, 2, 1.4);
+      styledPoly('#67e8f9', '#164e63', 1.6, -8, -11, 8, -11, 2, 0, 8, 11, -8, 11, -2, 0);
+      c.textAlign = 'center';
+      label('+6s', 0, -20, 11, '#67e8f9', true);
+      c.textAlign = 'left';
+      c.restore();
+    }
+
+    // Enemies
+    for (const e of E) {
+      if (e.dead) continue;
+      if (e.kind === 'slime') {
+        const jiggle = Math.sin(t * 0.14 + e.x * 0.1);
+        const sw = 21 + jiggle * 2.5;
+        const sh = 29 - jiggle * 2.5;
+        oval('rgba(32, 24, 52, 0.35)', e.x, e.y, sw + 3, 6);
+        box('#6d3291', e.x - sw, e.y - sh, sw * 2, sh, [19, 19, 7, 7]);
+        box('#9b52c7', e.x - sw + 3, e.y - sh + 2, (sw - 3) * 2, sh - 6, [16, 16, 5, 5]);
+        oval('rgba(255, 235, 255, 0.45)', e.x - 7, e.y - sh + 7, 7, 3.5);
+        const look = e.d * 2.2;
+        for (const i of [-7, 7]) {
+          oval('#ffffff', e.x + i + look, e.y - sh * 0.52, 3.8, 5.2);
+          oval('#261436', e.x + i + look * 1.4, e.y - sh * 0.5, 2, 3);
+        }
+      } else if (e.kind === 'bat') {
+        const flap = Math.sin(t * 0.28 + e.phase) * 11;
+        c.save();
+        c.translate(e.x, e.y);
+        poly('#483c7a', -8, 0, -28, -8 + flap, -22, 8 + flap * 0.5, -6, 6);
+        poly('#483c7a', 8, 0, 28, -8 + flap, 22, 8 + flap * 0.5, 6, 6);
+        oval('#5e4fa2', 0, 0, 14, 12);
+        poly('#5e4fa2', -10, -8, -13, -19, -3, -10);
+        poly('#5e4fa2', 10, -8, 13, -19, 3, -10);
+        oval('#ffe066', -4 + e.d * 2, -2, 3, 3.5);
+        oval('#ffe066', 4 + e.d * 2, -2, 3, 3.5);
+        oval('#1f1536', -4 + e.d * 2.5, -2, 1.4, 1.8);
+        oval('#1f1536', 4 + e.d * 2.5, -2, 1.4, 1.8);
+        c.restore();
+      } else if (e.kind === 'wolfCub') {
+        // Summoned Shadow Wolf Cub sprite
+        const hop = Math.abs(Math.sin(t * 0.25 + e.x * 0.05)) * 4;
+        oval('rgba(15, 23, 42, 0.35)', e.x, e.y, 18, 4.5);
+        c.save();
+        c.translate(e.x, e.y - hop);
+        c.scale(e.d, 1);
+        styledPoly('#1e293b', '#0f172a', 1.6, -12, -10, -24, -18, -14, -19, -8, -12);
+        styledBox('#334155', '#0f172a', -14, -20, 28, 17, 7, 1.8);
+        styledBox('#e2e8f0', '#0f172a', 4, -16, 12, 10, 4, 1.4);
+        styledPoly('#334155', '#0f172a', 1.6, -8, -19, -11, -30, -1, -20);
+        styledPoly('#334155', '#0f172a', 1.6, 3, -19, 8, -30, 11, -18);
+        oval('#ffe066', 6, -14, 2.8, 2.4);
+        oval('#0f172a', 7, -14, 1.2, 1.6);
+        oval('#0f172a', 15, -12, 2.2, 1.8);
+        c.restore();
+      }
+    }
+
+    // Mega Man × Mario Bosses: Slime King OR Moonlight Wolf King!
+    if (boss && !boss.dead) {
+      const dispelled = (boss.dispelledTimer || 0) > 0;
+      const enraged = !dispelled && (boss.hp <= boss.maxHp / 2 || (boss.berserkTimer || 0) > 0);
+      const isSlowed = (boss.slowTimer || 0) > 0;
+      const isTele = boss.state.startsWith('tele_');
+      oval('rgba(16, 12, 32, 0.45)', boss.x, P[0].y, boss.r * 1.15, 10);
+      if (isSlowed) {
+        // Purple sticky slime puddle + slow indicator on Boss!
+        oval('rgba(192, 132, 252, 0.42)', boss.x, P[0].y, boss.r * 1.25, 12);
+      }
+
+      if (boss.kind === 'wolfKing') {
+        // === 🐺 Moonlight Wolf King 2.5D Boss Sprite ===
+        const outline = '#12182b';
+        const fur = boss.hurtFlash > 0 ? '#ffffff' : (enraged ? '#4a1c3b' : '#2f4566');
+        const furDark = boss.hurtFlash > 0 ? '#e0f2fe' : (enraged ? '#2b0f24' : '#1d2d47');
+        const mane = boss.hurtFlash > 0 ? '#ffffff' : (enraged ? '#ffd6e0' : '#dceeff');
+        const breath = Math.sin(t * 0.14) * 2.5;
+        const crouch = (boss.state === 'tele_dash' || boss.state === 'tele_berserk' || boss.state === 'berserk_dash') ? 10 : 0;
+        const isDashing = boss.state === 'dash' || boss.state === 'berserk_dash';
+        const isHowling = boss.state === 'tele_howl' || boss.state === 'tele_berserk';
+
+        c.save();
+        c.translate(boss.x, boss.y);
+        c.scale(boss.face, 1);
+
+        if (enraged) {
+          oval('rgba(255, 55, 95, 0.34)', 0, -48, 70 + Math.sin(t * 0.35) * 5, 60 + Math.sin(t * 0.35) * 5);
+        } else {
+          oval('rgba(147, 197, 253, 0.16)', 0, -48, 62, 54);
+        }
+
+        // Giant Fluffy Silver Wolf Tail
+        c.save();
+        c.translate(-26, -24 + crouch * 0.5);
+        c.rotate(Math.sin(t * 0.16) * 0.18 - (isDashing ? 0.35 : 0));
+        styledPoly(furDark, outline, 2.2, 4, 8, -36, -6, -48, -32, -16, -24, 6, -4);
+        poly(mane, -48, -32, -31, -28, -39, -11);
+        c.restore();
+
+        // Powerful Wolf Legs
+        const stride = isDashing ? Math.sin(t * 0.55) * 15 : 0;
+        styledBox(furDark, outline, -24 - stride, -26 + crouch * 0.5, 16, 27 - crouch * 0.5, 6, 2);
+        styledBox(fur, outline, 12 + stride, -26 + crouch * 0.5, 16, 27 - crouch * 0.5, 6, 2);
+        for (const lx of [-20 - stride, 16 + stride]) {
+          poly('#f8fafc', lx + 6, -2, lx + 14, -1, lx + 10, -7);
+        }
+
+        // Muscular Torso + Lush Silver Chest Mane
+        styledBox(fur, outline, -30, -64 + crouch - breath, 60, 44 - crouch * 0.3, 18, 2.4);
+        styledPoly(mane, outline, 1.8, -14, -58 + crouch - breath, 28, -56 + crouch - breath, 34, -34 + crouch, 14, -22 + crouch, -6, -32 + crouch);
+
+        // Front Slashing Claw Arm
+        c.save();
+        c.translate(22, -46 + crouch - breath);
+        c.rotate(isHowling ? -1.1 : (isDashing ? -0.45 : 0.25));
+        styledBox(fur, outline, -6, 0, 14, 24, 6, 2);
+        poly('#e0f2fe', -2, 22, 12, 24, 6, 33);
+        c.restore();
+
+        // Wolf King Head, Sharp Ears, Lunar Crown & Fierce Eyes
+        c.save();
+        c.translate(10, -70 + crouch - breath * 1.1);
+        if (isHowling) c.rotate(-0.32); // Howling upward!
+        styledPoly(fur, outline, 2, -20, -6, -24, -32, -6, -14);
+        poly('#93c5fd', -19, -12, -21, -24, -11, -14);
+        styledPoly(fur, outline, 2, 4, -14, 18, -32, 18, -6);
+        poly('#93c5fd', 8, -14, 15, -24, 15, -11);
+
+        styledBox(fur, outline, -22, -16, 44, 30, 13, 2.2);
+        styledBox(mane, outline, 8, -3, 26, 15, 7, 1.8);
+        oval('#0f172a', 32, 0, 4.5, 3.5);
+        poly('#ffffff', 16, 11, 20, 19, 24, 11);
+        poly('#ffffff', 25, 11, 28, 17, 31, 11);
+
+        styledPoly('#e2e8f0', outline, 1.8, -14, -14, -18, -28, -5, -19, 2, -31, 9, -19, 20, -28, 16, -14);
+        oval(enraged ? '#ff4d6d' : '#67e8f9', 2, -20, 4, 4);
+
+        const eyeCol = enraged ? '#ff3b5c' : '#ffe066';
+        oval(eyeCol, 4, -5, 5.5, 3.8);
+        oval('#0f172a', 6, -5, 2, 3);
+        oval('#ffffff', 3, -6.2, 1.4, 1.2);
+        c.strokeStyle = outline;
+        c.lineWidth = 2.8;
+        c.beginPath();
+        c.moveTo(-4, -11);
+        c.lineTo(12, -8);
+        c.stroke();
+        c.restore();
+
+        // Telegraph Alert
+        if (isTele) {
+          c.scale(boss.face, 1);
+          c.textAlign = 'center';
+          const teleTxt = boss.state === 'tele_howl' ? 'AWOO! 召喚' : (boss.state === 'tele_berserk' ? '🔥 狂暴！' : '⚡ 衝刺！');
+          const teleCol = boss.state === 'tele_berserk' ? '#ff5964' : '#93c5fd';
+          label(teleTxt, 0, -114, 20, teleCol, true);
+          c.textAlign = 'left';
+        }
+        c.restore();
+      } else {
+        // === 👑 Slime King Sprite ===
+        const squ = isTele ? 1.18 : (boss.state === 'jump' ? 0.88 : 1 + Math.sin(t * 0.12) * 0.05);
+        const syB = isTele ? 0.82 : (boss.state === 'jump' ? 1.14 : 1 - Math.sin(t * 0.12) * 0.05);
+        c.save();
+        c.translate(boss.x, boss.y);
+        c.scale(squ, syB);
+
+        if (enraged) {
+          oval('rgba(255, 75, 110, 0.28)', 0, -boss.r, boss.r * 1.35, boss.r * 1.2);
+        }
+
+        const bMain = boss.hurtFlash > 0 ? '#ffffff' : (enraged ? '#a82368' : '#7b2cbf');
+        const bDark = boss.hurtFlash > 0 ? '#ffe0ec' : (enraged ? '#6e1445' : '#4a157a');
+        styledBox(bDark, '#230b36', -boss.r - 4, -boss.r * 1.55, (boss.r + 4) * 2, boss.r * 1.55, [44, 44, 14, 14], 2.4);
+        box(bMain, -boss.r + 2, -boss.r * 1.5 + 3, (boss.r - 2) * 2, boss.r * 1.44 - 8, [38, 38, 10, 10]);
+        oval('rgba(255, 225, 255, 0.35)', -16, -boss.r * 1.22, 16, 8);
+
+        c.save();
+        c.translate(0, -boss.r * 1.55);
+        styledPoly('#ffca3a', '#4a2b08', 2, -24, 4, -28, -22, -12, -8, 0, -28, 12, -8, 28, -22, 24, 4);
+        oval('#ff5964', 0, -10, 4.5, 4.5);
+        oval('#5eead4', -14, -6, 3, 3);
+        oval('#5eead4', 14, -6, 3, 3);
+        c.restore();
+
+        const lookX = boss.face * 7;
+        for (const ex of [-16, 16]) {
+          styledOval('#ffffff', '#230b36', ex + lookX, -boss.r * 0.85, 8.5, 10.5, 1.8);
+          oval(enraged ? '#ff2a55' : '#230b36', ex + lookX * 1.35, -boss.r * 0.82, 4.5, 5.5);
+          oval('#ffffff', ex + lookX * 1.35 + 1.5, -boss.r * 0.9, 1.8, 1.8);
+        }
+        c.strokeStyle = '#230b36';
+        c.lineWidth = 3.5;
+        c.beginPath();
+        c.moveTo(-28 + lookX, -boss.r * 1.12);
+        c.lineTo(-6 + lookX, -boss.r * 1.0);
+        c.moveTo(28 + lookX, -boss.r * 1.12);
+        c.lineTo(6 + lookX, -boss.r * 1.0);
+        c.stroke();
+
+        if (isTele) {
+          c.textAlign = 'center';
+          label('!', 0, -boss.r * 2.2, 26, '#ffe066', true);
+          c.textAlign = 'left';
+        }
+        c.restore();
+      }
+      // Show Slow / Dispel status badge over Boss!
+      if (isSlowed || dispelled) {
+        c.textAlign = 'center';
+        const stTxt = (isSlowed ? '🐌 黏液遲緩 ' : '') + (dispelled ? '✨ 狂暴解除' : '');
+        label(stTxt.trim(), boss.x, boss.y - boss.r * 2 - 22, 13, dispelled ? '#7ef7d4' : '#e9d5ff', true);
+        c.textAlign = 'left';
+      }
+    }
+
+    // Boss Projectiles, Shockwaves & Wolf Crescent Moon Blades
+    for (const bs of bossShots) {
+      if (bs.kind === 'crescent') {
+        c.save();
+        c.translate(bs.x, bs.y);
+        c.scale(bs.face || 1, 1);
+        oval('rgba(147, 197, 253, 0.35)', 0, 0, 22, 26);
+        c.fillStyle = '#e0f2fe';
+        c.strokeStyle = '#2563eb';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.arc(0, 0, 18, -Math.PI * 0.48, Math.PI * 0.48);
+        c.quadraticCurveTo(4, 0, 0, -18);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        c.restore();
+      } else if (bs.kind === 'wave') {
+        oval('rgba(192, 132, 252, 0.35)', bs.x, bs.y, 24, 16);
+        styledPoly('#d8b4fe', '#3b0764', 2, bs.x - 18, bs.y + 12, bs.x, bs.y - 16, bs.x + 18, bs.y + 12);
+      } else {
+        oval('rgba(244, 114, 182, 0.35)', bs.x, bs.y, 17, 17);
+        styledOval('#c084fc', '#3b0764', bs.x, bs.y, 10, 10, 2);
+        oval('#ffffff', bs.x - 3, bs.y - 3, 3.2, 3.2);
+      }
+    }
+
+    // Player Attack & Mega Man Charge Shot Projectiles
+    for (const a of arrows) {
+      c.save();
+      c.translate(a.x, a.y);
+      const sc = a.scale || 1;
+      if ((a.charge || 0) >= 1) {
+        const auraCol = a.charge >= 2 ? 'rgba(255, 224, 102, 0.42)' : 'rgba(103, 232, 249, 0.36)';
+        oval(auraCol, 0, 0, 22 * sc, 16 * sc);
+      }
+      c.scale(sc, sc);
+      if (a.kind === 'moonClaw') {
+        c.scale(a.face || 1, 1);
+        oval('rgba(147, 197, 253, 0.45)', 0, 0, 20, 24);
+        c.fillStyle = '#f0f9ff';
+        c.strokeStyle = '#38bdf8';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(0, 0, 17, -Math.PI * 0.48, Math.PI * 0.48);
+        c.quadraticCurveTo(4, 0, 0, -17);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      } else if (a.kind === 'slimeWave') {
+        c.rotate(a.rot);
+        oval(a.dispel ? 'rgba(94, 234, 212, 0.5)' : 'rgba(192, 132, 252, 0.45)', 0, 0, a.dispel ? 19 : 16, a.dispel ? 19 : 16);
+        styledOval(a.dispel ? '#5eead4' : '#a855f7', '#3b0764', 0, 0, 10, 10, 1.8);
+        poly('#ffe066', -5, -7, 0, -13, 5, -7);
+        oval('#ffffff', -3, -3, 2.8, 2.8);
+      } else if (a.kind === 'mail') {
+        c.rotate(a.rot);
+        oval('rgba(255, 200, 90, 0.35)', 0, 0, 17, 13);
+        box(a.charge >= 2 ? '#fffbe6' : '#fff7e0', -12, -8, 24, 16, 3);
+        c.strokeStyle = a.charge >= 2 ? '#ff4d6d' : '#ff7b39';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-11, -7);
+        c.lineTo(0, 1);
+        c.lineTo(11, -7);
+        c.stroke();
+        oval(a.charge >= 2 ? '#67e8f9' : '#e63946', 0, 1, 3.2, 3.2);
+      } else if (a.kind === 'apple') {
+        c.rotate(a.rot);
+        oval('rgba(255, 90, 100, 0.3)', 0, 0, 13, 13);
+        oval(a.charge >= 2 ? '#ffca3a' : '#e63946', 0, 1, 9, 8.5);
+        oval('#fff3d6', -3, -2, 2.5, 2);
+        box('#6b3e26', -1, -11, 2.2, 5, 1);
+        poly('#52b788', 1, -10, 7, -13, 5, -7);
+      } else {
+        c.rotate(Math.atan2(a.vy, a.vx));
+        box(a.charge >= 2 ? '#7ef7d4' : '#d4a373', -14, -2, 26, 4, 1.5);
+        poly('#fff3d6', 12, -5.5, 22, 0, 12, 5.5);
+        poly(a.charge >= 2 ? '#ffe066' : '#52b788', -14, -1, -21, -6, -10, -1);
+        poly(a.charge >= 2 ? '#ffe066' : '#52b788', -14, 1, -21, 6, -10, 1);
+      }
+      c.restore();
+    }
+
+    // Motion Trail
+    for (const tr of trail) {
+      c.globalAlpha = (tr.life / tr.max) * 0.35;
+      oval(tr.col, tr.x, tr.y, 12 * (tr.life / tr.max), 16 * (tr.life / tr.max));
+    }
+    c.globalAlpha = 1;
+
+    // Player Shadow
+    if (ground) {
+      oval('rgba(28, 40, 58, 0.38)', x, y, 22 * squashX, 5.5);
+    }
+
+    // Red Riding Hood Random Magic Apple Drops (ATK+ / Heal / Poison)
+    for (const d of drops) {
+      const blink = d.life < 90 && Math.floor(d.life / 5) % 2 === 0;
+      if (blink) continue;
+      const bob = Math.sin(t * 0.14 + d.x) * 2.5;
+      const dy = d.y + bob;
+      c.save();
+      c.translate(d.x, dy);
+      if (d.kind === 'heartDrop') {
+        oval('rgba(255, 89, 100, 0.42)', 0, 0, 18, 18);
+        drawHeart(0, 1, 11, true);
+        c.textAlign = 'center';
+        label('+1 ♥', 0, -15, 12, '#ffc2d1', true);
+      } else if (d.kind === 'atk') {
+        oval('rgba(255, 140, 50, 0.38)', 0, 0, 17, 17);
+        styledOval('#ff5938', '#421208', 0, 1, 10, 9.5, 1.8);
+        oval('#ffe066', -3, -2, 3, 2.5);
+        box('#6b3e26', -1, -12, 2.4, 5, 1);
+        poly('#ffd166', 1, -11, 8, -14, 6, -7);
+        c.textAlign = 'center';
+        label('⚔', 0, -16, 12, '#ffe066', true);
+      } else if (d.kind === 'heal') {
+        oval('rgba(110, 231, 183, 0.38)', 0, 0, 17, 17);
+        styledOval('#34d399', '#064e3b', 0, 1, 10, 9.5, 1.8);
+        oval('#d1fae5', -3, -2, 3, 2.5);
+        box('#6b3e26', -1, -12, 2.4, 5, 1);
+        poly('#6ee7b7', 1, -11, 8, -14, 6, -7);
+        c.textAlign = 'center';
+        label('♥', 0, -16, 12, '#6ee7b7', true);
+      } else {
+        oval('rgba(168, 85, 247, 0.42)', 0, 0, 18, 18);
+        styledOval('#7e22ce', '#2e1065', 0, 1, 10, 9.5, 1.8);
+        oval('#e9d5ff', -3, -2, 2.8, 2.2);
+        box('#3b0764', -1, -12, 2.4, 5, 1);
+        poly('#a3e635', 1, -11, 8, -14, 6, -7);
+        c.textAlign = 'center';
+        label('☠', 0, -16, 13, '#e9d5ff', true);
+      }
+      c.textAlign = 'left';
+      c.restore();
+    }
+
+    // Mega Man Charge Aura, ATK Buff Aura & Mario Star Power Rainbow Aura around player
+    if (starPower > 0) {
+      const hue = (t * 14) % 360;
+      oval(`hsla(${hue}, 95%, 65%, 0.34)`, x, y - 30, 36 + Math.sin(t * 0.4) * 4, 40 + Math.sin(t * 0.4) * 4);
+    } else if (chargeTime >= (hasBadge('fastCharge') ? 15 : 24)) {
+      const isMax = chargeTime >= (hasBadge('fastCharge') ? 36 : 58);
+      const pulseR = 30 + Math.sin(t * 0.45) * 4;
+      oval(isMax ? 'rgba(255, 224, 102, 0.36)' : 'rgba(103, 232, 249, 0.3)', x, y - 30, pulseR, pulseR + 6);
+    } else if (atkBuffTimer > 0) {
+      oval('rgba(255, 120, 50, 0.28)', x, y - 30, 32 + Math.sin(t * 0.3) * 3, 36 + Math.sin(t * 0.3) * 3);
+    }
+
+    // Player Sprite (with mid-air somersault, pitch tilt, idle breath & expressions)
+    if (invuln === 0 || Math.floor(invuln / 4) % 2 === 0) {
+      c.save();
+      c.translate(x, y);
+      if (spinAnim > 0) {
+        const spinProgress = 1 - spinAnim / 18;
+        c.translate(0, -28);
+        c.rotate(spinProgress * Math.PI * 2 * face);
+        c.translate(0, 28);
+      } else {
+        const tilt = ground
+          ? vx * 0.015
+          : Math.max(-0.2, Math.min(0.2, vy * 0.013)) * face;
+        c.rotate(tilt);
+      }
+      c.scale(face * squashX, squashY);
+      const runCycle = ground && Math.abs(vx) > 0.6 ? Math.sin(t * 0.34) : 0;
+      const bobBody = Math.abs(runCycle) * 2.2;
+      const idleBreath = ground && Math.abs(vx) <= 0.6 ? Math.sin(t * 0.09) * 1.2 : 0;
+      const mood = hurtAnim > 0
+        ? 'hurt'
+        : ((state === 'next' || state === 'win') ? 'win' : (attackAnim > 0 ? 'attack' : 'normal'));
+      const blinking = mood === 'normal' && (t % 210 > 202);
+      const anim = { runCycle, bobBody, idleBreath, atkT: attackAnim / 15, mood, blinking };
+      if (charIdx === 0) drawFox(anim);
+      else if (charIdx === 1) drawHunter(anim);
+      else drawRedRidingHood(anim);
+
+      // Spinning Golden Bamboo-Copter ("bamboocopter" cheat!) on top of head
+      if (bambooMode) {
+        const hy = -62 - bobBody - idleBreath;
+        const spinW = 6 + Math.abs(Math.sin(t * 0.95)) * 22;
+        styledBox('#d9911e', '#4a2b08', -2.2, hy - 10, 4.4, 12, 1.5, 1.3);
+        oval('rgba(255, 240, 150, 0.35)', 0, hy - 10, 26, 4.5);
+        styledBox('#ffe066', '#4a2b08', -spinW, hy - 12.2, spinW * 2, 4.4, 2, 1.3);
+        oval('#ff9f1c', 0, hy - 10, 3.2, 3.2);
+      }
+      c.restore();
+    }
+
+    // Double-jump Air Rings
+    for (const rg of rings) {
+      c.save();
+      c.globalAlpha = Math.max(0, rg.life / rg.max) * 0.85;
+      c.strokeStyle = rg.col;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(rg.x, rg.y, rg.r, rg.r * 0.36, 0, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+    }
+
+    // Particles
+    for (const f of fx) {
+      c.globalAlpha = Math.max(0, f.life / f.max);
+      box(f.col, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size, 2);
+    }
+    c.globalAlpha = 1;
+
+    // Floating Popups
+    c.textAlign = 'center';
+    for (const p of popups) {
+      c.globalAlpha = Math.min(1, p.life / 18);
+      label(p.text, p.x, p.y, 14, p.col, true);
+    }
+    c.globalAlpha = 1;
+    c.textAlign = 'left';
+
+    c.restore(); // End world space
+
+    // === HUD ===
+    // Left HUD Pill (Level + Stars + Hearts)
+    box('rgba(15, 25, 46, 0.8)', 18, 16, 434, 48, 16);
+    c.strokeStyle = 'rgba(255, 245, 215, 0.16)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.roundRect(18, 16, 434, 48, 16);
+    c.stroke();
+
+    box('#ff9642', 28, 25, 34, 30, 9);
+    label('0' + (level + 1), 35, 46, 15, '#1b2234');
+    label(cfg.name, 71, 46, 16, '#fff7e6', true);
+
+    box('rgba(255, 255, 255, 0.15)', 165, 26, 1.5, 28);
+    c.fillStyle = '#ffd447';
+    drawStar(188, 39, 9.5, 4.5, 0);
+    label(`${levelStars} / ${levelMaxStars}`, 204, 46, 16, '#ffe382', true);
+
+    box('rgba(255, 255, 255, 0.15)', 274, 26, 1.5, 28);
+    for (let i = 0; i < maxHp; i++) {
+      drawHeart(294 + i * 22, 40, 8.8, i < hp);
+    }
+
+    // Timer inside left pill
+    const secStr = (levelTicks / 60).toFixed(1) + 's';
+    label(secStr, 382, 45, 13.5, '#9eb5d4');
+
+    // Right HUD Pill (Active Character Weapon + Charge Meter + Star Bank)
+    box('rgba(15, 25, 46, 0.78)', W - 236, 16, 218, 48, 16);
+    c.strokeStyle = 'rgba(255, 245, 215, 0.14)';
+    c.beginPath();
+    c.roundRect(W - 236, 16, 218, 48, 16);
+    c.stroke();
+    oval(CHAR_INFO[charIdx].col, W - 216, 40, 6, 6);
+    label(CHAR_INFO[charIdx].skill, W - 202, 45, 13.5, '#fff7e6', true);
+
+    const fastC = hasBadge('fastCharge');
+    const cLv1 = fastC ? 15 : 24;
+    const cLv2 = fastC ? 36 : 58;
+    const qReq = fastC ? 20 : 30;
+    if (qChargeTime >= 6) {
+      const pct = Math.min(1, qChargeTime / qReq);
+      box('rgba(255,255,255,0.16)', W - 74, 34, 46, 12, 6);
+      box(qChargeTime >= qReq ? '#5eead4' : '#c084fc', W - 74, 34, 46 * pct, 12, 6);
+    } else if (chargeTime >= 6) {
+      const pct = Math.min(1, chargeTime / cLv2);
+      const cCol = chargeTime >= cLv2 ? '#ffe066' : (chargeTime >= cLv1 ? '#67e8f9' : '#94a3b8');
+      box('rgba(255,255,255,0.16)', W - 74, 34, 46, 12, 6);
+      box(cCol, W - 74, 34, 46 * pct, 12, 6);
+    } else if (starPower > 0) {
+      label(`✨ ${(starPower / 60).toFixed(0)}s`, W - 72, 44, 12, '#ffe066');
+    } else if (atkBuffTimer > 0) {
+      label(`⚔×2 ${(atkBuffTimer / 60).toFixed(0)}s`, W - 82, 44, 11.5, '#ff9f43');
+    } else {
+      label(`★${progData.starBank}`, W - 72, 44, 12, '#ffe066');
+    }
+
+    // Classic Mega Man Vertical Boss HP Bar on the right side!
+    if (boss && !boss.dead) {
+      const bx = W - 44, by = 92, bw = 22, bh = 216;
+      box('rgba(15, 20, 40, 0.85)', bx - 5, by - 26, bw + 10, bh + 36, 12);
+      c.strokeStyle = 'rgba(255, 210, 120, 0.45)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.roundRect(bx - 5, by - 26, bw + 10, bh + 36, 12);
+      c.stroke();
+      c.textAlign = 'center';
+      label(boss.kind === 'wolfKing' ? '🐺' : '👑', bx + bw / 2, by - 7, 14, '#ffe066');
+      c.textAlign = 'left';
+
+      const segs = boss.maxHp;
+      const segH = (bh - 4) / segs;
+      for (let i = 0; i < segs; i++) {
+        const sy = by + bh - (i + 1) * segH;
+        const filled = i < boss.hp;
+        const col = filled ? (boss.hp <= boss.maxHp / 2 ? '#ff4d6d' : '#ffca3a') : 'rgba(255,255,255,0.12)';
+        box(col, bx + 2, sy + 1, bw - 4, segH - 2, 2);
+      }
+
+      // Boss Name Banner at top center
+      box('rgba(24, 14, 44, 0.82)', 466, 18, 256, 42, 14);
+      c.strokeStyle = 'rgba(255, 190, 110, 0.35)';
+      c.beginPath();
+      c.roundRect(466, 18, 256, 42, 14);
+      c.stroke();
+      c.textAlign = 'center';
+      label(boss.name, 594, 45, 15, '#ffe082', true);
+      c.textAlign = 'left';
+    }
+
+    // Express Mail Top-Center Countdown Timer
+    if (cfg.timeLimit) {
+      const secs = Math.max(0, timeLeft / 60);
+      const urgent = secs <= 10;
+      box(urgent ? 'rgba(130, 18, 36, 0.88)' : 'rgba(18, 30, 56, 0.85)', 474, 18, 220, 42, 14);
+      c.strokeStyle = urgent ? '#ff5964' : '#ffe066';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(474, 18, 220, 42, 14);
+      c.stroke();
+      c.textAlign = 'center';
+      label(`⚡ 限時快遞 ${secs.toFixed(1)}s`, 584, 45, 16, urgent ? '#ffc2d1' : '#ffe066', true);
+      c.textAlign = 'left';
+    }
+
+    // Progress Bar & 3 Golden Stamp Slots (below Left HUD Pill)
+    if (!cfg.bossArena) {
+      const prog = Math.max(0, Math.min(1, (x - 80) / Math.max(1, goal - 80)));
+      box('rgba(15, 25, 46, 0.65)', 18, 72, 220, 7, 4);
+      box('#ffcf63', 18, 72, Math.max(8, 220 * prog), 7, 4);
+
+      if (STAMPS.length > 0) {
+        box('rgba(15, 25, 46, 0.72)', 248, 68, 92, 22, 9);
+        for (let i = 0; i < 3; i++) {
+          const got = STAMPS[i] && STAMPS[i].taken;
+          const sx = 264 + i * 28;
+          styledBox(got ? '#ffca3a' : 'rgba(255,255,255,0.12)', got ? '#593306' : 'rgba(255,255,255,0.2)', sx - 8, 71, 16, 16, 3, 1.2);
+          if (got) oval('#e63946', sx, 79, 2.5, 2.5);
+        }
+      }
+    }
+
+    // Cheat Mode Badges ("givemylove" & "bamboocopter") on HUD
+    let cheatBadgeX = 352;
+    if (godMode) {
+      box('rgba(255, 89, 100, 0.25)', cheatBadgeX, 68, 96, 22, 9);
+      c.strokeStyle = 'rgba(255, 143, 163, 0.75)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(cheatBadgeX, 68, 96, 22, 9);
+      c.stroke();
+      label('💖 鎖血 ON', cheatBadgeX + 11, 83, 11.5, '#ffc2d1', true);
+      cheatBadgeX += 102;
+    }
+    if (bambooMode) {
+      box('rgba(255, 212, 71, 0.24)', cheatBadgeX, 68, 106, 22, 9);
+      c.strokeStyle = 'rgba(255, 224, 102, 0.8)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(cheatBadgeX, 68, 106, 22, 9);
+      c.stroke();
+      label('🚁 竹蜻蜓 ON', cheatBadgeX + 10, 83, 11.5, '#ffe066', true);
+    }
+
+    // First-level onboarding bubble
+    if (x < 190 && level === 0 && state === 'play') {
+      const floatY = Math.sin(t * 0.06) * 3;
+      box('rgba(16, 28, 52, 0.88)', 24, 152 + floatY, 344, 88, 16);
+      c.strokeStyle = 'rgba(255, 216, 128, 0.35)';
+      c.beginPath();
+      c.roundRect(24, 152 + floatY, 344, 88, 16);
+      c.stroke();
+      label(`瑪利歐 × 洛克人郵差出動 →`, 42, 180 + floatY, 15.5, '#fff7e6');
+      label('🦊專屬二段跳｜🏹專屬衝刺｜🧣一段跳＋滑翔', 42, 204 + floatY, 13, '#7ef7d4');
+      label('長按 A 聚氣蓄力｜踩第一層磚可頂開高處寶箱！', 42, 226 + floatY, 12.5, '#ffd982');
+    }
+
+    // === Modal Overlays ===
+    if (state !== 'play') {
+      box('rgba(8, 15, 30, 0.68)', 0, 0, W, H);
+      box('#172542', 245, 128, 470, 244, 26);
+      c.strokeStyle = 'rgba(255, 232, 175, 0.3)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.roundRect(245, 128, 470, 244, 26);
+      c.stroke();
+
+      c.textAlign = 'center';
+      const titles = {
+        win: '👑 全 8 關制霸！傳奇浮島郵差！',
+        next: `✉ ${cfg.name} · 送信完成！`,
+        pause: '❚❚ 遊戲暫停',
+        gameover: timeOutLose ? '⏰ 加急快遞逾時！' : '💫 郵差體力耗盡'
+      };
+      const prompts = {
+        win: '點畫面或按空白鍵從第 1 關再玩一次',
+        next: '點畫面或按空白鍵前往下一關',
+        pause: '點畫面或按空白鍵繼續送信',
+        gameover: '點畫面或按空白鍵重新挑戰本關'
+      };
+
+      label(titles[state], W / 2, 184, 25, '#fff7e6', true);
+
+      // Stats pill
+      box('rgba(255, 212, 71, 0.14)', 325, 206, 310, 44, 22);
+      const statStr = (state === 'next' || state === 'win')
+        ? `★ ${levelStars}/${levelMaxStars}   ⏱ ${(levelTicks / 60).toFixed(1)}s   評等 ${lastRank}`
+        : `★ ${levelStars}/${levelMaxStars}   ♥ ${hp}/${maxHp}   ⏱ ${(levelTicks / 60).toFixed(1)}s`;
+      label(statStr, W / 2, 235, 18, '#ffde6b');
+
+      // Best record hint
+      const rec = bestData[level];
+      if (rec) {
+        label(`本關最佳紀錄：★ ${rec.stars}/${rec.maxStars} · ${rec.sec}s · 評等 ${rec.rank}`, W / 2, 282, 13.5, '#7ef7d4');
+      } else {
+        label(`當前角色：${CHAR_INFO[charIdx].name}（${CHAR_INFO[charIdx].skill}）`, W / 2, 282, 13.5, '#7ef7d4');
+      }
+
+      label(prompts[state], W / 2, 336, 15.5, '#c4d6f0');
+      c.textAlign = 'left';
+    }
+  }
+
+  // === Fixed-Timestep Animation Loop (Fixed First-Frame Delta Bug) ===
+  init(0);
+  let last = null;
+  let acc = 0;
+  function frame(now) {
+    if (last === null) last = now;
+    acc += Math.min(now - last, 80);
+    last = now;
+    while (acc >= 1000 / 60) {
+      step();
+      acc -= 1000 / 60;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
