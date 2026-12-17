@@ -169,6 +169,7 @@
   .workshop-modal {
     position: absolute;
     inset: 0;
+    z-index: 25;
     background: rgba(9, 15, 32, 0.82);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -517,6 +518,196 @@
     white-space: nowrap;
   }
 
+  /* === Real 15s Anime Video Opening Cinema + Final-Frame Title Main Menu === */
+  .intro-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 14;
+    display: none;
+    overflow: hidden;
+    background: #0d182e;
+  }
+
+  .intro-stage.open {
+    display: block;
+  }
+
+  .intro-stage video,
+  .intro-stage .intro-endframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .intro-stage .intro-endframe {
+    opacity: 0;
+    transition: opacity 420ms ease;
+    pointer-events: none;
+  }
+
+  .intro-stage.is-menu .intro-endframe {
+    opacity: 1;
+  }
+
+  .intro-top-bar {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .intro-pill {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(12, 22, 44, 0.72);
+    color: #fff7e6;
+    border: 1px solid rgba(255, 232, 165, 0.42);
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+  }
+
+  .intro-pill:hover {
+    background: rgba(28, 46, 84, 0.92);
+    border-color: #7ef7d4;
+  }
+
+  .intro-stage.is-menu .intro-top-bar {
+    display: none;
+  }
+
+  .intro-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 4;
+    max-width: min(86%, 720px);
+    padding: 9px 22px;
+    border-radius: 16px;
+    background: rgba(11, 20, 40, 0.72);
+    border: 1.2px solid rgba(255, 232, 165, 0.45);
+    backdrop-filter: blur(8px);
+    color: #fff7e6;
+    font-size: clamp(13px, 1.65vw, 17px);
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    transition: opacity 420ms ease;
+    pointer-events: none;
+  }
+
+  .intro-caption.show {
+    opacity: 1;
+  }
+
+  .intro-stage.is-menu .intro-caption {
+    opacity: 0;
+  }
+
+  .title-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 18px 18px;
+    background: linear-gradient(180deg, rgba(10, 20, 44, 0.56) 0%, rgba(10, 20, 44, 0.04) 44%, rgba(10, 20, 44, 0.08) 72%, rgba(8, 16, 36, 0.72) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 520ms ease;
+  }
+
+  .intro-stage.is-menu .title-overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .title-crest {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 34px 14px;
+    border-radius: 24px;
+    background: rgba(12, 24, 52, 0.54);
+    border: 1.5px solid rgba(255, 224, 130, 0.58);
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.42), 0 0 28px rgba(255, 214, 92, 0.22);
+    backdrop-filter: blur(6px);
+  }
+
+  .title-crest h1 {
+    margin: 0;
+    font-size: clamp(28px, 4.4vw, 48px);
+    font-weight: 900;
+    letter-spacing: 6px;
+    background: linear-gradient(180deg, #ffffff 10%, #ffe899 52%, #ff9f43 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 8px rgba(15, 10, 30, 0.85));
+  }
+
+  .title-crest small {
+    font-size: clamp(11px, 1.25vw, 13.5px);
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #7ef7d4;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  .title-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .title-btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .title-btn-row button {
+    height: 42px;
+    padding: 0 18px;
+    font-size: 14.5px;
+    border-radius: 14px;
+    backdrop-filter: blur(8px);
+  }
+
+  .title-btn-primary {
+    background: linear-gradient(180deg, #ffe07d 0%, #f59e0b 100%) !important;
+    color: #192235 !important;
+    border-color: rgba(255, 248, 220, 0.78) !important;
+    border-bottom-color: #9a5408 !important;
+    font-size: 16px !important;
+    padding: 0 26px !important;
+    box-shadow: 0 6px 22px rgba(245, 158, 11, 0.45);
+  }
+
+  .title-progress-note {
+    font-size: 12px;
+    font-weight: 800;
+    color: #d7fff3;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  }
+
   .lvlup-bar.show {
     display: flex;
   }
@@ -738,6 +929,7 @@
         <option value="7">08 頭目連戰 ⚔️</option>
       </select>
       <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
+      <button id="introBtn" title="重播童話開場動畫與主標題畫面">🎬 片頭</button>
       <button id="statsBtn" title="升級屬性配點：生命值／攻擊力／閃避 (P)">📊 屬性</button>
       <button id="paperDollBtn" title="楓之谷風紙娃娃換裝系統 (V)">🧥 換裝</button>
       <button id="weaponBtn" title="安裝／切換 Boss 武器 (U)">⚔️ 武器</button>
@@ -752,6 +944,30 @@
 
   <div class="canvas-wrap">
     <canvas width="960" height="500" id="game"></canvas>
+    <div id="introStage" class="intro-stage" role="region" aria-label="開場動畫與標題主畫面">
+      <video id="introVideo" src="assets/intro.mp4" poster="assets/intro_keyframe_16x9.jpg" playsinline preload="auto"></video>
+      <img class="intro-endframe" src="assets/intro_endframe.jpg" alt="浮島郵差主畫面">
+      <div class="intro-top-bar">
+        <button id="introMuteBtn" class="intro-pill">🔊 開啟影片原音</button>
+        <button id="introSkipBtn" class="intro-pill">⏭ 跳過片頭</button>
+      </div>
+      <div id="introCaption" class="intro-caption"></div>
+      <div class="title-overlay">
+        <div class="title-crest">
+          <h1>浮 島 郵 差</h1>
+          <small>✦ SKY POST DX · 奇幻浮島大冒險 ✦</small>
+        </div>
+        <div class="title-actions">
+          <div class="title-btn-row">
+            <button id="titleStartBtn" class="title-btn-primary">▶ 開始冒險</button>
+            <button id="titleMapBtn">🗺️ 浮島大地圖</button>
+            <button id="titlePdBtn">🧥 紙娃娃換裝</button>
+            <button id="titleReplayBtn" style="height:36px;font-size:12.5px;padding:0 13px;">🎬 重播片頭</button>
+          </div>
+          <div id="titleProgNote" class="title-progress-note"></div>
+        </div>
+      </div>
+    </div>
     <div id="levelUpBar" class="lvlup-bar" role="region" aria-label="升級屬性配點">
       <span id="lvlUpTag" class="lvlup-tag">✨ 升級點數 +1</span>
       <button id="qStatHp" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">❤️ 生命 +1</button>
@@ -870,6 +1086,17 @@
   const cheatInput = document.getElementById('cheatInput');
   const cheatApplyBtn = document.getElementById('cheatApplyBtn');
   const mapBtn = document.getElementById('mapBtn');
+  const introBtn = document.getElementById('introBtn');
+  const introStage = document.getElementById('introStage');
+  const introVideo = document.getElementById('introVideo');
+  const introMuteBtn = document.getElementById('introMuteBtn');
+  const introSkipBtn = document.getElementById('introSkipBtn');
+  const introCaption = document.getElementById('introCaption');
+  const titleStartBtn = document.getElementById('titleStartBtn');
+  const titleMapBtn = document.getElementById('titleMapBtn');
+  const titlePdBtn = document.getElementById('titlePdBtn');
+  const titleReplayBtn = document.getElementById('titleReplayBtn');
+  const titleProgNote = document.getElementById('titleProgNote');
   const mapModal = document.getElementById('mapModal');
   const mapCloseBtn = document.getElementById('mapCloseBtn');
   const mapGrid = document.getElementById('mapGrid');
@@ -929,12 +1156,75 @@
   if (viewBtn) viewBtn.onclick = () => { AudioEngine.unlock(); toggleWideView(); viewBtn.blur(); };
   if (fsBtn) fsBtn.onclick = () => { toggleFullscreen(); fsBtn.blur(); };
 
-  // === Procedural Web Audio Engine (Zero External Files) ===
+  // === Hybrid Audio Engine (Original Custom MP3 BGM Soundtrack + Crisp Procedural SFX!) ===
   const AudioEngine = (() => {
     let ctx = null;
     let enabled = true;
-    let bgmTimer = null;
-    let bgmStep = 0;
+    let bgmSyncTimer = null;
+    let activeBgmKey = '';
+    let activeAudio = null;
+
+    const BGM_TRACKS = {
+      title:   { src: 'assets/audio/theme_title.mp3', loop: true,  vol: 0.50 },
+      morning: { src: 'assets/audio/bgm_morning.mp3', loop: true,  vol: 0.44 },
+      peach:   { src: 'assets/audio/bgm_peach.mp3',   loop: true,  vol: 0.44 },
+      moon:    { src: 'assets/audio/bgm_moon.mp3',    loop: true,  vol: 0.46 },
+      clear:   { src: 'assets/audio/bgm_clear.mp3',   loop: false, vol: 0.56 }
+    };
+    const bgmCache = {};
+
+    function getBgmEl(key) {
+      if (!bgmCache[key] && BGM_TRACKS[key]) {
+        const a = new Audio(BGM_TRACKS[key].src);
+        a.loop = BGM_TRACKS[key].loop;
+        a.preload = 'auto';
+        a.volume = BGM_TRACKS[key].vol;
+        bgmCache[key] = a;
+      }
+      return bgmCache[key] || null;
+    }
+
+    function getDesiredBgmKey() {
+      if (!enabled) return null;
+      if (state === 'title') {
+        const videoPlaying = introStage && introStage.classList.contains('open') && !introStage.classList.contains('is-menu');
+        return videoPlaying ? null : 'title';
+      }
+      if (mapOpen) return 'title';
+      if (state === 'next' || state === 'win') return 'clear';
+      if (state === 'pause' || state === 'gameover') return null;
+      if (secretReturnState) return 'moon';
+      const w = (LEVELS[level] && LEVELS[level].world) || 1;
+      if (w === 1) return 'morning';
+      if (w === 2) return 'peach';
+      if (w === 4) return 'title';
+      return 'moon';
+    }
+
+    function syncBgm(forceRestart = false) {
+      const want = getDesiredBgmKey();
+      if (!want) {
+        if (activeAudio && !activeAudio.paused) {
+          try { activeAudio.pause(); } catch (_) {}
+        }
+        return;
+      }
+      if (activeBgmKey !== want || forceRestart) {
+        if (activeAudio && activeBgmKey !== want) {
+          try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+        }
+        activeBgmKey = want;
+        activeAudio = getBgmEl(want);
+        if (activeAudio && (want === 'clear' || forceRestart)) {
+          try { activeAudio.currentTime = 0; } catch (_) {}
+        }
+      }
+      if (activeAudio && activeAudio.paused) {
+        activeAudio.volume = BGM_TRACKS[want].vol;
+        const p = activeAudio.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+    }
 
     function ensure() {
       if (!enabled) return null;
@@ -965,24 +1255,10 @@
       osc.stop(now + dur + 0.02);
     }
 
-    const melodies = [
-      [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 880.0, 783.99],
-      [440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0, 523.25],
-      [392.0, 493.88, 587.33, 739.99, 659.25, 587.33, 493.88, 440.0],
-      [587.33, 739.99, 880.0, 783.99, 659.25, 587.33, 659.25, 739.99],
-      [523.25, 587.33, 783.99, 1046.5, 880.0, 783.99, 659.25, 783.99]
-    ];
-
     function startBgm() {
-      if (bgmTimer) return;
-      bgmTimer = setInterval(() => {
-        if (!enabled || state !== 'play' || !ctx || ctx.state !== 'running') return;
-        const seq = melodies[level % melodies.length];
-        const note = seq[bgmStep % seq.length];
-        tone(note, 0.32, 'sine', 0.025);
-        if (bgmStep % 2 === 0) tone(note * 0.5, 0.45, 'triangle', 0.018);
-        bgmStep++;
-      }, 420);
+      syncBgm();
+      if (bgmSyncTimer) return;
+      bgmSyncTimer = setInterval(() => syncBgm(false), 260);
     }
 
     return {
@@ -990,13 +1266,20 @@
         ensure();
         startBgm();
       },
+      syncBgm,
       toggle() {
         enabled = !enabled;
         soundBtn.textContent = enabled ? '🔊 音效' : '🔇 靜音';
+        if (introVideo) {
+          introVideo.muted = !enabled;
+          if (typeof updateIntroVideoUI === 'function') updateIntroVideoUI();
+        }
         if (enabled) {
           ensure();
           startBgm();
           this.click();
+        } else if (activeAudio) {
+          try { activeAudio.pause(); } catch (_) {}
         }
       },
       click() { tone(640, 0.07, 'sine', 0.07, 820); },
@@ -1064,6 +1347,10 @@
       spikePop() {
         tone(520, 0.08, 'sawtooth', 0.085, 980);
         tone(760, 0.11, 'square', 0.055, 420, 0.04);
+      },
+      introNote(freq) {
+        tone(freq, 0.65, 'sine', 0.055);
+        tone(freq * 2, 0.35, 'triangle', 0.018, null, 0.02);
       },
       bossDefeat() {
         [240, 200, 320, 180, 523.25, 659.25, 783.99, 1046.5].forEach((n, i) => tone(n, 0.22, 'sawtooth', 0.1, n * 0.7, i * 0.08));
@@ -1847,6 +2134,178 @@
     }
   ];
 
+  // === Epic 3-Act Stage Expansion Engine (Extends all 21 Adventure Stages to ~5,200–6,800px with World-Themed Acts 2 & 3!) ===
+  (function expandEpicAdventureLevels() {
+    LEVELS.forEach((lv) => {
+      if (lv.bossArena || !Array.isArray(lv.platforms) || lv.platforms.length < 3) return;
+      const goalPlat = lv.platforms.find(p => p.goal);
+      if (!goalPlat) return;
+
+      // Convert old Act-1 Goal Island into Mid-Stage Checkpoint #2!
+      delete goalPlat.goal;
+      goalPlat.checkpoint = true;
+      const hasSpikesHere = (lv.spikes || []).some(sp => sp.y === goalPlat.y && sp.x >= goalPlat.x && sp.x < goalPlat.x + goalPlat.w);
+      goalPlat.checkpointOx = hasSpikesHere ? (goalPlat.w - 64) : Math.min(goalPlat.w - 75, Math.round(goalPlat.w * 0.52));
+
+      if (!lv.blocks) lv.blocks = [];
+      if (!lv.freeStars) lv.freeStars = [];
+      if (!lv.signs) lv.signs = [];
+      if (!lv.spikes) lv.spikes = [];
+      if (lv.timeLimit && !lv.hourglasses) lv.hourglasses = [];
+
+      let cx = goalPlat.x + goalPlat.w;
+      let cy = Math.max(-180, Math.min(390, goalPlat.y));
+      const w = lv.world || 1;
+      const sub = lv.sub || 1;
+      const pushP = (p) => { lv.platforms.push(p); return p; };
+
+      // ==================== ACT 2 (World-Themed Mid-Journey +1,300px) ====================
+      if (w === 1) {
+        if (sub % 2 === 1) {
+          pushP({ x: cx + 90,  y: cy - 15,  w: 230, type: 'solid', star: [90, -64], slime: 0.55, mushroom: 185 });
+          pushP({ x: cx + 380, y: cy - 165, w: 185, type: 'cloud', star: [92, -62], bat: [92, -96] });
+          pushP({ x: cx + 650, y: cy - 175, w: 195, type: 'moveX', range: 58, speed: 0.03, star: [98, -62] });
+          lv.freeStars.push({ x: cx + 595, y: cy - 230 }, { x: cx + 905, y: cy - 185 });
+          pushP({ x: cx + 405, y: cy + 25,  w: 245, type: 'solid', star: [122, -64], slime: 0.52 });
+          lv.blocks.push(
+            { x: cx + 470, y: cy - 105, kind: 'brick' },
+            { x: cx + 508, y: cy - 105, kind: 'q', reward: 'stars' },
+            { x: cx + 546, y: cy - 105, kind: 'brick' }
+          );
+          pushP({ x: cx + 735, y: cy - 5,   w: 225, type: 'solid', star: [112, -64], slime: 0.58, mushroom: 175 });
+          pushP({ x: cx + 1045, y: cy - 75, w: 255, type: 'solid', star: [140, -64], checkpoint: true });
+          lv.blocks.push({ x: cx + 1140, y: cy - 205, kind: 'q', reward: 'heart' });
+          cx = cx + 1300;
+          cy = cy - 75;
+        } else {
+          pushP({ x: cx + 90,  y: cy + 15,  w: 175, type: 'cloud', star: [88, -62] });
+          pushP({ x: cx + 350, y: cy - 35,  w: 180, type: 'moveY', range: 58, speed: 0.03, star: [90, -64] });
+          pushP({ x: cx + 615, y: cy - 85,  w: 240, type: 'solid', star: [120, -64], slime: 0.56, bat: [120, -104] });
+          lv.blocks.push({ x: cx + 695, y: cy - 215, kind: 'q', reward: 'starman' });
+          pushP({ x: cx + 945, y: cy - 30,  w: 180, type: 'moveX', range: 60, speed: 0.031, star: [90, -64] });
+          pushP({ x: cx + 1230, y: cy - 10, w: 255, type: 'solid', star: [140, -64], checkpoint: true });
+          cx = cx + 1485;
+          cy = cy - 10;
+        }
+      } else if (w === 2) {
+        pushP({ x: cx + 85,  y: cy - 55,  w: 225, type: 'solid', star: [112, -62] });
+        lv.signs.push({ x: cx + 225, y: cy - 115, text: '🧣 第二段大峽谷！高空滑翔俯衝吃星弧 ↘', col: '#ff9ebb' });
+        pushP({ x: cx + 395, y: cy + 55,  w: 175, type: 'cloud', star: [88, -62] });
+        pushP({ x: cx + 655, y: cy + 195, w: 245, type: 'solid', star: [115, -64], slime: 0.55, mushroom: 195 });
+        lv.freeStars.push(
+          { x: cx + 345, y: cy - 65 }, { x: cx + 475, y: cy - 15 },
+          { x: cx + 605, y: cy + 65 }, { x: cx + 735, y: cy + 125 }
+        );
+        lv.blocks.push({ x: cx + 725, y: cy + 65, kind: 'q', reward: 'stars' });
+        pushP({ x: cx + 980, y: cy + 45,  w: 185, type: 'moveX', range: 60, speed: 0.033, star: [92, -62], bat: [92, -98] });
+        pushP({ x: cx + 1275, y: cy - 10, w: 255, type: 'solid', star: [140, -64], checkpoint: true });
+        lv.blocks.push({ x: cx + 1365, y: cy - 140, kind: 'q', reward: 'heart' });
+        cx = cx + 1530;
+        cy = cy - 10;
+      } else if (w === 3) {
+        pushP({ x: cx + 85,  y: cy - 10,  w: 225, type: 'solid', slime: 0.48, mushroom: 180 });
+        pushP({ x: cx + 375, y: cy - 175, w: 185, type: 'cloud', star: [92, -62], bat: [92, -95] });
+        pushP({ x: cx + 650, y: cy - 165, w: 185, type: 'cloud', star: [92, -62] });
+        lv.freeStars.push({ x: cx + 595, y: cy - 235 }, { x: cx + 895, y: cy - 145 });
+        pushP({ x: cx + 385, y: cy + 45,  w: 135, type: 'trap',  fastTrap: true, star: [68, -62] });
+        pushP({ x: cx + 595, y: cy + 45,  w: 135, type: 'trap',  fastTrap: true, star: [68, -62] });
+        pushP({ x: cx + 805, y: cy + 15,  w: 230, type: 'solid', star: [115, -64], slime: 0.58, mushroom: 180 });
+        lv.blocks.push({ x: cx + 885, y: cy - 115, kind: 'q', reward: 'starman' });
+        pushP({ x: cx + 1120, y: cy - 55, w: 255, type: 'solid', star: [140, -64], checkpoint: true });
+        lv.blocks.push({ x: cx + 1210, y: cy - 185, kind: 'q', reward: 'heart' });
+        cx = cx + 1375;
+        cy = cy - 55;
+      } else if (w === 4) {
+        pushP({ x: cx + 85,  y: cy - 15,  w: 175, type: 'moveY', range: 68, speed: 0.034, star: [88, -62] });
+        pushP({ x: cx + 345, y: cy - 115, w: 230, type: 'solid', star: [115, -62], slime: 0.56, mushroom: 180 });
+        if (lv.timeLimit) lv.hourglasses.push({ x: cx + 455, y: cy - 185 });
+        pushP({ x: cx + 655, y: cy - 245, w: 175, type: 'cloud', star: [88, -62], bat: [88, -96] });
+        pushP({ x: cx + 915, y: cy - 195, w: 140, type: 'trap',  fastTrap: true, star: [70, -62] });
+        pushP({ x: cx + 1140, y: cy - 165, w: 255, type: 'solid', star: [140, -62], checkpoint: true });
+        lv.blocks.push({ x: cx + 1230, y: cy - 295, kind: 'q', reward: 'heart' });
+        cx = cx + 1395;
+        cy = cy - 165;
+      } else {
+        pushP({ x: cx + 85,  y: cy - 35,  w: 175, type: 'moveY', range: 72, speed: 0.036, star: [88, -62] });
+        pushP({ x: cx + 350, y: cy - 155, w: 225, type: 'solid', star: [112, -62], slime: 0.58, mushroom: 175 });
+        if (lv.timeLimit) lv.hourglasses.push({ x: cx + 460, y: cy - 225 });
+        pushP({ x: cx + 660, y: cy - 295, w: 180, type: 'moveX', range: 64, speed: 0.036, star: [90, -62], bat: [90, -98] });
+        pushP({ x: cx + 945, y: cy - 255, w: 140, type: 'trap',  fastTrap: true, star: [70, -62] });
+        pushP({ x: cx + 1170, y: cy - 215, w: 255, type: 'solid', star: [140, -62], checkpoint: true });
+        lv.blocks.push({ x: cx + 1260, y: cy - 345, kind: 'q', reward: 'starman' });
+        cx = cx + 1425;
+        cy = cy - 215;
+      }
+
+      // ==================== ACT 3 (Grand Finale Sprint +1,350px → Royal Goal Mailbox!) ====================
+      let stamp3Pos = null;
+      if (w === 1) {
+        pushP({ x: cx + 85,  y: cy + 35,  w: 175, type: 'cloud', star: [88, -62] });
+        pushP({ x: cx + 345, y: cy + 65,  w: 235, type: 'solid', star: [115, -64], slime: 0.58, mushroom: 185 });
+        pushP({ x: cx + 660, y: cy - 85,  w: 185, type: 'moveX', range: 60, speed: 0.032, star: [92, -62], bat: [92, -96] });
+        stamp3Pos = { x: cx + 752, y: cy - 185 };
+        pushP({ x: cx + 950, y: cy - 20,  w: 175, type: 'cloud', star: [88, -62] });
+        pushP({ x: cx + 1210, y: cy + 25, w: 380, type: 'solid', star: [100, -64], goal: true });
+      } else if (w === 2) {
+        pushP({ x: cx + 85,  y: cy - 50,  w: 175, type: 'moveY', range: 62, speed: 0.033, star: [88, -62] });
+        pushP({ x: cx + 350, y: cy - 125, w: 220, type: 'solid', star: [110, -62], slime: 0.55 });
+        stamp3Pos = { x: cx + 460, y: cy - 225 };
+        pushP({ x: cx + 655, y: cy - 35,  w: 175, type: 'cloud', star: [88, -62], bat: [88, -98] });
+        pushP({ x: cx + 915, y: cy + 65,  w: 140, type: 'trap',  fastTrap: true, star: [70, -62] });
+        lv.freeStars.push({ x: cx + 605, y: cy - 120 }, { x: cx + 745, y: cy - 75 }, { x: cx + 880, y: cy - 15 });
+        pushP({ x: cx + 1140, y: cy + 95, w: 390, type: 'solid', star: [100, -64], goal: true });
+      } else if (w === 3) {
+        pushP({ x: cx + 85,  y: cy + 25,  w: 140, type: 'trap',  fastTrap: true, star: [70, -62] });
+        pushP({ x: cx + 305, y: cy - 25,  w: 185, type: 'moveX', range: 62, speed: 0.035, star: [92, -62], bat: [92, -98] });
+        stamp3Pos = { x: cx + 398, y: cy - 135 };
+        pushP({ x: cx + 595, y: cy + 15,  w: 175, type: 'moveY', range: 62, speed: 0.035, star: [88, -62] });
+        const finX = cx + 860, finY = cy + 25;
+        pushP({ x: finX, y: finY, w: 540, type: 'solid', star: [90, -64], goal: true });
+        lv.spikes.push(
+          { x: finX + 65,  y: finY, w: 120, ambush: true },
+          { x: finX + 240, y: finY, w: 120, ambush: true }
+        );
+        lv.blocks.push(
+          { x: finX + 106, y: finY - 78, kind: 'anchor' },
+          { x: finX + 281, y: finY - 78, kind: 'anchor' }
+        );
+        lv.freeStars.push({ x: finX + 125, y: finY - 30 }, { x: finX + 300, y: finY - 30 });
+      } else if (w === 4) {
+        pushP({ x: cx + 85,  y: cy + 15,  w: 175, type: 'cloud', star: [88, -62] });
+        pushP({ x: cx + 345, y: cy - 25,  w: 185, type: 'moveX', range: 66, speed: 0.036, star: [92, -62], bat: [92, -98] });
+        if (lv.timeLimit) lv.hourglasses.push({ x: cx + 435, y: cy - 95 });
+        stamp3Pos = { x: cx + 435, y: cy - 135 };
+        pushP({ x: cx + 640, y: cy + 25,  w: 140, type: 'trap',  fastTrap: true, star: [70, -62] });
+        pushP({ x: cx + 865, y: cy - 25,  w: 175, type: 'cloud', star: [88, -62] });
+        pushP({ x: cx + 1125, y: cy + 5,  w: 400, type: 'solid', star: [100, -64], goal: true });
+      } else {
+        pushP({ x: cx + 85,  y: cy + 65,  w: 175, type: 'cloud', star: [88, -60] });
+        pushP({ x: cx + 345, y: cy + 165, w: 145, type: 'trap',  fastTrap: true, star: [72, -62], bat: [72, -98] });
+        if (lv.timeLimit) lv.hourglasses.push({ x: cx + 415, y: cy + 95 });
+        stamp3Pos = { x: cx + 418, y: cy + 52 };
+        pushP({ x: cx + 575, y: cy + 265, w: 185, type: 'moveX', range: 66, speed: 0.038, star: [92, -62] });
+        pushP({ x: cx + 870, y: cy + 355, w: 175, type: 'cloud', star: [88, -62] });
+        lv.freeStars.push(
+          { x: cx + 45,  y: cy - 15 },  { x: cx + 215, y: cy + 45 },
+          { x: cx + 435, y: cy + 125 }, { x: cx + 675, y: cy + 205 }
+        );
+        pushP({ x: cx + 1135, y: cy + 385, w: 410, type: 'solid', star: [100, -64], goal: true });
+      }
+
+      if (stamp3Pos && Array.isArray(lv.stamps) && lv.stamps.length >= 3) {
+        lv.stamps[2] = stamp3Pos;
+      }
+      if (lv.timeLimit) {
+        lv.timeLimit = lv.world >= 5 ? 95 : 85;
+      }
+      const allY = lv.platforms.map(p => p.y);
+      const minY = Math.min(...allY);
+      const maxY = Math.max(...allY);
+      if (minY < 45) lv.worldTop = Math.min(lv.worldTop ?? 0, minY - 190);
+      if (maxY > 435) lv.worldBottom = Math.max(lv.worldBottom ?? 500, maxY + 135);
+    });
+  })();
+
   // === Badge & Boss Weapon Definitions ===
   const BADGE_DEFS = [
     { id: 'fastCharge', name: '⚡ 疾速聚氣', cost: 3, desc: '蓄力砲聚氣時間縮短 40%，快速連發滿蓄力砲' },
@@ -2317,7 +2776,240 @@
   const K = new Set();
   let level = 0;
   let charIdx = 0;
-  let state = 'play'; // 'play' | 'pause' | 'next' | 'win' | 'gameover'
+  let state = 'title'; // 'title' | 'play' | 'pause' | 'next' | 'win' | 'gameover'
+  const TITLE_INTRO_LEN = 900; // 15 seconds (60Hz) storybook opening ascent -> seamless animated Title Main Menu!
+  let titleT = 0;
+  let titleHover = -1;
+  let titlePetals = [];
+  let titleLetters = [];
+  let titleClouds = [];
+  let titleStars = [];
+  for (let i = 0; i < 36; i++) {
+    titlePetals.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: -0.35 - Math.random() * 0.55,
+      vy: 0.22 + Math.random() * 0.45,
+      r: 2.5 + Math.random() * 3.5,
+      p: Math.random() * Math.PI * 2,
+      kind: i % 3
+    });
+  }
+  for (let i = 0; i < 10; i++) {
+    titleLetters.push({
+      x: (i * 115) % (W + 160) - 80,
+      y: 95 + (i * 43) % 280,
+      vx: 0.65 + (i % 3) * 0.32,
+      p: i * 0.9,
+      sc: 0.72 + (i % 3) * 0.22
+    });
+  }
+  for (let i = 0; i < 14; i++) {
+    titleClouds.push({
+      x: (i * 92) % (W + 220) - 110,
+      y: 45 + (i * 53) % 390,
+      sc: 0.75 + (i % 4) * 0.28,
+      spd: 0.18 + (i % 3) * 0.14
+    });
+  }
+  for (let i = 0; i < 55; i++) {
+    titleStars.push({
+      x: (i * 173 + 37) % W,
+      y: (i * 97 + 19) % 340,
+      r: 0.9 + (i % 3) * 0.75,
+      p: i * 0.7
+    });
+  }
+
+  const TITLE_MENU_BTNS = [
+    { id: 'start',     label: '▶ 開始冒險',   x: 248, y: 396, w: 170, h: 44, primary: true },
+    { id: 'map',       label: '🗺️ 浮島大地圖', x: 430, y: 396, w: 152, h: 44 },
+    { id: 'paperdoll', label: '🧥 紙娃娃換裝', x: 594, y: 396, w: 146, h: 44 },
+    { id: 'replay',    label: '🎬 重播片頭',   x: 752, y: 400, w: 112, h: 36, subtle: true }
+  ];
+
+  function syncTitleProgNote() {
+    if (titleProgNote) {
+      titleProgNote.textContent = `Lv.${progData.charLevel} 冒險進度 · 已通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣（按 Space / Enter 立即出發）`;
+    }
+  }
+
+  function showTitleMenuFromIntro() {
+    titleT = TITLE_INTRO_LEN;
+    if (introVideo) {
+      try { introVideo.pause(); } catch (_) {}
+    }
+    if (introStage) introStage.classList.add('is-menu');
+    if (introCaption) introCaption.classList.remove('show');
+    syncTitleProgNote();
+  }
+
+  function closeTitleOverlay() {
+    if (introVideo) {
+      try { introVideo.pause(); } catch (_) {}
+    }
+    if (introStage) {
+      introStage.classList.remove('open');
+      introStage.classList.remove('is-menu');
+    }
+    if (introCaption) introCaption.classList.remove('show');
+  }
+
+  function updateIntroVideoUI() {
+    if (!introVideo || !introCaption || state !== 'title') return;
+    if (introStage && introStage.classList.contains('is-menu')) return;
+    const sec = introVideo.currentTime || 0;
+    let cap = '';
+    if (sec >= 0.4 && sec < 4.7) {
+      cap = '「在雲海之上，漂浮著五座乘載夢想與思念的奇幻浮島⋯⋯」';
+    } else if (sec >= 5.1 && sec < 9.8) {
+      cap = '「森林獵人與小紅帽失落在秘境之中，唯有送信小狐狸能串起天空的連結。」';
+    } else if (sec >= 10.3 && sec < 14.5) {
+      cap = '「握緊金色的信箋，乘風啟程——浮島郵差的奇幻冒險，現在開始！」';
+    }
+    if (cap) {
+      introCaption.textContent = cap;
+      introCaption.classList.add('show');
+    } else {
+      introCaption.classList.remove('show');
+    }
+    if (introMuteBtn) {
+      introMuteBtn.textContent = introVideo.muted ? '🔊 開啟影片原音' : '🔇 靜音';
+    }
+  }
+
+  function openTitleScreen(startFromZero = true, userInitiated = false) {
+    if (mapOpen) toggleWorldMap(false);
+    if (workshopOpen) toggleWorkshop(false);
+    state = 'title';
+    titleT = startFromZero ? 0 : TITLE_INTRO_LEN;
+    titleHover = -1;
+    K.clear();
+    refreshStatUI();
+    syncTitleProgNote();
+
+    if (introStage && introVideo) {
+      introStage.classList.add('open');
+      if (!startFromZero) {
+        showTitleMenuFromIntro();
+        return;
+      }
+      introStage.classList.remove('is-menu');
+      introVideo.currentTime = 0;
+      introVideo.muted = !userInitiated;
+      const playPromise = introVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Browser blocked unmuted autoplay -> fall back smoothly to muted playback
+          introVideo.muted = true;
+          introVideo.play().catch(() => showTitleMenuFromIntro());
+          updateIntroVideoUI();
+        });
+      }
+      updateIntroVideoUI();
+    }
+  }
+
+  function startAdventureFromTitle() {
+    closeTitleOverlay();
+    AudioEngine.unlock();
+    AudioEngine.clear(false);
+    // Resume latest unlocked un-cleared stage (or 1-1 for fresh adventure!)
+    let target = 0;
+    for (let i = 0; i < LEVELS.length; i++) {
+      if (isLevelUnlocked(i) && !isLevelCleared(i)) {
+        target = i;
+        break;
+      }
+    }
+    init(target);
+  }
+
+  if (introVideo) {
+    introVideo.addEventListener('timeupdate', updateIntroVideoUI);
+    introVideo.addEventListener('ended', () => {
+      if (state === 'title') showTitleMenuFromIntro();
+    });
+    introVideo.addEventListener('error', () => {
+      if (state === 'title') showTitleMenuFromIntro();
+    });
+  }
+  if (introMuteBtn) {
+    introMuteBtn.onclick = (e) => {
+      e.stopPropagation();
+      AudioEngine.unlock();
+      if (introVideo) {
+        introVideo.muted = !introVideo.muted;
+        if (introVideo.paused) introVideo.play().catch(() => {});
+        updateIntroVideoUI();
+      }
+      introMuteBtn.blur();
+    };
+  }
+  if (introSkipBtn) {
+    introSkipBtn.onclick = (e) => {
+      e.stopPropagation();
+      AudioEngine.unlock();
+      AudioEngine.click();
+      showTitleMenuFromIntro();
+      introSkipBtn.blur();
+    };
+  }
+  if (titleStartBtn) titleStartBtn.onclick = () => { startAdventureFromTitle(); titleStartBtn.blur(); };
+  if (titleMapBtn) titleMapBtn.onclick = () => { closeTitleOverlay(); AudioEngine.unlock(); init(level); toggleWorldMap(true); titleMapBtn.blur(); };
+  if (titlePdBtn) titlePdBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); toggleWorkshop(true, 'paperdoll'); titlePdBtn.blur(); };
+  if (titleReplayBtn) titleReplayBtn.onclick = () => { AudioEngine.unlock(); openTitleScreen(true, true); titleReplayBtn.blur(); };
+
+  function handleTitleClick(mx, my) {
+    AudioEngine.unlock();
+    // During the 15s storybook opening, clicking skips smoothly straight to the Animated Title Menu!
+    if (titleT < TITLE_INTRO_LEN) {
+      titleT = TITLE_INTRO_LEN;
+      AudioEngine.click();
+      return;
+    }
+    for (const b of TITLE_MENU_BTNS) {
+      if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) {
+        if (b.id === 'start') {
+          startAdventureFromTitle();
+        } else if (b.id === 'map') {
+          init(level);
+          toggleWorldMap(true);
+        } else if (b.id === 'paperdoll') {
+          AudioEngine.click();
+          toggleWorkshop(true, 'paperdoll');
+        } else if (b.id === 'replay') {
+          AudioEngine.click();
+          titleT = 0;
+        }
+        return;
+      }
+    }
+    // Clicking anywhere else on title menu starts adventure cleanly!
+    startAdventureFromTitle();
+  }
+
+  const INTRO_MELODY = [523.25, 659.25, 783.99, 987.77, 1046.5, 880.0, 783.99, 659.25, 587.33, 659.25, 783.99, 1046.5, 1174.66, 1046.5, 987.77, 783.99];
+  function stepTitleIntro() {
+    titleT++;
+    for (const cl of titleClouds) {
+      cl.x += cl.spd;
+      if (cl.x > W + 130) cl.x = -130;
+    }
+    for (const p of titlePetals) {
+      p.x += p.vx + Math.sin(titleT * 0.03 + p.p) * 0.35;
+      p.y += p.vy;
+      if (p.x < -20) p.x = W + 20;
+      if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
+    }
+    for (const lt of titleLetters) {
+      lt.x += lt.vx;
+      if (lt.x > W + 80) {
+        lt.x = -80;
+        lt.y = 85 + Math.random() * 270;
+      }
+    }
+  }
 
   let P = [];           // platforms
   let E = [];           // enemies (slime & bat)
@@ -2488,8 +3180,7 @@
   let hp = 3, maxHp = 3;
   let invuln = 0;
   let respawnX = 80, respawnY = 375;
-  let checkpointReached = false;
-  let checkpointPos = null;
+  let CHECKPOINTS = [];
   let squashX = 1, squashY = 1;
   let attackAnim = 0, spinAnim = 0, hurtAnim = 0;
   let ridingPlat = null;
@@ -3442,7 +4133,8 @@
     AudioEngine.click();
   }
 
-  mapBtn.onclick = () => { AudioEngine.unlock(); toggleWorldMap(); mapBtn.blur(); };
+  mapBtn.onclick = () => { AudioEngine.unlock(); if (state === 'title') { closeTitleOverlay(); init(level); } toggleWorldMap(); mapBtn.blur(); };
+  if (introBtn) introBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); openTitleScreen(true, true); introBtn.blur(); };
   mapCloseBtn.onclick = () => toggleWorldMap(false);
 
   function toggleWorkshop(forceState = null, mode = null) {
@@ -3563,6 +4255,7 @@
 
   // === Level Initialization ===
   function init(lvl = level) {
+    closeTitleOverlay();
     if (mapAutoOpenTimer) {
       clearTimeout(mapAutoOpenTimer);
       mapAutoOpenTimer = null;
@@ -3595,8 +4288,7 @@
     dmgNums = [];
     trail = [];
     rings = [];
-    checkpointPos = null;
-    checkpointReached = false;
+    CHECKPOINTS = [];
 
     cfg.platforms.forEach((spec, idx) => {
       const plat = {
@@ -3664,7 +4356,8 @@
       }
 
       if (spec.checkpoint) {
-        checkpointPos = { platIdx: idx, x: spec.x + 65, y: spec.y };
+        const cpOx = spec.checkpointOx !== undefined ? spec.checkpointOx : 65;
+        CHECKPOINTS.push({ platIdx: idx, x: spec.x + cpOx, y: spec.y, reached: false });
       }
 
       if (typeof spec.slime === 'number') {
@@ -4106,14 +4799,14 @@
       roomId: portal.roomId,
       keyId: portal.keyId,
       P, E, S, M, B, STAMPS, HOURGLASSES, SIGNS, SPIKES, PORTALS,
-      cage, goal, goalY, checkpointPos, checkpointReached,
+      cage, goal, goalY, CHECKPOINTS,
       levelStars, levelMaxStars,
       x: portal.x, y: portal.y, respawnX, respawnY, cam, camY, worldTop, worldBottom,
       windState, windDir, windTimer, windStrength, windStreaks
     };
     P = []; E = []; S = []; M = []; B = []; STAMPS = []; HOURGLASSES = []; SIGNS = []; SPIKES = []; PORTALS = [];
     arrows = []; drops = []; fx = []; popups = []; trail = []; rings = [];
-    cage = null; checkpointPos = null; checkpointReached = false;
+    cage = null; CHECKPOINTS = [];
     windState = 'calm'; windStrength = 0; windStreaks = [];
 
     room.platforms.forEach((spec, idx) => {
@@ -4234,7 +4927,7 @@
     STAMPS = ret.STAMPS; HOURGLASSES = ret.HOURGLASSES; SIGNS = ret.SIGNS;
     SPIKES = ret.SPIKES; PORTALS = ret.PORTALS;
     cage = ret.cage; goal = ret.goal; goalY = ret.goalY;
-    checkpointPos = ret.checkpointPos; checkpointReached = ret.checkpointReached;
+    CHECKPOINTS = ret.CHECKPOINTS || [];
     levelStars = ret.levelStars; levelMaxStars = ret.levelMaxStars;
     windState = ret.windState; windDir = ret.windDir; windTimer = ret.windTimer;
     windStrength = ret.windStrength; windStreaks = ret.windStreaks;
@@ -4494,6 +5187,15 @@
 
   function action(k) {
     AudioEngine.unlock();
+    if (state === 'title') {
+      if (titleT < TITLE_INTRO_LEN) {
+        titleT = TITLE_INTRO_LEN;
+        AudioEngine.click();
+      } else if (k === 'j') {
+        startAdventureFromTitle();
+      }
+      return;
+    }
     if (state === 'win') { totalCollected = 0; init(0); return; }
     if (state === 'gameover') { init(level); return; }
     if (state === 'next') {
@@ -4803,6 +5505,19 @@
       return;
     }
     if (cheatConsumed) return;
+    if (state === 'title') {
+      if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') && !e.repeat) {
+        e.preventDefault();
+        AudioEngine.unlock();
+        if (introStage && !introStage.classList.contains('is-menu')) {
+          showTitleMenuFromIntro();
+          AudioEngine.click();
+        } else if (e.code === 'Space' || e.code === 'Enter') {
+          startAdventureFromTitle();
+        }
+      }
+      return;
+    }
     if (keyMap[e.code]) {
       e.preventDefault();
       if (!e.repeat) action(keyMap[e.code]);
@@ -4990,6 +5705,18 @@
   }
 
   canvas.addEventListener('pointermove', e => {
+    if (state === 'title' && !mapOpen && !workshopOpen) {
+      const { mx, my } = getCanvasPoint(e);
+      let hit = -1;
+      if (titleT >= TITLE_INTRO_LEN) {
+        TITLE_MENU_BTNS.forEach((b, idx) => {
+          if (mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h) hit = idx;
+        });
+      }
+      titleHover = hit;
+      canvas.style.cursor = (titleT < TITLE_INTRO_LEN || hit >= 0) ? 'pointer' : 'default';
+      return;
+    }
     if (!mapOpen) return;
     const { mx, my } = getCanvasPoint(e);
     mapHoverIdx = hitTestMapNode(mx, my);
@@ -5028,6 +5755,11 @@
 
   for (const [btn, k] of [[leftBtn, 'l'], [rightBtn, 'r'], [jumpBtn, 'j'], [skillBtn, 's'], [dashBtn, 'd'], [canvas, 'j']]) {
     btn.addEventListener('pointerdown', e => {
+      if (btn === canvas && state === 'title' && !mapOpen && !workshopOpen) {
+        const { mx, my } = getCanvasPoint(e);
+        handleTitleClick(mx, my);
+        return;
+      }
       if (btn === canvas && mapOpen) {
         const { mx, my } = getCanvasPoint(e);
         handleWorldMapClick(mx, my);
@@ -5048,6 +5780,10 @@
   function step() {
     if (mapOpen) {
       stepWorldMap();
+      return;
+    }
+    if (state === 'title') {
+      stepTitleIntro();
       return;
     }
     if (state !== 'play') return;
@@ -5544,16 +6280,17 @@
       }
     }
 
-    // 7. Mid-level Checkpoint
-    if (checkpointPos && !checkpointReached) {
-      if (Math.abs(x - checkpointPos.x) < 38 && Math.abs(y - checkpointPos.y) < 60) {
-        checkpointReached = true;
-        respawnX = checkpointPos.x;
-        respawnY = checkpointPos.y;
+    // 7. Mid-level Checkpoints (Supports 2–3 Checkpoints across Epic Multi-Act Stages!)
+    for (let ci = 0; ci < CHECKPOINTS.length; ci++) {
+      const cp = CHECKPOINTS[ci];
+      if (!cp.reached && Math.abs(x - cp.x) < 40 && Math.abs(y - cp.y) < 64) {
+        cp.reached = true;
+        respawnX = cp.x;
+        respawnY = cp.y;
         if (hp < maxHp) hp++;
         AudioEngine.checkpoint();
-        burst(checkpointPos.x, checkpointPos.y - 45, ['#ffd166', '#6ee7cf', '#ffffff'], 18);
-        addPopup(checkpointPos.x, checkpointPos.y - 72, '🚩 檢查點 +1 ♥', '#7ef7d4');
+        burst(cp.x, cp.y - 45, ['#ffd166', '#6ee7cf', '#ffffff'], 18);
+        addPopup(cp.x, cp.y - 72, `🚩 檢查點 #${ci + 1} +1 ♥`, '#7ef7d4');
       }
     }
 
@@ -7690,6 +8427,10 @@
       drawWorldMap();
       return;
     }
+    if (state === 'title') {
+      drawTitleIntro();
+      return;
+    }
     const cfg = secretReturnState ? SECRET_ROOMS[secretReturnState.roomId] : LEVELS[level];
     const [skyTop, skyBot, sunCol, farCol, nearCol, grassCol, grassEdge, rockMain, rockDark] = cfg.pal;
     const isNight = cfg.theme === 'moon' || cfg.theme === 'aurora' || cfg.theme === 'forest';
@@ -8068,15 +8809,16 @@
       c.restore();
     }
 
-    // Checkpoint Flag
-    if (checkpointPos) {
-      const cx = checkpointPos.x, cy = checkpointPos.y;
+    // Checkpoint Flags (Multiple Checkpoints across Epic 3-Act Stages!)
+    for (const cp of CHECKPOINTS) {
+      if (cp.x < cam - 60 || cp.x > cam + visW + 60) continue;
+      const cx = cp.x, cy = cp.y;
       oval('rgba(25, 35, 50, 0.3)', cx, cy, 16, 4.5);
       box('#5e4352', cx - 3, cy - 60, 6, 60, 2);
-      const wave = Math.sin(t * 0.14) * 3;
-      const flagY = checkpointReached ? cy - 58 : cy - 32;
-      poly(checkpointReached ? '#5eead4' : '#94a3b8', cx + 3, flagY, cx + 34, flagY + 8 + wave, cx + 3, flagY + 18);
-      if (checkpointReached) {
+      const wave = Math.sin(t * 0.14 + cx) * 3;
+      const flagY = cp.reached ? cy - 58 : cy - 32;
+      poly(cp.reached ? '#5eead4' : '#94a3b8', cx + 3, flagY, cx + 34, flagY + 8 + wave, cx + 3, flagY + 18);
+      if (cp.reached) {
         oval('rgba(94, 234, 212, 0.35)', cx, cy - 62, 10, 10);
       }
       oval('#ffd166', cx, cy - 62, 5, 5);
@@ -9393,10 +10135,379 @@
     }
   }
 
+  // === Healing Storybook Opening Cutscene (15s) + Living Animated Title Screen ===
+  function lerpRgb(a, b, f) {
+    const t0 = Math.max(0, Math.min(1, f));
+    const r = Math.round(a[0] + (b[0] - a[0]) * t0);
+    const g = Math.round(a[1] + (b[1] - a[1]) * t0);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * t0);
+    return `rgb(${r},${g},${bl})`;
+  }
+
+  function drawTitleEnvelope(ex, ey, sc, rot) {
+    c.save();
+    c.translate(ex, ey);
+    c.rotate(rot);
+    c.scale(sc, sc);
+    oval('rgba(255, 232, 130, 0.32)', 0, 0, 17, 13);
+    styledBox('#fff9e6', '#593616', -11, -7.5, 22, 15, 3, 1.3);
+    c.strokeStyle = '#d97b43';
+    c.lineWidth = 1.4;
+    c.beginPath();
+    c.moveTo(-10, -6.5); c.lineTo(0, 1.5); c.lineTo(10, -6.5);
+    c.stroke();
+    oval('#e63946', 0, 1.5, 2.6, 2.6);
+    c.restore();
+  }
+
+  function drawTitleIntro() {
+    const sec = titleT / 60;
+    const isMenu = titleT >= TITLE_INTRO_LEN;
+
+    // Smooth 3-Act Storybook Sky Color Transition: Dawn -> Azure Vista -> Golden Twilight!
+    let topC, midC, botC;
+    if (sec < 5.0) {
+      const f = Math.max(0, (sec - 2.6) / 2.4);
+      topC = lerpRgb([43, 88, 128], [27, 59, 111], f);
+      midC = lerpRgb([238, 168, 102], [92, 164, 216], f);
+      botC = lerpRgb([255, 240, 200], [255, 218, 188], f);
+    } else if (sec < 10.5) {
+      const f = Math.max(0, (sec - 7.8) / 2.7);
+      topC = lerpRgb([27, 59, 111], [17, 36, 74], f);
+      midC = lerpRgb([92, 164, 216], [46, 95, 154], f);
+      botC = lerpRgb([255, 218, 188], [246, 194, 146], f);
+    } else {
+      topC = 'rgb(17,36,74)';
+      midC = 'rgb(46,95,154)';
+      botC = 'rgb(246,194,146)';
+    }
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, topC);
+    sky.addColorStop(0.58, midC);
+    sky.addColorStop(1, botC);
+    box(sky, 0, 0, W, H);
+
+    // Twinkling Storybook Stars (appear smoothly from Scene 2 onward)
+    const starAlpha = Math.max(0, Math.min(1, (sec - 6.0) / 3.5));
+    if (starAlpha > 0) {
+      c.save();
+      for (const st of titleStars) {
+        const tw = 0.45 + 0.55 * Math.sin(titleT * 0.05 + st.p);
+        c.globalAlpha = starAlpha * tw * 0.85;
+        oval('#fff9d6', st.x, st.y, st.r, st.r);
+      }
+      c.restore();
+    }
+
+    // Warm Storybook Sun & Soft Light Rays
+    const sunX = 740 - Math.min(1, sec / 12) * 85;
+    const sunY = 128 - Math.min(1, sec / 12) * 18;
+    oval('rgba(255, 240, 185, 0.16)', sunX, sunY, 130, 130);
+    oval('rgba(255, 244, 200, 0.28)', sunX, sunY, 76, 76);
+    oval('#fff4cc', sunX, sunY, 42, 42);
+
+    // Soft Sunbeams
+    c.save();
+    c.globalAlpha = 0.12 + Math.sin(titleT * 0.03) * 0.03;
+    for (let i = 0; i < 4; i++) {
+      const rx = 180 + i * 215 + Math.sin(titleT * 0.015 + i) * 18;
+      poly('#fff7d6', rx, 0, rx + 70, 0, rx - 55, H, rx - 140, H);
+    }
+    c.restore();
+
+    // Soft Drifting Storybook Clouds
+    const ascent = Math.max(0, Math.min(1, (sec - 3.8) / 4.2));
+    for (const cl of titleClouds) {
+      const cy = ((cl.y + ascent * 120) % (H + 90)) - 35;
+      c.fillStyle = 'rgba(255, 252, 245, 0.55)';
+      c.beginPath();
+      c.ellipse(cl.x, cy, 52 * cl.sc, 14 * cl.sc, 0, 0, Math.PI * 2);
+      c.ellipse(cl.x - 20 * cl.sc, cy - 6 * cl.sc, 26 * cl.sc, 15 * cl.sc, 0, 0, Math.PI * 2);
+      c.ellipse(cl.x + 14 * cl.sc, cy - 9 * cl.sc, 32 * cl.sc, 18 * cl.sc, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // === SCENE 1 (0s – 5.8s): Dawn Meadow Hilltop (gently glides down as camera ascends into the sky!) ===
+    if (sec < 6.4) {
+      const hillSlide = Math.max(0, (sec - 3.8) / 2.2);
+      const hillOffY = hillSlide * hillSlide * 340;
+      c.save();
+      c.translate(0, hillOffY);
+      // Distant emerald hills
+      c.fillStyle = '#5da87a';
+      c.beginPath();
+      c.ellipse(260, 465, 360, 120, 0, Math.PI, 0);
+      c.ellipse(720, 475, 380, 110, 0, Math.PI, 0);
+      c.fill();
+      // Foreground sunlit meadow crest
+      const fg = c.createLinearGradient(0, 360, 0, H);
+      fg.addColorStop(0, '#72cc68');
+      fg.addColorStop(1, '#2f8252');
+      c.fillStyle = fg;
+      c.beginPath();
+      c.moveTo(0, H);
+      c.lineTo(0, 408);
+      c.quadraticCurveTo(480, 340, W, 412);
+      c.lineTo(W, H);
+      c.closePath();
+      c.fill();
+      // Swaying meadow wildflowers
+      for (let i = 0; i < 14; i++) {
+        const fxP = 55 + i * 68;
+        const fyP = 398 - Math.sin((fxP / W) * Math.PI) * 32 + (i % 3) * 8;
+        const sw = Math.sin(titleT * 0.06 + i) * 2.5;
+        oval(['#fff7b2', '#ffb3c6', '#a7f3d0'][i % 3], fxP + sw, fyP - 6, 4.2, 4.2);
+      }
+      // Cozy red Sky Post mailbox on hilltop
+      box('#59384a', 348, 336, 9, 46, 2);
+      styledBox('#e64550', '#5c192b', 332, 314, 38, 30, 8, 1.8);
+      box('#fff8e6', 344, 325, 14, 9, 2);
+      // Fox Postman standing heroically on the sunrise hilltop!
+      c.save();
+      c.translate(470, 376);
+      c.scale(1.55, 1.55);
+      drawHeroWithPaperDoll(0, { runCycle: 0, bobBody: 0, idleBreath: Math.sin(titleT * 0.09) * 1.4, atkT: 0, mood: 'normal', blinking: (titleT % 180) > 173 }, titleT);
+      c.restore();
+      c.restore();
+    }
+
+    // === SCENE 2 & BEYOND (sec >= 4.0): 5 Miniature Floating Islands Rising into Panoramic Sky! ===
+    if (sec >= 3.8) {
+      const islFade = Math.min(1, (sec - 3.8) / 1.8);
+      const shrinkToBg = Math.max(0, Math.min(1, (sec - 9.2) / 2.0));
+      const fiveIslands = [
+        { name: '🌿 晨光草原', x: 165, y: 295, top: '#6ee06e', rock: '#7d5244', sc: 0.92 },
+        { name: '🍑 蜜桃峽谷', x: 265, y: 158, top: '#ff9ebb', rock: '#9a5a4e', sc: 0.86 },
+        { name: '✨ 星空塔',   x: 480, y: 122, top: '#7ef7d4', rock: '#4b3f72', sc: 0.96, tower: true },
+        { name: '🌬️ 雲海風車', x: 705, y: 162, top: '#8ae68c', rock: '#6e574c', sc: 0.88, mill: true },
+        { name: '🌲 月光森林', x: 795, y: 295, top: '#4ab874', rock: '#3f525e', sc: 0.90 }
+      ];
+      c.save();
+      c.globalAlpha = islFade * (1 - shrinkToBg * 0.35);
+
+      // Soft rainbow letter arcs connecting the 5 islands!
+      c.strokeStyle = 'rgba(255, 240, 175, 0.38)';
+      c.lineWidth = 2;
+      c.setLineDash([6, 7]);
+      c.beginPath();
+      fiveIslands.forEach((isl, idx) => {
+        const iy = isl.y + Math.sin(titleT * 0.035 + idx) * 6 - shrinkToBg * 24;
+        if (idx === 0) c.moveTo(isl.x, iy);
+        else c.lineTo(isl.x, iy);
+      });
+      c.stroke();
+      c.setLineDash([]);
+
+      fiveIslands.forEach((isl, idx) => {
+        const riseY = (1 - islFade) * 90;
+        const bob = Math.sin(titleT * 0.04 + idx * 1.2) * 6;
+        const ix = isl.x;
+        const iy = isl.y + riseY + bob - shrinkToBg * 24;
+        const s = isl.sc * (1 - shrinkToBg * 0.14);
+        c.save();
+        c.translate(ix, iy);
+        c.scale(s, s);
+        // Floating island underside & lush cap
+        poly(isl.rock, -54, 4, 54, 4, 24, 38, 0, 52, -26, 36);
+        styledOval(isl.top, '#1e324a', 0, 0, 58, 17, 1.8);
+        if (isl.tower) {
+          styledBox('#4338ca', '#1e1b4b', -14, -44, 28, 42, 6, 1.6);
+          poly('#ffe066', -18, -42, 0, -68, 18, -42);
+          oval('#7ef7d4', 0, -24, 5, 8);
+        } else if (isl.mill) {
+          box('#f8fafc', -6, -34, 12, 34, 3);
+          c.save();
+          c.translate(0, -32);
+          c.rotate(titleT * 0.045);
+          for (let k = 0; k < 4; k++) {
+            c.rotate(Math.PI / 2);
+            box('#fff7e6', -2.5, -22, 5, 20, 2);
+          }
+          c.restore();
+        } else {
+          oval('#2d6a4f', -22, -16, 13, 12);
+          oval('#52b788', 20, -14, 11, 10);
+        }
+        if (shrinkToBg < 0.75) {
+          c.textAlign = 'center';
+          label(isl.name, 0, 66, 11.5, '#fff7e6', true);
+        }
+        c.restore();
+      });
+      c.restore();
+    }
+
+    // Floating Glowing Envelopes & Pastel Petals across all scenes!
+    for (const lt of titleLetters) {
+      const ly = lt.y + Math.sin(titleT * 0.05 + lt.p) * 14;
+      drawTitleEnvelope(lt.x, ly, lt.sc, Math.sin(titleT * 0.04 + lt.p) * 0.22);
+    }
+    for (const p of titlePetals) {
+      const col = p.kind === 0 ? 'rgba(255, 198, 216, 0.78)' : (p.kind === 1 ? 'rgba(255, 232, 135, 0.75)' : 'rgba(167, 243, 208, 0.72)');
+      oval(col, p.x, p.y, p.r, p.r * 0.65);
+    }
+
+    // === SCENE 3 & TITLE MAIN MENU (sec >= 9.6): Heroic Fox Leap Landing + Living Title Crest! ===
+    if (sec >= 9.4) {
+      const enterP = Math.min(1, (sec - 9.4) / 1.5);
+      const easeOut = 1 - Math.pow(1 - enterP, 3);
+      const islandY = 342 + (1 - easeOut) * 140 + Math.sin(titleT * 0.045) * 4;
+
+      // Centerpiece Floating Meadow Stage Island
+      c.save();
+      c.translate(W * 0.5, islandY);
+      oval('rgba(10, 20, 44, 0.32)', 0, 56, 140, 22);
+      poly('#6f473b', -145, 8, 145, 8, 86, 54, 0, 74, -88, 52);
+      poly('#4d2e26', 0, 8, 145, 8, 86, 54, 0, 74);
+      styledOval('#56c870', '#18422b', 0, 2, 152, 26, 2.4);
+      oval('#8ce88a', 0, -3, 128, 15);
+      // Mailbox on right of title island
+      box('#59384a', 102, -38, 8, 40, 2);
+      styledBox('#e64550', '#5c192b', 88, -58, 34, 26, 7, 1.7);
+      box('#fff8e6', 99, -49, 12, 8, 1.5);
+
+      // Unlocked Companions standing cheerfully on left & right of Fox!
+      if (isCharUnlocked(1)) {
+        c.save();
+        c.translate(-78, 2);
+        c.scale(1.18, 1.18);
+        drawHeroWithPaperDoll(1, { runCycle: 0, bobBody: 0, idleBreath: Math.sin(titleT * 0.08 + 1) * 1.2, atkT: 0, mood: 'normal', blinking: false }, titleT);
+        c.restore();
+      }
+      if (isCharUnlocked(2)) {
+        c.save();
+        c.translate(58, 2);
+        c.scale(-1.18, 1.18);
+        drawHeroWithPaperDoll(2, { runCycle: 0, bobBody: 0, idleBreath: Math.sin(titleT * 0.08 + 2) * 1.2, atkT: 0, mood: 'normal', blinking: false }, titleT);
+        c.restore();
+      }
+
+      // Fox leaps heroically from left sky arc onto the centerpiece island!
+      const leapP = Math.min(1, Math.max(0, (sec - 9.7) / 1.35));
+      const foxX = -320 * (1 - leapP);
+      const foxY = -Math.sin(leapP * Math.PI) * 135 + 4;
+      c.save();
+      c.translate(foxX, foxY);
+      c.scale(1.48, 1.48);
+      drawHeroWithPaperDoll(0, {
+        runCycle: leapP < 1 ? Math.sin(titleT * 0.4) : 0,
+        bobBody: leapP < 1 ? 3 : 0,
+        idleBreath: Math.sin(titleT * 0.09) * 1.3,
+        atkT: 0,
+        mood: leapP >= 1 ? 'win' : 'normal',
+        blinking: (titleT % 190) > 183
+      }, titleT);
+      c.restore();
+      c.restore();
+
+      // Luminous Title Crest descending gracefully above Fox!
+      const logoP = Math.min(1, Math.max(0, (sec - 10.6) / 1.4));
+      const logoEase = 1 - Math.pow(1 - logoP, 3);
+      if (logoP > 0) {
+        const ly = 112 - (1 - logoEase) * 58 + Math.sin(titleT * 0.04) * 3;
+        c.save();
+        c.globalAlpha = logoEase;
+        oval('rgba(255, 224, 120, 0.22)', W * 0.5, ly + 8, 230, 62);
+        // Crest Pill Backdrop
+        box('rgba(15, 28, 56, 0.62)', W * 0.5 - 216, ly - 54, 432, 114, 24);
+        c.strokeStyle = 'rgba(255, 218, 122, 0.55)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.roundRect(W * 0.5 - 216, ly - 54, 432, 114, 24);
+        c.stroke();
+
+        // Top Golden Mail Emblem
+        drawTitleEnvelope(W * 0.5, ly - 54, 1.25, Math.sin(titleT * 0.05) * 0.08);
+
+        c.textAlign = 'center';
+        c.font = '900 46px "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif';
+        c.lineWidth = 7;
+        c.strokeStyle = '#241432';
+        c.strokeText('浮 島 郵 差', W * 0.5, ly + 10);
+        const tg = c.createLinearGradient(0, ly - 32, 0, ly + 18);
+        tg.addColorStop(0, '#ffffff');
+        tg.addColorStop(0.45, '#ffe899');
+        tg.addColorStop(1, '#ff9f43');
+        c.fillStyle = tg;
+        c.fillText('浮 島 郵 差', W * 0.5, ly + 10);
+
+        label('✦  S K Y   P O S T   D X  ✦   童話奇幻浮島大冒險', W * 0.5, ly + 42, 13, '#7ef7d4', true);
+        c.textAlign = 'left';
+        c.restore();
+      }
+    }
+
+    // === Storybook Narrator Captions (during 15s Opening) ===
+    if (!isMenu) {
+      let cap = '';
+      let capAlpha = 0;
+      if (sec >= 0.3 && sec < 4.4) {
+        cap = '「在雲海之上，漂浮著五座乘載夢想與思念的奇幻浮島⋯⋯」';
+        capAlpha = Math.min(1, (sec - 0.3) / 0.6, (4.4 - sec) / 0.6);
+      } else if (sec >= 4.8 && sec < 9.5) {
+        cap = '「森林獵人與小紅帽失落在秘境之中，唯有送信小狐狸能串起天空的連結。」';
+        capAlpha = Math.min(1, (sec - 4.8) / 0.6, (9.5 - sec) / 0.6);
+      } else if (sec >= 10.0 && sec < 14.7) {
+        cap = '「握緊金色的信箋，乘風啟程——浮島郵差的奇幻冒險，現在開始！」';
+        capAlpha = Math.min(1, (sec - 10.0) / 0.6, (14.7 - sec) / 0.5);
+      }
+      if (cap && capAlpha > 0) {
+        c.save();
+        c.globalAlpha = Math.max(0, Math.min(1, capAlpha));
+        box('rgba(12, 22, 44, 0.78)', 130, H - 72, W - 260, 42, 16);
+        c.strokeStyle = 'rgba(255, 226, 150, 0.45)';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.roundRect(130, H - 72, W - 260, 42, 16);
+        c.stroke();
+        c.textAlign = 'center';
+        label(cap, W * 0.5, H - 46, 15.5, '#fff7e6', true);
+        c.textAlign = 'left';
+        c.restore();
+      }
+
+      // Subtle Skip Pill at bottom-right
+      box('rgba(12, 22, 44, 0.68)', W - 216, H - 30, 198, 22, 10);
+      c.textAlign = 'center';
+      label('⏭ 點擊畫面／按 Space 進入選單', W - 117, H - 15, 11, '#cbd5e1', true);
+      c.textAlign = 'left';
+    } else {
+      // === Interactive Animated Title Main Menu Buttons! ===
+      const menuFade = Math.min(1, (titleT - TITLE_INTRO_LEN) / 24);
+      c.save();
+      c.globalAlpha = menuFade;
+      TITLE_MENU_BTNS.forEach((b, idx) => {
+        const hover = titleHover === idx;
+        const lift = hover ? -2 : 0;
+        if (b.primary) {
+          const bg = c.createLinearGradient(0, b.y, 0, b.y + b.h);
+          bg.addColorStop(0, hover ? '#ffe28a' : '#ffd16b');
+          bg.addColorStop(1, hover ? '#f9b13a' : '#f59e0b');
+          styledBox(bg, '#78350f', b.x, b.y + lift, b.w, b.h, 14, 2);
+          c.textAlign = 'center';
+          label(b.label, b.x + b.w * 0.5, b.y + lift + 28, 16.5, '#192235', false);
+        } else {
+          styledBox(
+            hover ? 'rgba(42, 66, 112, 0.94)' : 'rgba(18, 30, 56, 0.84)',
+            hover ? '#7ef7d4' : 'rgba(255, 232, 175, 0.35)',
+            b.x, b.y + lift, b.w, b.h, 13, 1.6
+          );
+          c.textAlign = 'center';
+          label(b.label, b.x + b.w * 0.5, b.y + lift + (b.subtle ? 23 : 28), b.subtle ? 12.5 : 14.5, hover ? '#7ef7d4' : '#fff7e6', true);
+        }
+      });
+      c.textAlign = 'center';
+      label(`Lv.${progData.charLevel} 冒險進度 · 已通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣（按 Space / Enter 立即出發）`, W * 0.5, H - 14, 11.5, '#d7fff3', true);
+      c.textAlign = 'left';
+      c.restore();
+    }
+  }
+
   // === Fixed-Timestep Animation Loop (Fixed First-Frame Delta Bug) ===
   syncClearedBossWeapons();
   updateWeaponButtonsUI();
   init(0);
+  openTitleScreen(true);
   let last = null;
   let acc = 0;
   function frame(now) {
