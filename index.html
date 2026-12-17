@@ -584,6 +584,49 @@
     display: none;
   }
 
+  .intro-play-gate {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: radial-gradient(circle at 50% 45%, rgba(12, 24, 52, 0.25), rgba(8, 15, 32, 0.68));
+    cursor: pointer;
+  }
+
+  .intro-play-gate.show {
+    display: flex;
+  }
+
+  .intro-play-btn {
+    height: 54px;
+    padding: 0 30px;
+    border-radius: 99px;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, #ffe28a 0%, #f59e0b 100%);
+    color: #192235;
+    border: 2px solid rgba(255, 250, 224, 0.85);
+    border-bottom-width: 4px;
+    border-bottom-color: #9a5408;
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.55), 0 0 28px rgba(255, 224, 102, 0.35);
+    cursor: pointer;
+  }
+
+  .intro-play-sub {
+    padding: 4px 14px;
+    border-radius: 99px;
+    background: rgba(10, 18, 38, 0.72);
+    color: #d7fff3;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid rgba(126, 247, 212, 0.35);
+  }
+
   .intro-caption {
     position: absolute;
     left: 50%;
@@ -947,6 +990,10 @@
     <div id="introStage" class="intro-stage" role="region" aria-label="開場動畫與標題主畫面">
       <video id="introVideo" src="assets/intro.mp4" poster="assets/intro_keyframe_16x9.jpg" playsinline preload="auto"></video>
       <img class="intro-endframe" src="assets/intro_endframe.jpg" alt="浮島郵差主畫面">
+      <div id="introPlayGate" class="intro-play-gate">
+        <button id="introPlayBtn" class="intro-play-btn">▶ 播放 15 秒開場動畫（含原創配樂 🎵）</button>
+        <span class="intro-play-sub">點擊畫面或按 Space 開始 · 瀏覽器需點一下以開啟原創配樂</span>
+      </div>
       <div class="intro-top-bar">
         <button id="introMuteBtn" class="intro-pill">🔊 開啟影片原音</button>
         <button id="introSkipBtn" class="intro-pill">⏭ 跳過片頭</button>
@@ -1089,6 +1136,8 @@
   const introBtn = document.getElementById('introBtn');
   const introStage = document.getElementById('introStage');
   const introVideo = document.getElementById('introVideo');
+  const introPlayGate = document.getElementById('introPlayGate');
+  const introPlayBtn = document.getElementById('introPlayBtn');
   const introMuteBtn = document.getElementById('introMuteBtn');
   const introSkipBtn = document.getElementById('introSkipBtn');
   const introCaption = document.getElementById('introCaption');
@@ -2839,20 +2888,41 @@
     if (introVideo) {
       try { introVideo.pause(); } catch (_) {}
     }
+    if (introPlayGate) introPlayGate.classList.remove('show');
     if (introStage) introStage.classList.add('is-menu');
     if (introCaption) introCaption.classList.remove('show');
     syncTitleProgNote();
+    AudioEngine.syncBgm();
   }
 
   function closeTitleOverlay() {
     if (introVideo) {
       try { introVideo.pause(); } catch (_) {}
     }
+    if (introPlayGate) introPlayGate.classList.remove('show');
     if (introStage) {
       introStage.classList.remove('open');
       introStage.classList.remove('is-menu');
     }
     if (introCaption) introCaption.classList.remove('show');
+  }
+
+  function startIntroVideoWithSound() {
+    AudioEngine.unlock();
+    if (introPlayGate) introPlayGate.classList.remove('show');
+    if (!introVideo) return;
+    introVideo.currentTime = 0;
+    introVideo.muted = false;
+    introVideo.volume = 0.88;
+    const p = introVideo.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        // Fallback if still blocked
+        introVideo.muted = true;
+        introVideo.play().catch(() => showTitleMenuFromIntro());
+      });
+    }
+    updateIntroVideoUI();
   }
 
   function updateIntroVideoUI() {
@@ -2895,14 +2965,21 @@
         return;
       }
       introStage.classList.remove('is-menu');
+      if (introPlayGate) introPlayGate.classList.remove('show');
       introVideo.currentTime = 0;
-      introVideo.muted = !userInitiated;
+      // Always try UNMUTED playback first so 《乘風出發》 plays with the 15s anime intro!
+      introVideo.muted = false;
+      introVideo.volume = 0.88;
       const playPromise = introVideo.play();
       if (playPromise && typeof playPromise.catch === 'function') {
         playPromise.catch(() => {
-          // Browser blocked unmuted autoplay -> fall back smoothly to muted playback
-          introVideo.muted = true;
-          introVideo.play().catch(() => showTitleMenuFromIntro());
+          // Browser autoplay policy blocked unmuted audio before first click -> show gorgeous 1-click Play With Music gate!
+          if (userInitiated) {
+            introVideo.muted = true;
+            introVideo.play().catch(() => showTitleMenuFromIntro());
+          } else if (introPlayGate) {
+            introPlayGate.classList.add('show');
+          }
           updateIntroVideoUI();
         });
       }
@@ -2925,7 +3002,21 @@
     init(target);
   }
 
+  if (introPlayGate) {
+    introPlayGate.onclick = () => startIntroVideoWithSound();
+  }
+  if (introPlayBtn) {
+    introPlayBtn.onclick = (e) => { e.stopPropagation(); startIntroVideoWithSound(); introPlayBtn.blur(); };
+  }
   if (introVideo) {
+    introVideo.onclick = () => {
+      if (introVideo.muted) {
+        AudioEngine.unlock();
+        introVideo.muted = false;
+        introVideo.volume = 0.88;
+        updateIntroVideoUI();
+      }
+    };
     introVideo.addEventListener('timeupdate', updateIntroVideoUI);
     introVideo.addEventListener('ended', () => {
       if (state === 'title') showTitleMenuFromIntro();
@@ -5509,7 +5600,10 @@
       if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') && !e.repeat) {
         e.preventDefault();
         AudioEngine.unlock();
-        if (introStage && !introStage.classList.contains('is-menu')) {
+        if (introPlayGate && introPlayGate.classList.contains('show')) {
+          if (e.code === 'Escape') showTitleMenuFromIntro();
+          else startIntroVideoWithSound();
+        } else if (introStage && !introStage.classList.contains('is-menu')) {
           showTitleMenuFromIntro();
           AudioEngine.click();
         } else if (e.code === 'Space' || e.code === 'Enter') {
