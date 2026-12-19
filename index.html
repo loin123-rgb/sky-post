@@ -1759,6 +1759,16 @@
         tone(659.25, 0.12, 'triangle', 0.1, null, 0.08);
         tone(783.99, 0.22, 'sine', 0.12, null, 0.16);
       },
+      gizmoTrigger() {
+        tone(440, 0.09, 'triangle', 0.11, 660);
+        tone(880, 0.16, 'sine', 0.11, 1174.66, 0.06);
+      },
+      gizmoTick(urgent = false) {
+        tone(urgent ? 980 : 720, 0.05, 'sine', urgent ? 0.085 : 0.055);
+      },
+      chestUnlock() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, 0.18, 'triangle', 0.11, null, i * 0.055));
+      },
       switchChar() {
         tone(520, 0.08, 'sine', 0.08, 760);
         tone(760, 0.1, 'triangle', 0.07, 1020, 0.04);
@@ -2688,6 +2698,69 @@
       const maxY = Math.max(...allY);
       if (minY < 45) lv.worldTop = Math.min(lv.worldTop ?? 0, minY - 190);
       if (maxY > 435) lv.worldBottom = Math.max(lv.worldBottom ?? 500, maxY + 135);
+
+      // === Handcrafted Interactive Stage Contraptions -> Sealed Special Royal Treasure Chests! ===
+      if (!lv.gizmos) lv.gizmos = [];
+      if (!lv.specialChests) lv.specialChests = [];
+      const solidPlats = lv.platforms.filter((p, pi) => {
+        if (pi === 0 || p.goal || p.type !== 'solid' || p.w < 190) return false;
+        const hasSpike = (lv.spikes || []).some(sp => Math.abs(sp.y - p.y) < 12 && sp.x >= p.x - 10 && sp.x < p.x + p.w + 10);
+        return !hasSpike;
+      });
+      const rewards = ['jackpot', 'blessing', 'power', 'relic'];
+      const worldKinds = {
+        1: ['targetOrb', 'floorSwitch'],
+        2: ['timedSwitch', 'targetOrb'],
+        3: ['floorSwitch', 'pinwheel'],
+        4: ['pinwheel', 'timedSwitch'],
+        5: ['timedSwitch', 'pinwheel']
+      };
+      const pairCount = solidPlats.length >= 4 ? 2 : (solidPlats.length >= 1 ? 1 : 0);
+      for (let gi = 0; gi < pairCount; gi++) {
+        const pIdx = gi === 0
+          ? Math.min(solidPlats.length - 1, lv.code === '1-1' ? 0 : 1)
+          : Math.min(solidPlats.length - 1, Math.max(gi + 1, Math.floor(solidPlats.length * 0.62)));
+        const pA = solidPlats[pIdx];
+        if (!pA) continue;
+        const nextSolid = solidPlats[pIdx + 1];
+        const canUseNext = nextSolid && (nextSolid.x - (pA.x + pA.w)) < 380 && Math.abs(nextSolid.y - pA.y) < 180;
+        const pChest = canUseNext ? nextSolid : pA;
+
+        const pairKinds = worldKinds[w] || ['targetOrb', 'floorSwitch'];
+        const kind = pairKinds[(gi + ((sub + 1) % 2)) % pairKinds.length];
+        const actualKind = (lv.code === '1-1' && gi === 0) ? 'targetOrb' : kind;
+
+        const chestId = `${lv.code}_sc_${gi}`;
+        const reward = rewards[(w + sub + gi) % rewards.length];
+
+        // Pick clean X on pA (away from mushroom / checkpoint)
+        let gx = pA.x + 62;
+        if (pA.mushroom && Math.abs((pA.x + pA.mushroom) - gx) < 56) gx = pA.x + Math.min(pA.w - 58, 128);
+        let gy = pA.y;
+        if (actualKind === 'targetOrb') {
+          gx = pA.x + Math.round(pA.w * 0.34);
+          gy = pA.y - 106;
+        }
+
+        // Pick clean X on pChest (opposite side if same platform, center-right if next platform)
+        let chx = (pChest === pA) ? (pA.x + pA.w - 58) : (pChest.x + Math.round(pChest.w * 0.56));
+        if (pChest.mushroom && Math.abs((pChest.x + pChest.mushroom) - chx) < 52) {
+          chx = pChest.x + Math.max(54, Math.min(pChest.w - 54, chx - 68));
+        }
+        const chy = pChest.y;
+
+        const gSpec = { id: `${chestId}_g`, kind: actualKind, x: gx, y: gy, chestId };
+        if (actualKind === 'timedSwitch') {
+          gSpec.relayX = (pChest === pA) ? (pA.x + pA.w - 42) : Math.round((gx + chx) * 0.5);
+          gSpec.relayY = Math.min(gy, chy) - 74;
+        }
+        lv.gizmos.push(gSpec);
+        lv.specialChests.push({ id: chestId, x: chx, y: chy, reward });
+
+        if (lv.code === '1-1' && gi === 0) {
+          lv.signs.push({ x: gx + 32, y: pA.y - 142, text: '🎯 射擊發光水晶機關，解封皇家特殊寶箱！', col: '#7ef7d4' });
+        }
+      }
     });
   })();
 
@@ -2787,6 +2860,7 @@
     ownedCosmetics: [],
     outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
     rubyKeys: [],
+    openedSpecialChests: [],
     seenDialogs: [],
     charLevel: 1,
     xp: 0,
@@ -2811,6 +2885,7 @@
         ownedCosmetics: Array.isArray(savedProg.ownedCosmetics) ? savedProg.ownedCosmetics : [],
         outfits: savedProg.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
         rubyKeys: Array.isArray(savedProg.rubyKeys) ? savedProg.rubyKeys : [],
+        openedSpecialChests: Array.isArray(savedProg.openedSpecialChests) ? savedProg.openedSpecialChests : [],
         seenDialogs: Array.isArray(savedProg.seenDialogs) ? savedProg.seenDialogs : [],
         charLevel: Math.max(1, Number(savedProg.charLevel) || 1),
         xp: Math.max(0, Number(savedProg.xp) || 0),
@@ -3469,6 +3544,10 @@
   let SPIKES = [];      // ground spike strips (pierceable via 🏹 Hunter Invincible Dash or bypassed via ⚓ Anchor Bricks!)
   let dashPiercedSpike = false;
   let PORTALS = [];     // Hidden Secret Entrances & Secret Room Return Portals
+  let GIZMOS = [];      // Interactive Stage Contraptions (Floor Switch / Target Orb / Timed Relay / Pinwheel)
+  let SPECIAL_CHESTS = []; // Sealed Royal Special Treasure Chests unlocked by Stage Contraptions!
+  let GIZMO_BOLTS = []; // Glowing energy sparks zipping from triggered contraption -> special chest
+  let chestCompass = null; // Off-screen directional indicator after unlocking a Special Chest!
   let SECRET_KEY = null;// Collectible Hidden Key inside a Secret Room
   let secretReturnState = null; // Non-null while exploring a Hidden Secret Room!
   let secretTrialDamaged = false; // Tracks hit state for No-Hit Secret Room trial
@@ -4593,6 +4672,7 @@
       ownedCosmetics: [],
       outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
       rubyKeys: [],
+      openedSpecialChests: [],
       seenDialogs: [],
       charLevel: 1,
       xp: 0,
@@ -4646,6 +4726,10 @@
     SIGNS = [];
     SPIKES = [];
     PORTALS = [];
+    GIZMOS = [];
+    SPECIAL_CHESTS = [];
+    GIZMO_BOLTS = [];
+    chestCompass = null;
     SECRET_KEY = null;
     secretReturnState = null;
     cageLockCd = 0;
@@ -4822,6 +4906,37 @@
       });
     });
     dashPiercedSpike = false;
+
+    // Load Interactive Stage Contraptions & Sealed Special Royal Treasure Chests!
+    (cfg.gizmos || []).forEach(g => {
+      GIZMOS.push({
+        id: g.id,
+        kind: g.kind,
+        x: g.x,
+        y: g.y,
+        chestId: g.chestId,
+        relayX: g.relayX || (g.x + 150),
+        relayY: g.relayY || (g.y - 72),
+        triggered: false,
+        activeTimer: 0,
+        hits: 0,
+        spin: 0,
+        pressAnim: 0,
+        hintCd: 0
+      });
+    });
+    (cfg.specialChests || []).forEach(ch => {
+      SPECIAL_CHESTS.push({
+        id: ch.id,
+        x: ch.x,
+        y: ch.y,
+        reward: ch.reward || 'jackpot',
+        unlocked: false,
+        opened: false,
+        unlockAnim: 0,
+        hintCd: 0
+      });
+    });
 
     // Load Hidden Secret Entrance Portal (if present on this map!)
     if (cfg.secretPortal) {
@@ -5158,6 +5273,25 @@
       }
     }
 
+    // Trigger Floor Switches or Pinwheels within Ground Pound shockwave!
+    for (const g of GIZMOS) {
+      if (g.triggered) continue;
+      if (g.kind === 'floorSwitch' && Math.hypot(x - g.x, y - g.y) < Math.max(radius * 0.65, 58)) {
+        completeGizmo(g);
+      } else if (g.kind === 'pinwheel' && Math.hypot(x - g.x, (y - 24) - (g.y - 34)) < radius * 0.7) {
+        hitGizmo(g, true);
+      } else if (g.kind === 'timedSwitch' && Math.hypot(x - g.x, y - g.y) < 58) {
+        hitGizmo(g, true);
+      }
+    }
+
+    // Open nearby unlocked Special Royal Chest on Ground Pound!
+    for (const ch of SPECIAL_CHESTS) {
+      if (ch.unlocked && !ch.opened && Math.hypot(x - ch.x, y - ch.y) < radius * 0.7) {
+        openSpecialChest(ch);
+      }
+    }
+
     // Rescue cage within shockwave!
     if (cage && !cage.freed && Math.hypot(x - cage.x, y - cage.y) < radius) {
       freeCompanion();
@@ -5175,13 +5309,13 @@
     secretReturnState = {
       roomId: portal.roomId,
       keyId: portal.keyId,
-      P, E, S, M, B, STAMPS, HOURGLASSES, SIGNS, SPIKES, PORTALS,
+      P, E, S, M, B, STAMPS, HOURGLASSES, SIGNS, SPIKES, PORTALS, GIZMOS, SPECIAL_CHESTS, GIZMO_BOLTS,
       cage, goal, goalY, CHECKPOINTS,
       levelStars, levelMaxStars,
       x: portal.x, y: portal.y, respawnX, respawnY, cam, camY, worldTop, worldBottom,
       windState, windDir, windTimer, windStrength, windStreaks
     };
-    P = []; E = []; S = []; M = []; B = []; STAMPS = []; HOURGLASSES = []; SIGNS = []; SPIKES = []; PORTALS = [];
+    P = []; E = []; S = []; M = []; B = []; STAMPS = []; HOURGLASSES = []; SIGNS = []; SPIKES = []; PORTALS = []; GIZMOS = []; SPECIAL_CHESTS = []; GIZMO_BOLTS = []; chestCompass = null;
     arrows = []; drops = []; fx = []; popups = []; trail = []; rings = [];
     cage = null; CHECKPOINTS = [];
     windState = 'calm'; windStrength = 0; windStreaks = [];
@@ -5304,6 +5438,7 @@
     P = ret.P; E = ret.E; S = ret.S; M = ret.M; B = ret.B;
     STAMPS = ret.STAMPS; HOURGLASSES = ret.HOURGLASSES; SIGNS = ret.SIGNS;
     SPIKES = ret.SPIKES; PORTALS = ret.PORTALS;
+    GIZMOS = ret.GIZMOS || []; SPECIAL_CHESTS = ret.SPECIAL_CHESTS || []; GIZMO_BOLTS = ret.GIZMO_BOLTS || []; chestCompass = null;
     cage = ret.cage; goal = ret.goal; goalY = ret.goalY;
     CHECKPOINTS = ret.CHECKPOINTS || [];
     levelStars = ret.levelStars; levelMaxStars = ret.levelMaxStars;
@@ -5335,6 +5470,128 @@
       }
     }
     return false;
+  }
+
+  // === Stage Contraption & Sealed Special Royal Treasure Chest Helpers ===
+  function getTotalSpecialChestsCount() {
+    let total = 0;
+    for (const lv of LEVELS) {
+      if (Array.isArray(lv.specialChests)) total += lv.specialChests.length;
+    }
+    return total;
+  }
+
+  function completeGizmo(g) {
+    if (!g || g.triggered) return;
+    g.triggered = true;
+    g.activeTimer = 0;
+    g.pressAnim = 1;
+    g.spin = Math.max(g.spin, 1);
+    shake = Math.max(shake, 6);
+    AudioEngine.gizmoTrigger();
+    const gy = g.kind === 'targetOrb' ? g.y : (g.kind === 'pinwheel' ? g.y - 36 : g.y - 8);
+    burst(g.x, gy, ['#7ef7d4', '#ffe066', '#c084fc', '#ffffff'], 20);
+    rings.push({ x: g.x, y: gy, r: 10, maxR: 68, col: '#7ef7d4', life: 20, max: 20 });
+    const titleMap = {
+      floorSwitch: '🔴 重擊機關啟動！',
+      targetOrb:   '🎯 靶心水晶擊破！',
+      timedSwitch: '⏱️ 連環機關達成！',
+      pinwheel:    '🌟 轉輪充能完成！'
+    };
+    addPopup(g.x, gy - 32, titleMap[g.kind] || '✨ 機關啟動！', '#7ef7d4');
+
+    const ch = SPECIAL_CHESTS.find(c0 => c0.id === g.chestId);
+    if (ch && !ch.unlocked) {
+      GIZMO_BOLTS.push({
+        fromX: g.x, fromY: gy,
+        x: g.x, y: gy,
+        toX: ch.x, toY: ch.y - 24,
+        prog: 0,
+        chestId: ch.id
+      });
+    }
+  }
+
+  function hitGizmo(g, strong = false) {
+    if (!g || g.triggered) return;
+    if (g.kind === 'targetOrb') {
+      completeGizmo(g);
+    } else if (g.kind === 'floorSwitch') {
+      if (strong) {
+        completeGizmo(g);
+      } else if (g.hintCd <= 0) {
+        g.hintCd = 65;
+        g.pressAnim = 0.35;
+        AudioEngine.click();
+        addPopup(g.x, g.y - 44, '⬇ 跳起按 ↓ 下壓重擊（或蓄力砲）啟動！', '#ffe066');
+      }
+    } else if (g.kind === 'pinwheel') {
+      g.hits += strong ? 2 : 1;
+      g.spin = Math.min(1, g.hits * 0.55);
+      if (g.hits >= 2) {
+        completeGizmo(g);
+      } else {
+        AudioEngine.click();
+        burst(g.x, g.y - 38, ['#ffe066', '#7ef7d4', '#ffffff'], 10);
+        addPopup(g.x, g.y - 68, '🌟 轉輪半啟動！再擊一次或蓄力充能！', '#ffe066');
+      }
+    } else if (g.kind === 'timedSwitch') {
+      if (g.activeTimer <= 0) {
+        g.activeTimer = 450; // 7.5 seconds to touch/shoot the relay crystal!
+        g.pressAnim = 1;
+        AudioEngine.gizmoTrigger();
+        burst(g.x, g.y - 12, ['#67e8f9', '#ffe066', '#ffffff'], 14);
+        rings.push({ x: g.x, y: g.y - 8, r: 8, maxR: 54, col: '#67e8f9', life: 16, max: 16 });
+        addPopup(g.x, g.y - 52, '⏱️ 限時 7.5s！快碰觸或射擊前方青晶！', '#67e8f9');
+      }
+    }
+  }
+
+  function openSpecialChest(ch) {
+    if (!ch || !ch.unlocked || ch.opened) return;
+    ch.opened = true;
+    ch.unlockAnim = 1;
+    if (!Array.isArray(progData.openedSpecialChests)) progData.openedSpecialChests = [];
+    const firstTime = !progData.openedSpecialChests.includes(ch.id);
+    if (firstTime) {
+      progData.openedSpecialChests.push(ch.id);
+    }
+    AudioEngine.chestUnlock();
+    shake = Math.max(shake, 8);
+    burst(ch.x, ch.y - 26, ['#ffe066', '#7ef7d4', '#ff5964', '#c084fc', '#ffffff'], 34);
+    rings.push({ x: ch.x, y: ch.y - 22, r: 12, maxR: 96, col: '#ffe066', life: 24, max: 24 });
+
+    if (ch.reward === 'jackpot') {
+      const bonus = firstTime ? 8 : 3;
+      levelStars += bonus;
+      progData.starBank += bonus;
+      gainXp(firstTime ? 60 : 25, ch.x, ch.y - 52);
+      addPopup(ch.x, ch.y - 68, `👑 皇家特殊寶箱！★ +${bonus} 星幣！`, '#ffe066');
+    } else if (ch.reward === 'blessing') {
+      const bonus = firstTime ? 5 : 2;
+      hp = maxHp;
+      starPower = Math.max(starPower, 600);
+      levelStars += bonus;
+      progData.starBank += bonus;
+      gainXp(firstTime ? 50 : 25, ch.x, ch.y - 52);
+      addPopup(ch.x, ch.y - 68, `👑 聖光秘寶！♥全滿＋✨10s無敵＋★+${bonus}`, '#7ef7d4');
+    } else if (ch.reward === 'power') {
+      const bonus = firstTime ? 6 : 2;
+      atkBuffTimer = Math.max(atkBuffTimer, 900);
+      levelStars += bonus;
+      progData.starBank += bonus;
+      gainXp(firstTime ? 55 : 25, ch.x, ch.y - 52);
+      addPopup(ch.x, ch.y - 68, `👑 戰神秘寶！⚔×2 (15s)＋★+${bonus}`, '#ff9f43');
+    } else {
+      const bonus = firstTime ? 10 : 3;
+      levelStars += bonus;
+      progData.starBank += bonus;
+      drops.push({ kind: 'heartDrop', x: ch.x, y: ch.y - 34, vx: face * 2.2, vy: -6.4, age: 16, life: 520, max: 520 });
+      gainXp(firstTime ? 80 : 30, ch.x, ch.y - 52);
+      addPopup(ch.x, ch.y - 68, `👑 傳奇秘寶！★ +${bonus} 星幣＋補血愛心！`, '#ffe066');
+    }
+    saveProg();
+    if (chestCompass && chestCompass.chestId === ch.id) chestCompass = null;
   }
 
   function freeCompanion() {
@@ -7225,6 +7482,39 @@
         if (!a.pierce) return false;
       }
 
+      // Attack can trigger Interactive Stage Contraptions & open unlocked Special Royal Chests!
+      const gHitRad = 26 * (a.scale || 1);
+      for (const g of GIZMOS) {
+        if (g.triggered) continue;
+        if (g.kind === 'targetOrb' && Math.hypot(a.x - g.x, a.y - g.y) < 28 + gHitRad * 0.5) {
+          hitGizmo(g, true);
+          if (!a.pierce) return false;
+        } else if (g.kind === 'pinwheel' && Math.hypot(a.x - g.x, a.y - (g.y - 38)) < 28 + gHitRad * 0.5) {
+          if (!a.hitIds.has(g)) {
+            a.hitIds.add(g);
+            hitGizmo(g, (a.charge || 0) >= 1 || a.kind === 'moonClaw' || a.kind === 'windTornado');
+            if (!a.pierce) return false;
+          }
+        } else if (g.kind === 'floorSwitch' && (a.charge || 0) >= 1 && Math.hypot(a.x - g.x, a.y - (g.y - 10)) < 32 + gHitRad * 0.4) {
+          hitGizmo(g, true);
+          if (!a.pierce) return false;
+        } else if (g.kind === 'timedSwitch') {
+          if (g.activeTimer <= 0 && Math.hypot(a.x - g.x, a.y - (g.y - 14)) < 28 + gHitRad * 0.4) {
+            hitGizmo(g, true);
+            if (!a.pierce) return false;
+          } else if (g.activeTimer > 0 && Math.hypot(a.x - g.relayX, a.y - g.relayY) < 30 + gHitRad * 0.5) {
+            completeGizmo(g);
+            if (!a.pierce) return false;
+          }
+        }
+      }
+      for (const ch of SPECIAL_CHESTS) {
+        if (ch.unlocked && !ch.opened && Math.hypot(a.x - ch.x, a.y - (ch.y - 22)) < 34) {
+          openSpecialChest(ch);
+          if (!a.pierce) return false;
+        }
+      }
+
       // Attack projectiles can collect stars!
       const hitRad = 26 * (a.scale || 1);
       for (const s of S) {
@@ -7728,6 +8018,105 @@
     // Companion Rescue Cage direct touch check
     if (cage && !cage.freed && Math.hypot(x - cage.x, (y - 26) - (cage.y - 32)) < 46) {
       freeCompanion();
+    }
+
+    // 10b2. Interactive Stage Contraptions, Energy Bolts & Special Royal Treasure Chests!
+    for (const g of GIZMOS) {
+      if (g.hintCd > 0) g.hintCd--;
+      if (g.pressAnim > 0 && !g.triggered && g.activeTimer <= 0) {
+        g.pressAnim = Math.max(0, g.pressAnim - 0.06);
+      }
+      if (g.kind === 'pinwheel') {
+        const spinSpd = g.triggered ? 0.24 : (g.hits > 0 ? 0.11 : 0.02);
+        g.spin = (g.spin || 0) + spinSpd;
+      }
+      if (g.triggered) continue;
+
+      if (g.kind === 'floorSwitch') {
+        if (Math.abs(x - g.x) < 34 && Math.abs(y - g.y) < 22) {
+          if (vy > 7.5 || groundPound === 2) {
+            completeGizmo(g);
+            vy = -8.5;
+          } else if (ground) {
+            hitGizmo(g, false);
+          }
+        }
+      } else if (g.kind === 'targetOrb') {
+        if (Math.hypot(x - g.x, (y - 28) - g.y) < 38) {
+          completeGizmo(g);
+        }
+      } else if (g.kind === 'pinwheel') {
+        if (dashTimer > 0 && Math.hypot(x - g.x, (y - 28) - (g.y - 38)) < 44) {
+          completeGizmo(g);
+        } else if (Math.hypot(x - g.x, (y - 28) - (g.y - 38)) < 32 && g.hintCd <= 0) {
+          g.hintCd = 65;
+          addPopup(g.x, g.y - 76, '🌟 用攻擊 (A) 連擊兩次或 🏹 衝刺啟動轉輪！', '#ffe066');
+        }
+      } else if (g.kind === 'timedSwitch') {
+        if (g.activeTimer <= 0) {
+          if (Math.abs(x - g.x) < 34 && Math.abs(y - g.y) < 28) {
+            hitGizmo(g, true);
+          }
+        } else {
+          g.activeTimer--;
+          if (g.activeTimer > 0 && ((g.activeTimer > 180 && g.activeTimer % 60 === 0) || (g.activeTimer <= 180 && g.activeTimer % 30 === 0))) {
+            AudioEngine.gizmoTick(g.activeTimer <= 180);
+          }
+          if (Math.hypot(x - g.relayX, (y - 28) - g.relayY) < 42) {
+            completeGizmo(g);
+          } else if (g.activeTimer <= 0) {
+            g.pressAnim = 0;
+            AudioEngine.trapCrack();
+            addPopup(g.x, g.y - 48, '⏱️ 時間到！機關已重置，可再次挑戰！', '#ff9f43');
+          }
+        }
+      }
+    }
+
+    GIZMO_BOLTS = GIZMO_BOLTS.filter(bt => {
+      bt.prog = Math.min(1, bt.prog + 0.036);
+      const p = bt.prog;
+      const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const arcH = Math.min(115, 36 + Math.hypot(bt.toX - bt.fromX, bt.toY - bt.fromY) * 0.22);
+      bt.x = bt.fromX + (bt.toX - bt.fromX) * ease;
+      bt.y = bt.fromY + (bt.toY - bt.fromY) * ease - Math.sin(p * Math.PI) * arcH;
+      if (t % 2 === 0 && fx.length < 180) {
+        fx.push({ x: bt.x, y: bt.y, vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4, life: 14, max: 14, size: 4.2, col: p > 0.5 ? '#ffe066' : '#7ef7d4' });
+      }
+      if (bt.prog >= 1) {
+        const ch = SPECIAL_CHESTS.find(c0 => c0.id === bt.chestId);
+        if (ch && !ch.unlocked) {
+          ch.unlocked = true;
+          ch.unlockAnim = 1;
+          AudioEngine.chestUnlock();
+          shake = Math.max(shake, 5);
+          burst(ch.x, ch.y - 24, ['#7ef7d4', '#ffe066', '#ffffff'], 24);
+          rings.push({ x: ch.x, y: ch.y - 22, r: 10, maxR: 78, col: '#7ef7d4', life: 22, max: 22 });
+          addPopup(ch.x, ch.y - 68, '🔓 皇家特殊寶箱解封！', '#7ef7d4');
+          chestCompass = { chestId: ch.id, x: ch.x, y: ch.y, timer: 240 };
+        }
+        return false;
+      }
+      return true;
+    });
+
+    for (const ch of SPECIAL_CHESTS) {
+      if (ch.hintCd > 0) ch.hintCd--;
+      if (ch.unlockAnim > 0) ch.unlockAnim = Math.max(0, ch.unlockAnim - 0.04);
+      if (ch.opened) continue;
+      if (Math.hypot(x - ch.x, (y - 24) - (ch.y - 22)) < 44) {
+        if (ch.unlocked) {
+          openSpecialChest(ch);
+        } else if (ch.hintCd <= 0) {
+          ch.hintCd = 75;
+          AudioEngine.trapCrack();
+          addPopup(ch.x, ch.y - 66, '🔒 特殊寶箱封印中！請先觸發附近小機關！', '#ffe066');
+        }
+      }
+    }
+    if (chestCompass) {
+      chestCompass.timer--;
+      if (chestCompass.timer <= 0) chestCompass = null;
     }
 
     // 10c. Red Riding Hood Random Apple Drops (ATK+ / Heal / Poison!)
@@ -9187,8 +9576,11 @@
 
     label('🗺️ 浮島世界大地圖', 32, 34, 15.5, '#fff7e6', true);
     label(`🌍 ${clearedWorlds}/4 大區域制霸`, 216, 34, 13.5, clearedWorlds === 4 ? '#7ef7d4' : '#ffe066', true);
-    label(`🎫 金色郵票 ${getTotalStamps()}/${maxStamps}`, 378, 34, 13.5, '#ffd166', true);
-    label(`★ ${progData.starBank} 星幣`, 546, 34, 13.5, '#ffe066', true);
+    label(`🎫 金色郵票 ${getTotalStamps()}/${maxStamps}`, 356, 34, 13, '#ffd166', true);
+    const scOwned = (progData.openedSpecialChests || []).length;
+    const scMax = getTotalSpecialChestsCount();
+    label(`👑 特殊寶箱 ${scOwned}/${scMax}`, 496, 34, 13, '#7ef7d4', true);
+    label(`★ ${progData.starBank}`, 632, 34, 13, '#ffe066', true);
     c.textAlign = 'right';
     label('方向鍵／點擊選關 · Space / Enter 出發 · G 返回', 930, 33, 12, '#9eb5d4');
     c.textAlign = 'left';
@@ -9745,6 +10137,189 @@
         c.lineTo(b.x + b.w * 0.72, by + b.h - 2);
         c.stroke();
       }
+    }
+
+    // Interactive Stage Contraptions (Circuit Guides, 4 Gizmo Types, Energy Bolts & Sealed Royal Chests!)
+    for (const g of GIZMOS) {
+      const ch = SPECIAL_CHESTS.find(c0 => c0.id === g.chestId);
+      const gy = g.kind === 'targetOrb' ? g.y : (g.kind === 'pinwheel' ? g.y - 38 : g.y - 10);
+      // Subtle glowing dotted circuit tether when player is near either the contraption or its locked chest
+      if (ch && !ch.opened && (Math.hypot(x - g.x, y - g.y) < 340 || Math.hypot(x - ch.x, y - ch.y) < 340 || g.activeTimer > 0)) {
+        c.save();
+        c.strokeStyle = g.triggered ? 'rgba(126, 247, 212, 0.55)' : 'rgba(255, 224, 102, 0.34)';
+        c.lineWidth = g.triggered ? 2.4 : 1.7;
+        c.setLineDash([6, 7]);
+        c.lineDashOffset = -t * 0.6;
+        c.beginPath();
+        c.moveTo(g.x, gy);
+        c.quadraticCurveTo((g.x + ch.x) * 0.5, Math.min(gy, ch.y - 24) - 42, ch.x, ch.y - 24);
+        c.stroke();
+        c.restore();
+      }
+
+      if (g.x < cam - 100 || g.x > cam + visW + 100) {
+        // Still draw active timedSwitch relay crystal if relay itself is on screen!
+        if (g.kind !== 'timedSwitch' || g.activeTimer <= 0) continue;
+      }
+
+      if (g.kind === 'floorSwitch') {
+        const sink = g.triggered ? 7 : (g.pressAnim * 5);
+        oval('rgba(15, 23, 42, 0.35)', g.x, g.y, 26, 5);
+        styledBox('#334155', '#0f172a', g.x - 24, g.y - 8, 48, 9, [4, 4, 2, 2], 1.8);
+        const capCol = g.triggered ? '#5eead4' : '#ff5964';
+        const capDark = g.triggered ? '#0f766e' : '#7f1d1d';
+        styledBox(capCol, capDark, g.x - 18, g.y - 17 + sink, 36, Math.max(5, 11 - sink * 0.7), [7, 7, 2, 2], 1.7);
+        if (!g.triggered) {
+          oval('rgba(255, 100, 120, 0.25)', g.x, g.y - 14, 26, 12);
+          c.textAlign = 'center';
+          label('⬇ 重擊開關', g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 11, '#ffe066', true);
+          c.textAlign = 'left';
+        }
+      } else if (g.kind === 'targetOrb') {
+        const oy = g.y + Math.sin(t * 0.09 + g.x) * 5;
+        c.save();
+        c.translate(g.x, oy);
+        if (g.triggered) {
+          oval('rgba(126, 247, 212, 0.22)', 0, 0, 22, 22);
+          styledOval('#5eead4', '#0f766e', 0, 0, 9, 9, 1.5);
+        } else {
+          const pulse = 1 + Math.sin(t * 0.15) * 0.1;
+          oval('rgba(103, 232, 249, 0.3)', 0, 0, 27 * pulse, 27 * pulse);
+          c.strokeStyle = '#ffe066';
+          c.lineWidth = 2;
+          c.beginPath();
+          c.arc(0, 0, 21 * pulse, 0, Math.PI * 2);
+          c.stroke();
+          styledPoly('#5eead4', '#0f3d3e', 1.8, 0, -16, 13, 0, 0, 16, -13, 0);
+          oval('#ff5964', 0, 0, 5.5, 5.5);
+          oval('#ffffff', -1.8, -1.8, 2, 2);
+          c.textAlign = 'center';
+          label('🎯 射擊機關', 0, -28, 11, '#7ef7d4', true);
+          c.textAlign = 'left';
+        }
+        c.restore();
+      } else if (g.kind === 'pinwheel') {
+        oval('rgba(15, 23, 42, 0.32)', g.x, g.y, 16, 4.5);
+        styledBox('#5e4352', '#1e1b2e', g.x - 4, g.y - 40, 8, 40, 2, 1.5);
+        c.save();
+        c.translate(g.x, g.y - 38);
+        if (g.triggered || g.hits > 0) {
+          oval(g.triggered ? 'rgba(126, 247, 212, 0.36)' : 'rgba(255, 214, 92, 0.28)', 0, 0, 28, 28);
+        }
+        c.rotate(g.spin || 0);
+        for (let bi = 0; bi < 4; bi++) {
+          c.rotate(Math.PI / 2);
+          const bladeCol = g.triggered ? '#7ef7d4' : (g.hits > 0 ? '#ffe066' : '#f8fafc');
+          styledPoly(bladeCol, '#334155', 1.4, 0, 0, -6, -22, 7, -18, 4, -4);
+        }
+        styledOval(g.triggered ? '#ffe066' : '#ff9f43', '#4a2b08', 0, 0, 6, 6, 1.5);
+        c.restore();
+        if (!g.triggered) {
+          c.textAlign = 'center';
+          label(g.hits > 0 ? '🌟 再打 1 次！' : '🌟 擊打轉輪 (0/2)', g.x, g.y - 66, 11, '#ffe066', true);
+          c.textAlign = 'left';
+        }
+      } else if (g.kind === 'timedSwitch') {
+        const sink = (g.triggered || g.activeTimer > 0) ? 6 : 0;
+        oval('rgba(15, 23, 42, 0.32)', g.x, g.y, 24, 5);
+        styledBox('#1e3a5f', '#0f172a', g.x - 22, g.y - 8, 44, 9, [4, 4, 2, 2], 1.7);
+        styledBox(g.triggered ? '#5eead4' : '#38bdf8', '#0c4a6e', g.x - 16, g.y - 16 + sink, 32, Math.max(5, 10 - sink * 0.6), [6, 6, 2, 2], 1.6);
+        if (!g.triggered && g.activeTimer <= 0) {
+          c.textAlign = 'center';
+          label('⏱️ 踩踏／射擊限時開關', g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 11, '#67e8f9', true);
+          c.textAlign = 'left';
+        }
+        if (g.activeTimer > 0 && !g.triggered) {
+          const pct = g.activeTimer / 450;
+          const ry = g.relayY + Math.sin(t * 0.14) * 5;
+          // Guide beam from switch to active relay crystal
+          c.save();
+          c.strokeStyle = 'rgba(103, 232, 249, 0.6)';
+          c.lineWidth = 2;
+          c.setLineDash([5, 5]);
+          c.lineDashOffset = -t * 0.9;
+          c.beginPath();
+          c.moveTo(g.x, g.y - 12);
+          c.lineTo(g.relayX, ry);
+          c.stroke();
+          c.restore();
+          // Pulsing Relay Crystal + Countdown Ring!
+          c.save();
+          c.translate(g.relayX, ry);
+          oval('rgba(103, 232, 249, 0.34)', 0, 0, 28, 28);
+          c.strokeStyle = pct < 0.35 ? '#ff5964' : '#7ef7d4';
+          c.lineWidth = 3.2;
+          c.beginPath();
+          c.arc(0, 0, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+          c.stroke();
+          styledPoly('#67e8f9', '#0e7490', 1.8, 0, -14, 11, 0, 0, 14, -11, 0);
+          oval('#ffffff', -2, -3, 2.5, 2.5);
+          c.textAlign = 'center';
+          label(`⏱ ${(g.activeTimer / 60).toFixed(1)}s 碰觸／射擊！`, 0, -29, 11.2, pct < 0.35 ? '#ff858d' : '#7ef7d4', true);
+          c.textAlign = 'left';
+          c.restore();
+        }
+      }
+    }
+
+    // Flying Energy Bolts (Gizmo -> Special Royal Chest)
+    for (const bt of GIZMO_BOLTS) {
+      oval('rgba(126, 247, 212, 0.42)', bt.x, bt.y, 18, 18);
+      oval('#ffe066', bt.x, bt.y, 9, 9);
+      oval('#ffffff', bt.x, bt.y, 4.5, 4.5);
+    }
+
+    // Sealed / Unlocked Special Royal Sapphire-Gold Treasure Chests!
+    for (const ch of SPECIAL_CHESTS) {
+      if (ch.x < cam - 90 || ch.x > cam + visW + 90) continue;
+      const cx = ch.x, cy = ch.y;
+      const bounce = ch.unlockAnim * 8;
+      oval('rgba(14, 20, 44, 0.4)', cx, cy, 28, 6);
+      c.save();
+      c.translate(cx, cy - bounce);
+      if (ch.opened) {
+        // Gleaming Opened Royal Chest
+        oval('rgba(255, 224, 102, 0.22)', 0, -22, 34, 26);
+        styledBox('#1d4ed8', '#0f172a', -21, -44, 42, 13, [8, 8, 2, 2], 1.8);
+        box('#0f172a', -17, -34, 34, 8, 2);
+        styledBox('#1e40af', '#0f172a', -22, -26, 44, 26, [3, 3, 7, 7], 2);
+        styledBox('#ffca3a', '#4a2b08', -16, -26, 6, 25, 1.5, 1.2);
+        styledBox('#ffca3a', '#4a2b08', 10, -26, 6, 25, 1.5, 1.2);
+        oval('#ffe066', 0, -28, 12, 5);
+      } else {
+        // Glow behind royal chest
+        const glowCol = ch.unlocked ? 'rgba(126, 247, 212, 0.36)' : 'rgba(192, 132, 252, 0.24)';
+        oval(glowCol, 0, -22, 34 + Math.sin(t * 0.12) * 3, 28 + Math.sin(t * 0.12) * 3);
+        // Sapphire-Gold Royal Chest Body & Domed Lid
+        styledBox('#1e40af', '#0f172a', -22, -25, 44, 25, [3, 3, 7, 7], 2);
+        styledBox('#2563eb', '#0f172a', -23, -40, 46, 17, [10, 10, 3, 3], 2);
+        box('#60a5fa', -18, -37, 36, 4.5, 2);
+        // Ornate gold bands & royal crown clasp
+        styledBox('#ffca3a', '#4a2b08', -17, -39, 6, 38, 1.5, 1.2);
+        styledBox('#ffca3a', '#4a2b08', 11, -39, 6, 38, 1.5, 1.2);
+        box('#ffca3a', -22, -25.5, 44, 3.5, 1);
+        styledBox('#ffe066', '#4a2b08', -7, -29, 14, 13, 3.5, 1.4);
+        oval('#ff5964', 0, -22.5, 3, 3);
+
+        if (!ch.unlocked) {
+          // Translucent Rune Seal Chains over Locked Special Chest
+          c.strokeStyle = 'rgba(216, 180, 254, 0.9)';
+          c.lineWidth = 2.4;
+          c.beginPath();
+          c.moveTo(-22, -38); c.lineTo(22, -4);
+          c.moveTo(22, -38); c.lineTo(-22, -4);
+          c.stroke();
+          styledOval('#7c3aed', '#f5f3ff', 0, -22, 9, 9, 1.6);
+          c.textAlign = 'center';
+          label('🔒 機關特殊寶箱', 0, -48, 11.2, '#e9d5ff', true);
+          c.textAlign = 'left';
+        } else {
+          c.textAlign = 'center';
+          label('👑 特殊寶箱已解封！', 0, -49 + Math.sin(t * 0.14) * 3, 11.8, '#7ef7d4', true);
+          c.textAlign = 'left';
+        }
+      }
+      c.restore();
     }
 
     // Trapped Companion Rescue Cage (Glows with crystal bars!)
@@ -10768,6 +11343,27 @@
         c.textAlign = 'center';
         label(wText, px + pillW * 0.5, wy + 20, 12.2, isGust ? (isHead ? '#bae6fd' : '#a7f3d0') : '#ffe066', true);
         c.textAlign = 'left';
+      }
+    }
+
+    // Off-Screen Compass Indicator right after unlocking a Special Royal Chest!
+    if (chestCompass && state === 'play') {
+      const ch = SPECIAL_CHESTS.find(c0 => c0.id === chestCompass.chestId);
+      if (ch && !ch.opened) {
+        const offRight = ch.x > cam + visW - 40;
+        const offLeft = ch.x < cam + 40;
+        if (offRight || offLeft) {
+          const cx = offRight ? W - 198 : 18;
+          box('rgba(14, 62, 68, 0.90)', cx, 100, 180, 28, 11);
+          c.strokeStyle = 'rgba(126, 247, 212, 0.85)';
+          c.lineWidth = 1.4;
+          c.beginPath();
+          c.roundRect(cx, 100, 180, 28, 11);
+          c.stroke();
+          c.textAlign = 'center';
+          label(offRight ? '👑 特殊寶箱已解封 →' : '← 👑 特殊寶箱已解封', cx + 90, 118, 12, '#7ef7d4', true);
+          c.textAlign = 'left';
+        }
       }
     }
 
