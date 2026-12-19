@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#090f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="浮島郵差">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="assets/icon-app.svg">
+<link rel="apple-touch-icon" href="assets/sprites/hero_fox.png">
 <title>浮島郵差 · SKY POST DX</title>
 <style>
   :root {
@@ -17,6 +24,8 @@
     --accent-teal: #5ce1c6;
     --btn-bg: rgba(40, 57, 92, 0.88);
     --btn-hover: rgba(58, 82, 128, 0.96);
+    --pad-scale: 1;
+    --pad-opacity: 0.82;
   }
 
   * {
@@ -858,6 +867,59 @@
     transition: width 160ms ease;
   }
 
+  .settings-card {
+    background: rgba(12, 21, 42, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settings-card h4 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffe066;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: #dbeafe;
+    font-weight: 700;
+  }
+
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: #5eead4;
+    cursor: pointer;
+    touch-action: pan-x;
+  }
+
+  .save-code-box {
+    width: 100%;
+    min-height: 60px;
+    resize: none;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(8, 15, 30, 0.9);
+    color: #7ef7d4;
+    font: 600 11px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: auto;
+  }
+
   canvas {
     width: 100%;
     height: 100%;
@@ -1146,6 +1208,30 @@
       gap: 8px;
     }
 
+    footer.swap-hands {
+      flex-direction: row-reverse;
+    }
+
+    .dpad-zone {
+      transform: scale(var(--pad-scale, 1));
+      transform-origin: left center;
+      opacity: var(--pad-opacity, 0.95);
+    }
+
+    .pad-act {
+      transform: scale(var(--pad-scale, 1));
+      transform-origin: right center;
+      opacity: var(--pad-opacity, 0.95);
+    }
+
+    footer.swap-hands .dpad-zone {
+      transform-origin: right center;
+    }
+
+    footer.swap-hands .pad-act {
+      transform-origin: left center;
+    }
+
     #downBtn, #swapCharBtn {
       display: inline-flex;
     }
@@ -1316,7 +1402,23 @@
 
     .dpad-zone, .pad-act {
       pointer-events: auto;
-      opacity: 0.78;
+      opacity: var(--pad-opacity, 0.78);
+    }
+
+    .dpad-zone {
+      transform-origin: left bottom;
+    }
+
+    .pad-act {
+      transform-origin: right bottom;
+    }
+
+    footer.swap-hands .dpad-zone {
+      transform-origin: right bottom;
+    }
+
+    footer.swap-hands .pad-act {
+      transform-origin: left bottom;
     }
 
     .dpad-zone {
@@ -1386,6 +1488,7 @@
       <button id="paperDollBtn" title="楓之谷風紙娃娃換裝系統 (V)">🧥 換裝</button>
       <button id="weaponBtn" title="安裝／切換 Boss 武器 (U)">⚔️ 武器</button>
       <button id="workshopBtn" title="角色徽章工坊 (B)">🏅 徽章</button>
+      <button id="settingsBtn" title="觸控微調・PWA安裝・跨裝置存檔碼 (O)">⚙️ 設定</button>
       <button id="viewBtn" title="切換廣角大視野／標準視野 (Z)">🔭 廣角</button>
       <button id="fsBtn" title="切換全螢幕大畫面 (F)">⛶ 全螢幕</button>
       <button id="soundBtn" title="切換音效與音樂 (M)">🔊 音效</button>
@@ -1446,6 +1549,7 @@
             <button id="wsModePaperDoll" style="height:28px;padding:0 9px;font-size:12px;">🧥 紙娃娃</button>
             <button id="wsModeWeapon" style="height:28px;padding:0 9px;font-size:12px;">⚔️ 武器安裝</button>
             <button id="wsModeBadge" style="height:28px;padding:0 9px;font-size:12px;">🏅 角色徽章</button>
+            <button id="wsModeSettings" style="height:28px;padding:0 9px;font-size:12px;">⚙️ 設定／存檔</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
             <span id="wsBank" class="ws-bank">★ 0 星幣</span>
@@ -1519,9 +1623,11 @@
   const viewBtn = document.getElementById('viewBtn');
   const fsBtn = document.getElementById('fsBtn');
   const workshopBtn = document.getElementById('workshopBtn');
+  const settingsBtn = document.getElementById('settingsBtn');
   const weaponBtn = document.getElementById('weaponBtn');
   const paperDollBtn = document.getElementById('paperDollBtn');
   const statsBtn = document.getElementById('statsBtn');
+  const footerEl = document.querySelector('footer');
   const levelUpBar = document.getElementById('levelUpBar');
   const lvlUpTag = document.getElementById('lvlUpTag');
   const qStatHp = document.getElementById('qStatHp');
@@ -1531,6 +1637,7 @@
   const workshopModal = document.getElementById('workshopModal');
   const wsTitle = document.getElementById('wsTitle');
   const wsModeBadge = document.getElementById('wsModeBadge');
+  const wsModeSettings = document.getElementById('wsModeSettings');
   const wsModeWeapon = document.getElementById('wsModeWeapon');
   const wsModePaperDoll = document.getElementById('wsModePaperDoll');
   const wsModeStats = document.getElementById('wsModeStats');
@@ -2999,6 +3106,116 @@
     return BOSS_WEAPON_DEFS.find(w => w.id === id) || null;
   }
 
+  // === Persistent Touch / UI Preferences, PWA Install & Cross-Device Save Code ===
+  const PREFS_KEY = 'sky_post_dx_prefs_v1';
+  let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true };
+  try {
+    const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    if (savedPrefs && typeof savedPrefs === 'object') {
+      uiPrefs = {
+        padScale: Math.max(0.8, Math.min(1.3, Number(savedPrefs.padScale) || 1.0)),
+        padOpacity: Math.max(0.35, Math.min(1.0, Number(savedPrefs.padOpacity) || 0.85)),
+        swapHands: Boolean(savedPrefs.swapHands),
+        haptic: savedPrefs.haptic !== false
+      };
+    }
+  } catch (_) {}
+
+  function applyUiPrefs() {
+    document.documentElement.style.setProperty('--pad-scale', String(uiPrefs.padScale));
+    document.documentElement.style.setProperty('--pad-opacity', String(uiPrefs.padOpacity));
+    if (footerEl) footerEl.classList.toggle('swap-hands', Boolean(uiPrefs.swapHands));
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(uiPrefs)); } catch (_) {}
+  }
+  applyUiPrefs();
+
+  let deferredInstallPrompt = null;
+  const isStandalonePwa = () => Boolean(
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+    || window.navigator.standalone === true
+  );
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (workshopOpen && wsMode === 'settings') renderWorkshop();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    showGpToast('📲 浮島郵差 App 安裝成功！');
+    if (workshopOpen && wsMode === 'settings') renderWorkshop();
+  });
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  function exportSaveCode() {
+    const payload = { v: 1, prog: progData, best: bestData };
+    const json = JSON.stringify(payload);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return 'SKYPOST1:' + b64;
+  }
+
+  function importSaveCode(raw) {
+    const txt = String(raw || '').trim().replace(/\s+/g, '');
+    if (!txt.startsWith('SKYPOST1:')) {
+      return { ok: false, msg: '❌ 存檔碼格式錯誤（須以 SKYPOST1: 開頭）' };
+    }
+    try {
+      const json = decodeURIComponent(escape(atob(txt.slice('SKYPOST1:'.length))));
+      const parsed = JSON.parse(json);
+      if (!parsed || typeof parsed !== 'object' || !parsed.prog || !Array.isArray(parsed.prog.unlockedChars)) {
+        return { ok: false, msg: '❌ 存檔資料結構不完整，請確認是否完整複製' };
+      }
+      const sp = parsed.prog;
+      progData = {
+        unlockedChars: sp.unlockedChars.length ? sp.unlockedChars : [0],
+        starBank: Math.max(0, Number(sp.starBank) || 0),
+        ownedBadges: sp.ownedBadges || { 0: [], 1: [], 2: [] },
+        equippedBadges: sp.equippedBadges || { 0: [], 1: [], 2: [] },
+        bossWeapons: Array.isArray(sp.bossWeapons) ? sp.bossWeapons : [],
+        activeBossWeapon: typeof sp.activeBossWeapon === 'string' ? sp.activeBossWeapon : '',
+        useBossWeapon: Boolean(sp.useBossWeapon),
+        stamps: sp.stamps || {},
+        clearedLevels: Array.isArray(sp.clearedLevels) ? sp.clearedLevels : [],
+        allStagesUnlocked: Boolean(sp.allStagesUnlocked),
+        ownedCosmetics: Array.isArray(sp.ownedCosmetics) ? sp.ownedCosmetics : [],
+        outfits: sp.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
+        rubyKeys: Array.isArray(sp.rubyKeys) ? sp.rubyKeys : [],
+        openedSpecialChests: Array.isArray(sp.openedSpecialChests) ? sp.openedSpecialChests : [],
+        seenDialogs: Array.isArray(sp.seenDialogs) ? sp.seenDialogs : [],
+        difficulty: DIFF_DEFS[sp.difficulty] ? sp.difficulty : 'normal',
+        charLevel: Math.max(1, Number(sp.charLevel) || 1),
+        xp: Math.max(0, Number(sp.xp) || 0),
+        stats: {
+          hp: Math.max(0, Math.min(5, Number(sp.stats && sp.stats.hp) || 0)),
+          atk: Math.max(0, Math.min(8, Number(sp.stats && sp.stats.atk) || 0)),
+          evade: Math.max(0, Math.min(7, Number(sp.stats && sp.stats.evade) || 0))
+        },
+        statPoints: Math.max(0, Number(sp.statPoints) || 0)
+      };
+      bestData = (parsed.best && typeof parsed.best === 'object') ? parsed.best : {};
+      ensureStatsObj();
+      syncClearedBossWeapons();
+      saveProg();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bestData)); } catch (_) {}
+      if (!isCharUnlocked(charIdx)) charIdx = 0;
+      maxHp = getCharMaxHp(charIdx);
+      hp = Math.min(maxHp, Math.max(1, hp));
+      refreshCharButtons();
+      refreshLevelSelectOptions();
+      refreshDifficultyUI();
+      updateSkillButtonLabel();
+      updateWeaponButtonsUI();
+      refreshStatUI();
+      AudioEngine.starPower();
+      return { ok: true, msg: `✅ 匯入成功！Lv.${progData.charLevel} · 通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣` };
+    } catch (_) {
+      return { ok: false, msg: '❌ 存檔碼解碼失敗，請確認字元無缺漏' };
+    }
+  }
+
   // === Persistent Best Scores & RPG Progression ===
   const STORAGE_KEY = 'sky_post_dx_best_v3';
   const PROG_KEY = 'sky_post_dx_prog_v3';
@@ -4111,11 +4328,13 @@
   function renderWorkshop() {
     wsBank.textContent = `★ ${progData.starBank} 星幣`;
     if (wsTitle) {
-      wsTitle.textContent = wsMode === 'stats'
-        ? '📊 升級屬性配點（生命值 · 攻擊力 · 閃避）'
-        : (wsMode === 'paperdoll'
-          ? '🧥 楓之谷風紙娃娃換裝間'
-          : (wsMode === 'weapons' ? '⚔️ Boss 武器安裝庫' : '🏅 角色獨立徽章工坊'));
+      wsTitle.textContent = wsMode === 'settings'
+        ? '⚙️ 觸控微調・App 安裝與跨裝置存檔'
+        : (wsMode === 'stats'
+          ? '📊 升級屬性配點（生命值 · 攻擊力 · 閃避）'
+          : (wsMode === 'paperdoll'
+            ? '🧥 楓之谷風紙娃娃換裝間'
+            : (wsMode === 'weapons' ? '⚔️ Boss 武器安裝庫' : '🏅 角色獨立徽章工坊')));
     }
     if (wsModeBadge && wsModeWeapon && wsModePaperDoll && wsModeStats) {
       wsModeStats.style.background = wsMode === 'stats' ? 'linear-gradient(180deg,#fb923c,#ea580c)' : '';
@@ -4126,13 +4345,153 @@
       wsModeWeapon.style.color = wsMode === 'weapons' ? '#fff7e6' : '';
       wsModeBadge.style.background = wsMode === 'badges' ? 'linear-gradient(180deg,#ffd16e,#f5a638)' : '';
       wsModeBadge.style.color = wsMode === 'badges' ? '#192235' : '';
+      if (wsModeSettings) {
+        wsModeSettings.style.background = wsMode === 'settings' ? 'linear-gradient(180deg,#38bdf8,#0284c7)' : '';
+        wsModeSettings.style.color = wsMode === 'settings' ? '#ffffff' : '';
+      }
     }
 
     wsTabs.innerHTML = '';
     wsGrid.innerHTML = '';
     wsGrid.style.display = 'grid';
 
-    if (wsMode === 'stats') {
+    if (wsMode === 'settings') {
+      wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">📱 調整手機虛擬按鍵尺寸／透明度／左右手配置，並使用<b>存檔碼</b>在電腦與手機間無縫同步進度！</span>`;
+      wsGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
+
+      // Card 1: Mobile Touch Controls + PWA Install
+      const touchCard = document.createElement('div');
+      touchCard.className = 'settings-card';
+      touchCard.innerHTML = `<h4><span>📱 手機虛擬手把微調</span><span style="font-size:11px;color:#7ef7d4;">即時生效</span></h4>`;
+
+      const scaleRow = document.createElement('label');
+      scaleRow.className = 'slider-row';
+      const scaleVal = document.createElement('span');
+      scaleVal.style.minWidth = '42px';
+      scaleVal.textContent = `${Math.round(uiPrefs.padScale * 100)}%`;
+      const scaleInput = document.createElement('input');
+      scaleInput.type = 'range'; scaleInput.min = '80'; scaleInput.max = '130'; scaleInput.step = '5';
+      scaleInput.value = String(Math.round(uiPrefs.padScale * 100));
+      scaleInput.oninput = () => {
+        uiPrefs.padScale = Number(scaleInput.value) / 100;
+        scaleVal.textContent = `${scaleInput.value}%`;
+        applyUiPrefs();
+      };
+      scaleRow.append('按鍵大小', scaleInput, scaleVal);
+
+      const opRow = document.createElement('label');
+      opRow.className = 'slider-row';
+      const opVal = document.createElement('span');
+      opVal.style.minWidth = '42px';
+      opVal.textContent = `${Math.round(uiPrefs.padOpacity * 100)}%`;
+      const opInput = document.createElement('input');
+      opInput.type = 'range'; opInput.min = '35'; opInput.max = '100'; opInput.step = '5';
+      opInput.value = String(Math.round(uiPrefs.padOpacity * 100));
+      opInput.oninput = () => {
+        uiPrefs.padOpacity = Number(opInput.value) / 100;
+        opVal.textContent = `${opInput.value}%`;
+        applyUiPrefs();
+      };
+      opRow.append('透明度', opInput, opVal);
+
+      const toggleRow = document.createElement('div');
+      toggleRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+      const handBtn = document.createElement('button');
+      handBtn.style.cssText = 'height:30px;font-size:11.5px;flex:1;';
+      handBtn.textContent = uiPrefs.swapHands ? '🔀 左右手：已互換' : '🎮 左右手：標準';
+      if (uiPrefs.swapHands) { handBtn.style.background = 'linear-gradient(180deg,#5eead4,#0d9488)'; handBtn.style.color = '#0b1e24'; }
+      handBtn.onclick = () => { uiPrefs.swapHands = !uiPrefs.swapHands; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
+
+      const hapBtn = document.createElement('button');
+      hapBtn.style.cssText = 'height:30px;font-size:11.5px;flex:1;';
+      hapBtn.textContent = uiPrefs.haptic ? '📳 震動回饋：開' : '📴 震動回饋：關';
+      hapBtn.onclick = () => { uiPrefs.haptic = !uiPrefs.haptic; applyUiPrefs(); if (uiPrefs.haptic) pulseHaptic(12); AudioEngine.click(); renderWorkshop(); };
+
+      const rstBtn = document.createElement('button');
+      rstBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 10px;';
+      rstBtn.textContent = '↺ 預設';
+      rstBtn.onclick = () => { uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true }; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
+      toggleRow.append(handBtn, hapBtn, rstBtn);
+
+      // PWA Install Box
+      const pwaBox = document.createElement('div');
+      pwaBox.style.cssText = 'margin-top:4px;padding:8px 10px;border-radius:11px;background:rgba(56,189,248,0.12);border:1px solid rgba(125,211,252,0.32);display:flex;flex-direction:column;gap:6px;';
+      if (isStandalonePwa()) {
+        pwaBox.innerHTML = `<span style="font-size:12px;font-weight:800;color:#7ef7d4;">✅ 已啟用 PWA 全螢幕 App 模式（支援離線快取遊玩）</span>`;
+      } else if (deferredInstallPrompt) {
+        const instBtn = document.createElement('button');
+        instBtn.style.cssText = 'height:32px;font-size:12.5px;background:linear-gradient(180deg,#ffe07d,#f59e0b);color:#192235;';
+        instBtn.textContent = '📲 安裝到手機主畫面（無網址列真全螢幕＋離線玩）';
+        instBtn.onclick = async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (_) {}
+          deferredInstallPrompt = null;
+          renderWorkshop();
+        };
+        pwaBox.appendChild(instBtn);
+      } else {
+        pwaBox.innerHTML = `<span style="font-size:11.5px;color:#dbeafe;line-height:1.4;"><b>📲 加入主畫面享無網址列全螢幕：</b><br>iOS Safari 點下方「分享 → 加入主畫面」；Android Chrome 點右上角「⋮ → 加到主畫面 / 安裝應用程式」。</span>`;
+      }
+
+      touchCard.append(scaleRow, opRow, toggleRow, pwaBox);
+
+      // Card 2: Cross-Device Save Code Export / Import
+      const saveCard = document.createElement('div');
+      saveCard.className = 'settings-card';
+      saveCard.innerHTML = `<h4><span>☁️ 跨裝置存檔碼（電腦 ↔ 手機）</span></h4>`;
+      const codeArea = document.createElement('textarea');
+      codeArea.className = 'save-code-box';
+      codeArea.placeholder = '點擊「產生並複製存檔碼」匯出進度，或在此貼上另一台裝置的 SKYPOST1:... 存檔碼後按匯入';
+      codeArea.addEventListener('keydown', e => e.stopPropagation());
+
+      const statusMsg = document.createElement('div');
+      statusMsg.style.cssText = 'font-size:11.5px;font-weight:700;color:#9eb5d4;min-height:18px;';
+      statusMsg.textContent = `目前進度：Lv.${progData.charLevel} · ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣`;
+
+      const btnRow = document.createElement('div');
+      btnRow.style.cssText = 'display:flex;gap:7px;flex-wrap:wrap;';
+      const expBtn = document.createElement('button');
+      expBtn.style.cssText = 'height:32px;font-size:12px;flex:1;background:linear-gradient(180deg,#5eead4,#0d9488);color:#0b1e24;';
+      expBtn.textContent = '📋 產生並複製存檔碼';
+      expBtn.onclick = async () => {
+        const code = exportSaveCode();
+        codeArea.value = code;
+        codeArea.focus();
+        codeArea.select();
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+            copied = true;
+          }
+        } catch (_) {}
+        if (!copied) {
+          try { copied = document.execCommand('copy'); } catch (_) {}
+        }
+        AudioEngine.checkpoint();
+        statusMsg.style.color = '#7ef7d4';
+        statusMsg.textContent = copied ? '✅ 存檔碼已複製到剪貼簿！可貼到手機或電腦匯入' : '✅ 已產生存檔碼，請長按上方文字框複製';
+      };
+
+      const impBtn = document.createElement('button');
+      impBtn.style.cssText = 'height:32px;font-size:12px;flex:1;background:linear-gradient(180deg,#ffd16e,#f5a638);color:#192235;';
+      impBtn.textContent = '📥 匯入存檔碼';
+      impBtn.onclick = () => {
+        const res = importSaveCode(codeArea.value);
+        statusMsg.style.color = res.ok ? '#7ef7d4' : '#ff858d';
+        statusMsg.textContent = res.msg;
+        if (res.ok) {
+          wsBank.textContent = `★ ${progData.starBank} 星幣`;
+        } else {
+          AudioEngine.trapCrack();
+        }
+      };
+
+      btnRow.append(expBtn, impBtn);
+      saveCard.append(codeArea, btnRow, statusMsg);
+      wsGrid.append(touchCard, saveCard);
+    } else if (wsMode === 'stats') {
       const st = ensureStatsObj();
       const pts = Math.max(0, progData.statPoints || 0);
       const needXp = getXpNeeded(progData.charLevel);
@@ -4790,10 +5149,12 @@
   }
 
   workshopBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'badges'); workshopBtn.blur(); };
+  if (settingsBtn) settingsBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'settings'); settingsBtn.blur(); };
   if (weaponBtn) weaponBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'weapons'); weaponBtn.blur(); };
   if (paperDollBtn) paperDollBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'paperdoll'); paperDollBtn.blur(); };
   if (statsBtn) statsBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'stats'); statsBtn.blur(); };
   if (wsModeBadge) wsModeBadge.onclick = () => { wsMode = 'badges'; AudioEngine.click(); renderWorkshop(); };
+  if (wsModeSettings) wsModeSettings.onclick = () => { wsMode = 'settings'; AudioEngine.click(); renderWorkshop(); };
   if (wsModeWeapon) wsModeWeapon.onclick = () => { wsMode = 'weapons'; AudioEngine.click(); renderWorkshop(); };
   if (wsModePaperDoll) wsModePaperDoll.onclick = () => { wsMode = 'paperdoll'; AudioEngine.click(); renderWorkshop(); };
   if (wsModeStats) wsModeStats.onclick = () => { wsMode = 'stats'; AudioEngine.click(); renderWorkshop(); };
@@ -6545,8 +6906,9 @@
   }
 
   window.addEventListener('keydown', e => {
-    // Do not hijack typing inside the cheat input field
-    if (document.activeElement === cheatInput) return;
+    // Do not hijack typing inside inputs or the save-code textarea
+    const actTag = document.activeElement && document.activeElement.tagName;
+    if (document.activeElement === cheatInput || actTag === 'INPUT' || actTag === 'TEXTAREA') return;
 
     // Storybook dialogue controls (Space / Enter advances, Esc dismisses)
     if (storyDialogActive) {
@@ -6603,6 +6965,12 @@
       if (cheatConsumed) return;
       AudioEngine.unlock();
       toggleWorkshop(null, 'badges');
+      return;
+    }
+    if (e.code === 'KeyO' && !e.repeat) {
+      if (cheatConsumed) return;
+      AudioEngine.unlock();
+      toggleWorkshop(null, 'settings');
       return;
     }
     if (e.code === 'KeyU' && !e.repeat) {
@@ -6885,11 +7253,13 @@
   // Prevent browser long-press context menu on mobile while holding Charge Shot / Glide!
   if (mainEl) {
     mainEl.addEventListener('contextmenu', e => {
-      if (e.target !== cheatInput) e.preventDefault();
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
     });
   }
 
   function pulseHaptic(ms = 8) {
+    if (!uiPrefs.haptic) return;
     try {
       if (navigator.vibrate) navigator.vibrate(ms);
     } catch (_) {}

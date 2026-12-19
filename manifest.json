@@ -1,0 +1,26 @@
+{
+  "name": "浮島郵差 · SKY POST DX",
+  "short_name": "浮島郵差",
+  "description": "結合超級瑪利歐跳躍探索與洛克人蓄力奪技的奇幻繪本風 2D 動作平台遊戲（5 大世界 26 關）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090f1f",
+  "theme_color": "#090f1f",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "assets/icon-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/sprites/hero_fox.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
