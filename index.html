@@ -742,6 +742,73 @@
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
   }
 
+  .diff-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: rgba(10, 18, 38, 0.72);
+    border: 1px solid rgba(255, 232, 175, 0.28);
+    backdrop-filter: blur(8px);
+  }
+
+  .diff-pill {
+    height: 28px !important;
+    padding: 0 11px !important;
+    border-radius: 99px !important;
+    font-size: 12px !important;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.06);
+    border-color: transparent;
+    border-bottom-width: 1px !important;
+    color: #cbd5e1;
+  }
+
+  .diff-pill.active-easy {
+    background: linear-gradient(180deg, #6ee7b7, #10b981) !important;
+    color: #06291e !important;
+    border-color: #a7f3d0 !important;
+  }
+
+  .diff-pill.active-normal {
+    background: linear-gradient(180deg, #ffd16e, #f59e0b) !important;
+    color: #192235 !important;
+    border-color: #fef08a !important;
+  }
+
+  .diff-pill.active-hard {
+    background: linear-gradient(180deg, #fb923c, #ea580c) !important;
+    color: #ffffff !important;
+    border-color: #fed7aa !important;
+  }
+
+  .diff-pill.active-hell {
+    background: linear-gradient(180deg, #f43f5e, #9f1239) !important;
+    color: #fff1f2 !important;
+    border-color: #fda4af !important;
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.55);
+  }
+
+  .diff-select {
+    height: 36px;
+    padding: 0 9px;
+    border-radius: 12px;
+    background: var(--btn-bg);
+    color: var(--text-main);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font: 800 12.5px inherit;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .diff-select option {
+    background: #172540;
+    color: #fff7e6;
+  }
+
   .lvlup-bar.show {
     display: flex;
   }
@@ -1050,6 +1117,12 @@
       height: 36px;
       font-size: 13px;
     }
+    .controls-top .diff-select {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 36px;
+      font-size: 13px;
+    }
     .controls-top button {
       height: 36px;
       font-size: 12px;
@@ -1301,6 +1374,12 @@
 
     <div id="controlsTop" class="controls-top">
       <select id="levelSelect" class="level-select" aria-label="選擇關卡"></select>
+      <select id="diffSelect" class="diff-select" aria-label="選擇難度" title="切換關卡難度：容易 / 標準 / 困難 / 地獄">
+        <option value="easy">🌱 容易</option>
+        <option value="normal" selected>⚖️ 標準</option>
+        <option value="hard">🔥 困難</option>
+        <option value="hell">💀 地獄</option>
+      </select>
       <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
       <button id="introBtn" title="重播童話開場動畫與主標題畫面">🎬 片頭</button>
       <button id="statsBtn" title="升級屬性配點：生命值／攻擊力／閃避 (P)">📊 屬性</button>
@@ -1335,6 +1414,12 @@
           <small>✦ SKY POST DX · 奇幻浮島大冒險 ✦</small>
         </div>
         <div class="title-actions">
+          <div id="titleDiffStrip" class="diff-strip" role="group" aria-label="選擇遊戲難度">
+            <button type="button" class="diff-pill" data-diff="easy">🌱 容易</button>
+            <button type="button" class="diff-pill active-normal" data-diff="normal">⚖️ 標準</button>
+            <button type="button" class="diff-pill" data-diff="hard">🔥 困難</button>
+            <button type="button" class="diff-pill" data-diff="hell">💀 地獄</button>
+          </div>
           <div class="title-btn-row">
             <button id="titleStartBtn" class="title-btn-primary">▶ 開始冒險</button>
             <button id="titleMapBtn">🗺️ 浮島大地圖</button>
@@ -1479,6 +1564,8 @@
   const storyHint = document.getElementById('storyHint');
   const gpToast = document.getElementById('gpToast');
   const levelSelect = document.getElementById('levelSelect');
+  const diffSelect = document.getElementById('diffSelect');
+  const titleDiffBtns = document.querySelectorAll('.diff-pill');
   const leftBtn = document.getElementById('leftBtn');
   const rightBtn = document.getElementById('rightBtn');
   const downBtn = document.getElementById('downBtn');
@@ -2764,6 +2851,76 @@
     });
   })();
 
+  const DIFF_DEFS = {
+    easy: {
+      id: 'easy', icon: '🌱', name: '容易', col: '#6ee7b7', bg: 'rgba(16, 82, 62, 0.86)',
+      desc: '生命 +1♥ · 敵慢 Boss 血少 · 陷阱與時間更寬裕',
+      hpBonus: 1, invulnMul: 1.3, enemySpd: 0.78, enemyExtra: 0, eliteRate: 0,
+      bossHpMul: 0.75, bossSpdMul: 0.84, bossCdMul: 1.25, bossRagePct: 0.45,
+      trapMul: 1.45, spikeWarnMul: 1.4, windMul: 0.65, timeMul: 1.25, relayMul: 1.35,
+      xpMul: 1.0, clearBonus: 0
+    },
+    normal: {
+      id: 'normal', icon: '⚖️', name: '標準', col: '#ffe066', bg: 'rgba(24, 42, 76, 0.84)',
+      desc: '經典平衡難度 · 原汁原味瑪利歐 × 洛克人節奏',
+      hpBonus: 0, invulnMul: 1.0, enemySpd: 1.0, enemyExtra: 0, eliteRate: 0,
+      bossHpMul: 1.0, bossSpdMul: 1.0, bossCdMul: 1.0, bossRagePct: 0.50,
+      trapMul: 1.0, spikeWarnMul: 1.0, windMul: 1.0, timeMul: 1.0, relayMul: 1.0,
+      xpMul: 1.0, clearBonus: 0
+    },
+    hard: {
+      id: 'hard', icon: '🔥', name: '困難', col: '#fb923c', bg: 'rgba(116, 38, 16, 0.88)',
+      desc: '增援怪物＋雙血精英 · Boss 加速 · EXP ×1.4 · 通關額外 +2★',
+      hpBonus: 0, invulnMul: 0.88, enemySpd: 1.35, enemyExtra: 1, eliteRate: 0.28,
+      bossHpMul: 1.35, bossSpdMul: 1.20, bossCdMul: 0.80, bossRagePct: 0.55,
+      trapMul: 0.76, spikeWarnMul: 0.76, windMul: 1.22, timeMul: 0.88, relayMul: 0.86,
+      xpMul: 1.4, clearBonus: 2
+    },
+    hell: {
+      id: 'hell', icon: '💀', name: '地獄', col: '#fda4af', bg: 'rgba(118, 14, 42, 0.90)',
+      desc: '海量暗影雙血精英 · 狂暴高速 Boss · 極速陷阱 · EXP ×2.0 · 通關額外 +5★',
+      hpBonus: 0, invulnMul: 0.72, enemySpd: 1.65, enemyExtra: 2, eliteRate: 0.55,
+      bossHpMul: 1.70, bossSpdMul: 1.38, bossCdMul: 0.66, bossRagePct: 0.62,
+      trapMul: 0.58, spikeWarnMul: 0.56, windMul: 1.42, timeMul: 0.80, relayMul: 0.75,
+      xpMul: 2.0, clearBonus: 5
+    }
+  };
+
+  function getDiff() {
+    const id = (progData && DIFF_DEFS[progData.difficulty]) ? progData.difficulty : 'normal';
+    return DIFF_DEFS[id];
+  }
+
+  function refreshDifficultyUI() {
+    const d = getDiff();
+    if (diffSelect) {
+      diffSelect.value = d.id;
+      diffSelect.style.borderColor = d.col;
+      diffSelect.style.color = d.col;
+    }
+    titleDiffBtns.forEach(btn => {
+      btn.classList.remove('active-easy', 'active-normal', 'active-hard', 'active-hell');
+      if (btn.dataset.diff === d.id) btn.classList.add('active-' + d.id);
+    });
+    syncTitleProgNote();
+  }
+
+  function setDifficulty(newId, silent = false) {
+    if (!DIFF_DEFS[newId]) return;
+    progData.difficulty = newId;
+    saveProg();
+    refreshDifficultyUI();
+    const d = DIFF_DEFS[newId];
+    if (!silent) {
+      AudioEngine.unlock();
+      AudioEngine.click();
+      if (state === 'play' || state === 'pause' || state === 'gameover' || state === 'next') {
+        init(level);
+        addPopup(x + 36, y - 82, `${d.icon} 已切換【${d.name}】難度！${d.desc}`, d.col);
+      }
+    }
+  }
+
   // === Badge & Boss Weapon Definitions ===
   const BADGE_DEFS = [
     { id: 'fastCharge', name: '⚡ 疾速聚氣', cost: 3, desc: '蓄力砲聚氣時間縮短 40%，快速連發滿蓄力砲' },
@@ -2862,6 +3019,7 @@
     rubyKeys: [],
     openedSpecialChests: [],
     seenDialogs: [],
+    difficulty: 'normal',
     charLevel: 1,
     xp: 0,
     stats: { hp: 0, atk: 0, evade: 0 },
@@ -2887,6 +3045,7 @@
         rubyKeys: Array.isArray(savedProg.rubyKeys) ? savedProg.rubyKeys : [],
         openedSpecialChests: Array.isArray(savedProg.openedSpecialChests) ? savedProg.openedSpecialChests : [],
         seenDialogs: Array.isArray(savedProg.seenDialogs) ? savedProg.seenDialogs : [],
+        difficulty: DIFF_DEFS[savedProg.difficulty] ? savedProg.difficulty : 'normal',
         charLevel: Math.max(1, Number(savedProg.charLevel) || 1),
         xp: Math.max(0, Number(savedProg.xp) || 0),
         stats: {
@@ -2908,7 +3067,7 @@
       col: '#fb7185',
       grad: 'linear-gradient(90deg, #fb7185, #e11d48)',
       desc: '每點 +1 最大生命值，並立即回復 1 ♥（最高 +5 ♥）',
-      formatVal: (lv) => `${3 + lv + (hasBadge('extraHeart') ? 1 : 0)} ♥`,
+      formatVal: (lv) => `${3 + lv + getDiff().hpBonus + (hasBadge('extraHeart') ? 1 : 0)} ♥`,
       nextDelta: '+1 最大生命值'
     },
     {
@@ -3047,7 +3206,8 @@
   }
 
   function gainXp(amount, px = x, py = y - 48) {
-    progData.xp = (progData.xp || 0) + amount;
+    const scaledAmt = Math.max(1, Math.round(amount * getDiff().xpMul));
+    progData.xp = (progData.xp || 0) + scaledAmt;
     let gainedLevels = 0;
     while (progData.xp >= getXpNeeded(progData.charLevel)) {
       progData.xp -= getXpNeeded(progData.charLevel);
@@ -3066,8 +3226,8 @@
       rings.push({ x, y: y - 16, r: 10, maxR: 120, col: '#ffe066', life: 28, max: 28 });
       addPopup(x, y - 92, `✨ LEVEL UP! Lv.${progData.charLevel} (屬性點 +${gainedLevels} · HP全滿!)`, '#ffe066');
       refreshStatUI();
-    } else if (amount >= 15) {
-      addPopup(px, py - 24, `+${amount} EXP`, '#a7f3d0');
+    } else if (scaledAmt >= 15) {
+      addPopup(px, py - 24, `+${scaledAmt} EXP`, '#a7f3d0');
     }
   }
 
@@ -3229,7 +3389,7 @@
 
   function getCharMaxHp(ci = charIdx) {
     const st = ensureStatsObj();
-    return 3 + st.hp + (hasBadge('extraHeart', ci) ? 1 : 0);
+    return 3 + st.hp + getDiff().hpBonus + (hasBadge('extraHeart', ci) ? 1 : 0);
   }
 
   function saveBest(lvl, stars, maxStars, sec, rank) {
@@ -3299,7 +3459,8 @@
 
   function syncTitleProgNote() {
     if (titleProgNote) {
-      titleProgNote.textContent = `Lv.${progData.charLevel} 冒險進度 · 已通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣（按 Space / Enter 立即出發）`;
+      const d = getDiff();
+      titleProgNote.textContent = `${d.icon} ${d.name}模式（${d.desc}）｜ Lv.${progData.charLevel} · 通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank}`;
     }
   }
 
@@ -4372,7 +4533,20 @@
       if (e.target && e.target.tagName === 'BUTTON') closeMobileDrawer();
     });
     levelSelect.addEventListener('change', () => closeMobileDrawer());
+    if (diffSelect) {
+      diffSelect.addEventListener('change', () => {
+        closeMobileDrawer();
+        setDifficulty(diffSelect.value);
+        diffSelect.blur();
+      });
+    }
   }
+  titleDiffBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      setDifficulty(btn.dataset.diff);
+      btn.blur();
+    });
+  });
 
   function enterModalPause() {
     if (!mapOpen && !workshopOpen && state === 'play') {
@@ -4651,6 +4825,7 @@
     saveProg();
     refreshCharButtons();
     refreshLevelSelectOptions();
+    refreshDifficultyUI();
     updateSkillButtonLabel();
     updateWeaponButtonsUI();
     refreshStatUI();
@@ -4674,6 +4849,7 @@
       rubyKeys: [],
       openedSpecialChests: [],
       seenDialogs: [],
+      difficulty: 'normal',
       charLevel: 1,
       xp: 0,
       stats: { hp: 0, atk: 0, evade: 0 },
@@ -4688,6 +4864,7 @@
     wsCharTab = 0;
     refreshCharButtons();
     refreshLevelSelectOptions();
+    refreshDifficultyUI();
     updateSkillButtonLabel();
     updateWeaponButtonsUI();
     refreshStatUI();
@@ -4950,10 +5127,61 @@
       });
     }
 
+    // Difficulty-Driven Extra Enemy Reinforcements & 2-HP Infernal Elites (Hard / Hell!)
+    const diffCfg = getDiff();
+    if (!cfg.bossArena && diffCfg.enemyExtra > 0) {
+      let added = 0;
+      const maxExtra = diffCfg.enemyExtra * 3;
+      for (let pi = 1; pi < P.length - 1 && added < maxExtra; pi++) {
+        const pl = P[pi];
+        if (pl.type !== 'solid' || pl.w < 200) continue;
+        const hasSlime = E.some(en => en.kind === 'slime' && en.platIdx === pi);
+        const hasSpikeHere = (cfg.spikes || []).some(sp => Math.abs(sp.y - pl.y) < 12 && sp.x >= pl.x - 10 && sp.x < pl.x + pl.w + 10);
+        if (!hasSlime && !hasSpikeHere) {
+          E.push({
+            kind: 'slime',
+            platIdx: pi,
+            x: pl.x + pl.w * 0.52,
+            y: pl.y,
+            l: pl.x + 32,
+            r: pl.x + pl.w - 28,
+            d: (pi % 2 === 0) ? 1 : -1,
+            dead: false
+          });
+          added++;
+        } else if (diffCfg.enemyExtra >= 2 && pi % 2 === 0 && added < maxExtra) {
+          E.push({
+            kind: 'bat',
+            baseX: pl.x + pl.w * 0.5,
+            baseY: pl.y - 102,
+            x: pl.x + pl.w * 0.5,
+            y: pl.y - 102,
+            rangeX: 78,
+            phase: pi * 1.9,
+            d: -1,
+            dead: false
+          });
+          added++;
+        }
+      }
+    }
+    if (diffCfg.eliteRate > 0) {
+      E.forEach((en, ei) => {
+        if (en.summoned) return;
+        const hash = ((ei * 37 + level * 17 + 11) % 100) / 100;
+        if (hash < diffCfg.eliteRate) {
+          en.elite = true;
+          en.hp = 2;
+          en.maxHp = 2;
+          en.hurtFlash = 0;
+        }
+      });
+    }
+
     // Initialize Windmill / Storm Wind Gust Hazard
     windState = 'calm';
     windDir = cfg.wind ? (cfg.wind.dir || -1) : -1;
-    windStrength = cfg.wind ? (cfg.wind.strength || 0.48) : 0;
+    windStrength = cfg.wind ? (cfg.wind.strength || 0.48) * diffCfg.windMul : 0;
     windTimer = cfg.wind ? Math.round((cfg.wind.calmDur || 160) * 0.65) : 0;
     windStreaks = [];
     if (cfg.wind) {
@@ -4978,7 +5206,7 @@
     (cfg.hourglasses || []).forEach(hg => {
       HOURGLASSES.push({ x: hg.x, y: hg.y, taken: false });
     });
-    timeLeft = (cfg.timeLimit || 0) * 60;
+    timeLeft = Math.round((cfg.timeLimit || 0) * 60 * diffCfg.timeMul);
     timeOutLose = false;
     bossWave = 1;
 
@@ -5041,6 +5269,7 @@
     syncPauseButtonsUI();
     refreshCharButtons();
     refreshLevelSelectOptions();
+    refreshDifficultyUI();
     updateSkillButtonLabel();
     AudioEngine.syncBgm();
     if (typeof maybeTriggerStageDialog === 'function') {
@@ -5537,12 +5766,13 @@
       }
     } else if (g.kind === 'timedSwitch') {
       if (g.activeTimer <= 0) {
-        g.activeTimer = 450; // 7.5 seconds to touch/shoot the relay crystal!
+        g.activeMax = Math.round(450 * getDiff().relayMul);
+        g.activeTimer = g.activeMax;
         g.pressAnim = 1;
         AudioEngine.gizmoTrigger();
         burst(g.x, g.y - 12, ['#67e8f9', '#ffe066', '#ffffff'], 14);
         rings.push({ x: g.x, y: g.y - 8, r: 8, maxR: 54, col: '#67e8f9', life: 16, max: 16 });
-        addPopup(g.x, g.y - 52, '⏱️ 限時 7.5s！快碰觸或射擊前方青晶！', '#67e8f9');
+        addPopup(g.x, g.y - 52, `⏱️ 限時 ${(g.activeMax / 60).toFixed(1)}s！快碰觸或射擊前方青晶！`, '#67e8f9');
       }
     }
   }
@@ -5687,38 +5917,44 @@
 
   function makeBoss(kind, roundLabel = '', arenaW = W) {
     const spawnX = Math.max(720, arenaW - 240);
+    const hpMul = getDiff().bossHpMul;
+    const scaleHp = (base) => Math.max(12, Math.round(base * hpMul));
     if (kind === 'beeQueen') {
+      const mhp = scaleHp(roundLabel ? 22 : 26);
       return {
         kind: 'beeQueen',
         name: roundLabel ? `🐝 ${roundLabel} · 蜜桃蜂后` : '🐝 峽谷女王 · 蜜桃蜂后',
         x: spawnX, y: 235, baseY: 235, vx: 0, vy: 0, r: 44,
-        hp: roundLabel ? 22 : 26, maxHp: roundLabel ? 22 : 26,
+        hp: mhp, maxHp: mhp,
         face: -1, state: 'idle', timer: 46, pattern: 0, hurtFlash: 0, dead: false
       };
     }
     if (kind === 'wolfKing') {
+      const mhp = scaleHp(roundLabel ? 24 : 28);
       return {
         kind: 'wolfKing',
         name: roundLabel ? `🐺 ${roundLabel} · 月夜狼王` : '🐺 森林霸主 · 月夜狼王',
         x: spawnX, y: 398, vx: 0, vy: 0, r: 48,
-        hp: roundLabel ? 24 : 28, maxHp: roundLabel ? 24 : 28,
+        hp: mhp, maxHp: mhp,
         face: -1, state: 'idle', timer: 48, pattern: 0, hurtFlash: 0, dead: false
       };
     }
     if (kind === 'windGolem') {
+      const mhp = scaleHp(roundLabel ? 26 : 30);
       return {
         kind: 'windGolem',
         name: roundLabel ? `⚙️ ${roundLabel} · 風車巨像` : '⚙️ 雲海守衛 · 風車巨像',
         x: spawnX, y: 398, vx: 0, vy: 0, r: 50,
-        hp: roundLabel ? 26 : 30, maxHp: roundLabel ? 26 : 30,
+        hp: mhp, maxHp: mhp,
         face: -1, state: 'idle', timer: 50, pattern: 0, hurtFlash: 0, dead: false
       };
     }
+    const mhp = scaleHp(roundLabel ? 20 : 24);
     return {
       kind: 'slimeKing',
       name: roundLabel ? `👑 ${roundLabel} · 史萊姆大王` : '👑 郵件大盜 · 史萊姆王',
       x: spawnX, y: 398, vx: 0, vy: 0, r: 46,
-      hp: roundLabel ? 20 : 24, maxHp: roundLabel ? 20 : 24,
+      hp: mhp, maxHp: mhp,
       face: -1, state: 'idle', timer: 54, pattern: 0, hurtFlash: 0, dead: false
     };
   }
@@ -6033,12 +6269,12 @@
       gliding = false;
       forcedBounce = false;
       airJumps = 1;
-      invuln = 85;
+      invuln = Math.round(85 * getDiff().invulnMul);
       addPopup(x, y - 55, '回到安全浮島 -1 ♥', '#ff858d');
     } else {
       vy = -8.5;
       vx = -face * 5.2;
-      invuln = 78;
+      invuln = Math.round(78 * getDiff().invulnMul);
       addPopup(x, y - 55, '-1 ♥', '#ff6b6b');
     }
   }
@@ -7203,7 +7439,7 @@
             }
             if (p.type === 'trap' && p.trapState === 'solid') {
               p.trapState = 'shaking';
-              p.trapTimer = p.fastTrap ? 13 : 26;
+              p.trapTimer = Math.max(7, Math.round((p.fastTrap ? 13 : 26) * getDiff().trapMul));
               AudioEngine.trapCrack();
               addPopup(p.x + p.w * 0.5, p.y - 26, p.fastTrap ? '⚡ 極速崩落！衝刺通過！' : '⚠ 地面崩落！', p.fastTrap ? '#ff9f43' : '#ffd166');
             }
@@ -7269,7 +7505,7 @@
           // Player steps near/onto the flat ambush plate -> brief warning telegraph before popping up!
           if (x > sp.x - 58 && x < sp.x + sp.w + 38 && y > sp.y - 115 && y <= sp.y + 32) {
             sp.state = 'warn';
-            sp.timer = 26;
+            sp.timer = Math.max(12, Math.round(26 * getDiff().spikeWarnMul));
             AudioEngine.trapCrack();
             addPopup(sp.x + sp.w * 0.5, sp.y - 26, '⚠️ 地刺偷襲！', '#ff6b6b');
           }
@@ -7543,29 +7779,31 @@
         }
       }
 
-      // Attack hits enemy
+      // Attack hits enemy (supports 2-HP Elite enemies on Hard / Hell!)
       for (const e of E) {
         if (e.dead || a.hitIds.has(e)) continue;
         const ey = (e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 16 : e.y;
         if (Math.hypot(a.x - e.x, a.y - ey) < hitRad) {
           a.hitIds.add(e);
           if (a.slow) e.slowTimer = 240;
-          defeatEnemy(e, false);
+          damageEnemy(e, (a.dmg || 1) >= 2 ? 2 : 1, false);
           if (!a.pierce) return false;
         }
       }
       return a.life > 0;
     });
 
-    // 10. Enemies (Slimes & Moon Bats)
+    // 10. Enemies (Slimes & Moon Bats — scaled by Difficulty!)
+    const diffNow = getDiff();
     for (const e of E) {
       if (e.dead) continue;
+      if (e.hurtFlash > 0) e.hurtFlash--;
       if (e.kind === 'slime') {
         const plat = P[e.platIdx];
         e.y = plat.y;
         e.l = plat.x + 32;
         e.r = plat.x + plat.w - 28;
-        const slSpd = (1.05 + ((LEVELS[level].world || 1) - 1) * 0.2 + ((LEVELS[level].sub || 1) - 1) * 0.05) * (e.slowTimer > 0 ? 0.5 : 1);
+        const slSpd = (1.05 + ((LEVELS[level].world || 1) - 1) * 0.2 + ((LEVELS[level].sub || 1) - 1) * 0.05) * diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
         if (e.slowTimer > 0) e.slowTimer--;
         e.x += e.d * slSpd;
         if (e.x > e.r) { e.x = e.r; e.d = -1; }
@@ -7575,36 +7813,39 @@
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY <= e.y - 16 && vy > 0) {
-            defeatEnemy(e, true);
+            damageEnemy(e, 1, true);
           } else {
             hurtPlayer(false);
           }
         }
       } else if (e.kind === 'bat') {
         const prevEx = e.x;
-        e.x = e.baseX + Math.sin(t * 0.032 + e.phase) * e.rangeX;
-        e.y = e.baseY + Math.sin(t * 0.064 + e.phase) * 16;
+        const bSpd = diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
+        if (e.slowTimer > 0) e.slowTimer--;
+        e.batT = (e.batT || 0) + bSpd;
+        e.x = e.baseX + Math.sin(e.batT * 0.032 + e.phase) * e.rangeX;
+        e.y = e.baseY + Math.sin(e.batT * 0.064 + e.phase) * 16;
         e.d = e.x >= prevEx ? 1 : -1;
 
         if (Math.abs(e.x - x) < 28 && Math.abs((y - 24) - e.y) < 26) {
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY - 6 <= e.y && vy > 0) {
-            defeatEnemy(e, true);
+            damageEnemy(e, 1, true);
           } else {
             hurtPlayer(false);
           }
         }
       } else if (e.kind === 'wolfCub') {
         // Summoned Shadow Wolf Cub patrolling the arena floor!
-        e.x += e.d * 2.25;
+        e.x += e.d * 2.25 * diffNow.enemySpd;
         if (e.x > e.r) { e.x = e.r; e.d = -1; }
         if (e.x < e.l) { e.x = e.l; e.d = 1; }
         if (Math.abs(e.x - x) < 28 && y > e.y - 28 && y < e.y + 32) {
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY <= e.y - 14 && vy > 0) {
-            defeatEnemy(e, true);
+            damageEnemy(e, 1, true);
           } else {
             hurtPlayer(false);
           }
@@ -7612,12 +7853,12 @@
       }
     }
 
-    // 10b. Mega Man × Mario Boss AI (Slime King & Moonlight Wolf King!)
+    // 10b. Mega Man × Mario Boss AI (Scaled by Difficulty!)
     if (boss && !boss.dead) {
       const dispelled = (boss.dispelledTimer || 0) > 0;
-      const enraged = !dispelled && boss.hp <= boss.maxHp / 2;
+      const enraged = !dispelled && boss.hp <= boss.maxHp * diffNow.bossRagePct;
       const isSlowed = (boss.slowTimer || 0) > 0;
-      const spdMul = isSlowed ? 0.48 : 1;
+      const spdMul = (isSlowed ? 0.48 : 1) * diffNow.bossSpdMul;
       const floorY = P[0].y;
       if (boss.hurtFlash > 0) boss.hurtFlash--;
       if (boss.berserkTimer > 0) boss.berserkTimer--;
@@ -7628,8 +7869,12 @@
           fx.push({ x: boss.x + (Math.random() - 0.5) * 56, y: boss.y - 22 - Math.random() * 44, vx: 0, vy: 1.4, life: 16, max: 16, size: 4.5, col: '#c084fc' });
         }
       }
-      // Slowed bosses wind up attacks at half speed!
-      if (!isSlowed || t % 2 === 0) boss.timer--;
+      // Boss windup & cooldown cadence scales with Difficulty (and slows by half when Slimed!)
+      boss.cdAcc = (boss.cdAcc || 0) + (isSlowed ? 0.5 : 1) / diffNow.bossCdMul;
+      while (boss.cdAcc >= 1) {
+        boss.timer--;
+        boss.cdAcc -= 1;
+      }
 
       if (boss.kind === 'wolfKing') {
         // === 🐺 Moonlight Wolf King 3-Move AI: 1.長嘯召喚小怪(全清掉補血) 2.衝刺 3.血月狂暴 ===
@@ -8200,10 +8445,11 @@
       return d.life > 0 && d.y < worldBottom + 80;
     });
 
-    // Update Boss Projectiles
+    // Update Boss Projectiles (velocity scales smoothly with Difficulty!)
+    const shotMul = getDiff().bossSpdMul;
     bossShots = bossShots.filter(bs => {
-      bs.x += bs.vx;
-      bs.y += bs.vy;
+      bs.x += bs.vx * shotMul;
+      bs.y += bs.vy * shotMul;
       bs.life--;
       if (Math.hypot(x - bs.x, (y - 26) - bs.y) < (bs.kind === 'wave' ? 24 : 20)) {
         if (starPower > 0) {
@@ -8282,6 +8528,12 @@
       refreshLevelSelectOptions();
       const isFinal = level === LEVELS.length - 1;
       if (!cfgCur.bossArena) gainXp(35, goal, goalY - 58);
+      const clearDiff = getDiff();
+      if (clearDiff.clearBonus > 0) {
+        progData.starBank += clearDiff.clearBonus;
+        saveProg();
+        addPopup(goal, goalY - 92, `${clearDiff.icon} ${clearDiff.name}通關獎勵 ★ +${clearDiff.clearBonus}！`, clearDiff.col);
+      }
       state = isFinal ? 'win' : 'next';
       refreshStatUI();
       AudioEngine.clear(isFinal);
@@ -8321,8 +8573,36 @@
     addPopup(s.x, s.y - 16, combo > 1 ? `★ +1 (x${combo})` : '★ +1', '#ffe66d');
   }
 
+  function damageEnemy(e, dmg = 1, stomped = false) {
+    if (e.dead) return;
+    if (e.elite && (e.hp || 1) > dmg) {
+      e.hp -= dmg;
+      e.hurtFlash = 10;
+      hitStop = 2;
+      shake = Math.max(shake, 4);
+      AudioEngine.bossHit();
+      const ey = (e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 16 : e.y;
+      burst(e.x, ey, ['#ff5964', '#ffe066', '#ffffff'], 10);
+      addPopup(e.x, ey - 28, '🛡️ 精英護甲破裂！', '#ff8fa3');
+      if (stomped) {
+        vy = -12.0;
+        forcedBounce = true;
+        airJumps = 1;
+        squashX = 0.74;
+        squashY = 1.3;
+      }
+      return;
+    }
+    defeatEnemy(e, stomped);
+  }
+
   function defeatEnemy(e, stomped) {
     e.dead = true;
+    if (e.elite) {
+      progData.starBank += 1;
+      saveProg();
+      addPopup(e.x, ((e.kind === 'slime' || e.kind === 'wolfCub') ? e.y - 74 : e.y - 56), '💀 精英擊破 ★ +1！', '#fda4af');
+    }
     combo++;
     comboTimer = 120;
     hitStop = 3;
@@ -10230,7 +10510,7 @@
           c.textAlign = 'left';
         }
         if (g.activeTimer > 0 && !g.triggered) {
-          const pct = g.activeTimer / 450;
+          const pct = g.activeTimer / (g.activeMax || 450);
           const ry = g.relayY + Math.sin(t * 0.14) * 5;
           // Guide beam from switch to active relay crystal
           c.save();
@@ -10665,6 +10945,15 @@
         if (e.slowTimer > 0) {
           oval('rgba(192, 132, 252, 0.42)', e.x, e.y - sh * 0.45, sw + 4, sh * 0.52);
         }
+        if (e.elite) {
+          oval(e.hurtFlash > 0 ? 'rgba(255,255,255,0.55)' : 'rgba(244, 63, 94, 0.28)', e.x, e.y - sh * 0.5, sw + 8, sh * 0.65);
+          // Cute Crimson Demon Horns + 2-Pip Elite HP Dots!
+          styledPoly('#f43f5e', '#4c0519', 1.3, e.x - 11, e.y - sh + 2, e.x - 16, e.y - sh - 10, e.x - 4, e.y - sh);
+          styledPoly('#f43f5e', '#4c0519', 1.3, e.x + 11, e.y - sh + 2, e.x + 16, e.y - sh - 10, e.x + 4, e.y - sh);
+          for (let hi = 0; hi < (e.maxHp || 2); hi++) {
+            styledOval(hi < (e.hp || 1) ? '#ff5964' : 'rgba(255,255,255,0.2)', '#2b0912', e.x - 5 + hi * 10, e.y - sh - 14, 3.6, 3.6, 1.1);
+          }
+        }
       } else if (e.kind === 'bat') {
         const flap = Math.sin(t * 0.28 + e.phase) * 11;
         c.save();
@@ -10712,6 +11001,12 @@
           oval('#1f1536', 4 + e.d * 2.5, -2, 1.4, 1.8);
         }
         c.restore();
+        if (e.elite) {
+          oval(e.hurtFlash > 0 ? 'rgba(255,255,255,0.55)' : 'rgba(244, 63, 94, 0.26)', e.x, e.y, 24, 18);
+          for (let hi = 0; hi < (e.maxHp || 2); hi++) {
+            styledOval(hi < (e.hp || 1) ? '#ff5964' : 'rgba(255,255,255,0.2)', '#2b0912', e.x - 5 + hi * 10, e.y - 22, 3.6, 3.6, 1.1);
+          }
+        }
       } else if (e.kind === 'wolfCub') {
         // Summoned Shadow Wolf Cub sprite
         const hop = Math.abs(Math.sin(t * 0.25 + e.x * 0.05)) * 4;
@@ -11551,8 +11846,33 @@
       }
     }
 
+    // Subtle Crimson Hell-Mode Atmosphere Vignette
+    const hudDiff = getDiff();
+    if (hudDiff.id === 'hell' && state === 'play') {
+      const vg = c.createLinearGradient(0, 0, 0, H);
+      vg.addColorStop(0, 'rgba(159, 18, 57, 0.16)');
+      vg.addColorStop(0.18, 'rgba(159, 18, 57, 0)');
+      vg.addColorStop(0.82, 'rgba(159, 18, 57, 0)');
+      vg.addColorStop(1, 'rgba(159, 18, 57, 0.18)');
+      box(vg, 0, 0, W, H);
+    }
+
     // Secret Ruby Key Quest Progress Badge (shown until Red Riding Hood is rescued!)
     let cheatBadgeX = secretReturnState ? 386 : 352;
+    if (hudDiff.id !== 'normal') {
+      const diffTxt = hudDiff.xpMul > 1
+        ? `${hudDiff.icon} ${hudDiff.name} (EXP×${hudDiff.xpMul})`
+        : `${hudDiff.icon} ${hudDiff.name}`;
+      const diffW = hudDiff.xpMul > 1 ? 128 : 76;
+      box(hudDiff.bg, cheatBadgeX, 68, diffW, 22, 9);
+      c.strokeStyle = hudDiff.col;
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(cheatBadgeX, 68, diffW, 22, 9);
+      c.stroke();
+      label(diffTxt, cheatBadgeX + 10, 83, 11, hudDiff.col, true);
+      cheatBadgeX += diffW + 6;
+    }
     // Live Altitude Indicator on Multi-Story Vertical Maps!
     if (!secretReturnState && (worldBottom - worldTop) > 640) {
       const altM = Math.round((360 - y) / 10);
@@ -11666,8 +11986,8 @@
       // Stats pill
       box('rgba(255, 212, 71, 0.14)', 325, 206, 310, 44, 22);
       const statStr = (state === 'next' || state === 'win')
-        ? `★ ${levelStars}/${levelMaxStars}   ⏱ ${(levelTicks / 60).toFixed(1)}s   評等 ${lastRank}`
-        : `★ ${levelStars}/${levelMaxStars}   ♥ ${hp}/${maxHp}   ⏱ ${(levelTicks / 60).toFixed(1)}s`;
+        ? `${getDiff().icon} ${getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ⏱ ${(levelTicks / 60).toFixed(1)}s  評等 ${lastRank}`
+        : `${getDiff().icon} ${getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ♥ ${hp}/${maxHp}  ⏱ ${(levelTicks / 60).toFixed(1)}s`;
       label(statStr, W / 2, 235, 18, '#ffde6b');
 
       // Best record hint
@@ -12053,6 +12373,7 @@
 
   // === Fixed-Timestep Animation Loop (Fixed First-Frame Delta Bug) ===
   syncClearedBossWeapons();
+  refreshDifficultyUI();
   updateWeaponButtonsUI();
   init(0);
   openTitleScreen(true);
