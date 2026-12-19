@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>浮島郵差 · SKY POST DX</title>
 <style>
   :root {
@@ -24,6 +24,8 @@
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -430,6 +432,31 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .mobile-bar-actions {
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mobile-menu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(6, 11, 24, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .mobile-menu-backdrop.open {
+    display: block;
+  }
+
+  #downBtn, #swapCharBtn {
+    display: none;
   }
 
   .level-select {
@@ -890,20 +917,362 @@
     background: #ffe094;
   }
 
-  @media (max-width: 860px), (max-height: 540px) {
-    body { padding: 6px; }
+  .dpad-zone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dpad-thumb {
+    display: none;
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 102, 0.72), rgba(94, 234, 212, 0.25));
+    border: 1.5px solid rgba(255, 248, 220, 0.85);
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.55);
+    z-index: 4;
+  }
+
+  .dpad-thumb.active {
+    display: block;
+  }
+
+  #downBtn {
+    background: linear-gradient(180deg, #fb923c 0%, #c2410c 100%);
+    color: #fff7e6;
+    border-color: rgba(255, 230, 200, 0.45);
+    border-bottom-color: #7c2d12;
+  }
+
+  #swapCharBtn {
+    background: linear-gradient(180deg, #a78bfa 0%, #6d28d9 100%);
+    color: #fff7e6;
+    border-color: rgba(233, 213, 255, 0.48);
+    border-bottom-color: #4c1d95;
+  }
+
+  #skill.charging-lv1 {
+    box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.85), 0 0 18px rgba(103, 232, 249, 0.75) !important;
+  }
+
+  #skill.charging-lv2 {
+    box-shadow: 0 0 0 3px rgba(255, 224, 102, 0.95), 0 0 22px rgba(255, 209, 102, 0.9) !important;
+  }
+
+  #qSkill.charging-q {
+    box-shadow: 0 0 0 3px rgba(94, 234, 212, 0.9), 0 0 20px rgba(192, 132, 252, 0.85) !important;
+  }
+
+  /* === True Handheld Mobile Mode (Phones & Coarse-Pointer Small Screens) === */
+  @media (max-width: 920px), (max-height: 540px) and (pointer: coarse) {
+    body {
+      padding: 0;
+      display: block;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
     main {
-      width: min(98vw, calc((100dvh - 64px) * 1.92));
-      padding: 8px 10px 10px;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      border: none;
+      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      gap: 5px;
+      justify-content: space-between;
+      background: linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
+    }
+
+    header {
+      flex-wrap: nowrap;
+      gap: 6px;
+      padding: 2px 2px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-title small, .hint-bar { display: none; }
+    .brand { gap: 5px; }
+    .brand-title b { font-size: 14px; letter-spacing: 1px; }
+    .brand-badge { width: 24px; height: 24px; font-size: 13px; border-radius: 7px; }
+
+    .char-switcher {
+      padding: 2px;
+      gap: 2px;
+      border-radius: 10px;
+    }
+    .char-btn {
+      height: 28px;
+      padding: 0 7px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .mobile-bar-actions {
+      display: flex;
+      margin-left: auto;
+    }
+    .mobile-bar-actions button {
+      height: 30px;
+      padding: 0 9px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    /* Collapsible Floating Menu Drawer for Secondary Controls */
+    .controls-top {
+      display: none;
+      position: fixed;
+      top: calc(44px + env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      left: max(8px, env(safe-area-inset-left));
+      z-index: 45;
+      padding: 12px;
       border-radius: 16px;
+      background: rgba(16, 27, 50, 0.97);
+      border: 1px solid rgba(255, 224, 130, 0.32);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
     }
-    .brand-title small, .hint-bar { display: none; }
-    .brand-title b { font-size: 15px; }
-    .brand-badge { width: 26px; height: 26px; font-size: 14px; }
-    .char-btn { height: 26px; padding: 0 7px; font-size: 11.5px; }
-    button, .level-select { height: 30px; padding: 0 8px; font-size: 11.5px; }
-    .pad-dir button, #jump, #skill, #dash { height: 38px; min-width: 48px; font-size: 12px; }
+    .controls-top.drawer-open {
+      display: grid;
+    }
+    .controls-top .level-select {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 36px;
+      font-size: 13px;
+    }
+    .controls-top button {
+      height: 36px;
+      font-size: 12px;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 12px;
+      flex: 0 0 auto;
+    }
+
+    /* Dedicated Handheld Gamepad Deck */
+    footer {
+      flex: 1 1 auto;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+      gap: 8px;
+    }
+
+    #downBtn, #swapCharBtn {
+      display: inline-flex;
+    }
+
+    .dpad-zone {
+      display: grid;
+      grid-template-columns: repeat(2, 66px);
+      grid-template-rows: 62px 46px;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 20px;
+      background: rgba(9, 16, 32, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dpad-zone #leftBtn,
+    .dpad-zone #rightBtn {
+      width: 66px;
+      height: 62px;
+      font-size: 24px;
+      border-radius: 16px;
+      background: rgba(46, 67, 108, 0.92);
+    }
+
+    .dpad-zone #downBtn {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 46px;
+      font-size: 13px;
+      border-radius: 14px;
+    }
+
+    .pad-act {
+      display: grid;
+      grid-template-columns: repeat(2, 74px);
+      grid-template-rows: 42px 42px 62px;
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .pad-act button {
+      min-width: 0 !important;
+      width: 100%;
+      height: 100% !important;
+      padding: 0 4px;
+      border-radius: 15px;
+      font-size: 12.5px;
+    }
+
+    #qSkill { grid-column: 1; grid-row: 1; font-size: 11.5px; }
+    #swapCharBtn { grid-column: 2; grid-row: 1; font-size: 11.5px; }
+    #dash { grid-column: 1 / -1; grid-row: 2; font-size: 12.5px; }
+    #skill { grid-column: 1; grid-row: 3; font-size: 13.5px; border-radius: 18px; }
+    #jump { grid-column: 2; grid-row: 3; font-size: 15px; border-radius: 18px; }
+
+    /* Mobile Modal & Dialog Polish */
+    .workshop-card {
+      width: 96%;
+      max-height: 92%;
+      padding: 12px;
+      border-radius: 16px;
+    }
+    .ws-head { flex-wrap: wrap; gap: 6px; }
+    .ws-head h3 { font-size: 14.5px; }
+    .story-dialog {
+      bottom: 10px;
+      padding: 8px 11px;
+      gap: 9px;
+      width: 95%;
+    }
+    .story-avatar { width: 36px; height: 36px; font-size: 20px; }
+    .story-text { font-size: 12px; }
+    .lvlup-bar {
+      bottom: 8px;
+      max-width: 96%;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 5px 7px;
+    }
+    .lvlup-bar button { height: 26px; font-size: 11px; padding: 0 7px; }
+    .title-crest { padding: 8px 18px 10px; }
+    .title-btn-row { gap: 6px; }
+    .title-btn-row button { height: 36px; padding: 0 12px; font-size: 12.5px; }
+  }
+
+  /* Narrow Portrait Phone: Single-Column Workshop & Stat Cards */
+  @media (max-width: 560px) {
+    .brand-title { display: none; }
+    .ws-grid, .pd-layout, .pd-items-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .pd-preview-card {
+      flex-direction: row;
+      justify-content: space-around;
+    }
+    #pdPreview { width: 112px; height: 118px; }
+    .dpad-zone {
+      grid-template-columns: repeat(2, 60px);
+      grid-template-rows: 58px 44px;
+      gap: 6px;
+    }
+    .dpad-zone #leftBtn, .dpad-zone #rightBtn {
+      width: 60px;
+      height: 58px;
+      font-size: 22px;
+    }
+    .pad-act {
+      grid-template-columns: repeat(2, 68px);
+      grid-template-rows: 40px 40px 58px;
+      gap: 6px;
+    }
+  }
+
+  /* Landscape Phone: Maximized Full-Screen Canvas with Translucent Overlay Controls! */
+  main.hide-touch-pad footer {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  main.hide-touch-pad footer * {
+    pointer-events: none !important;
+  }
+
+  @media (max-height: 520px) and (orientation: landscape) {
+    main {
+      position: relative;
+      padding: 0;
+      gap: 0;
+      justify-content: center;
+      align-items: center;
+    }
+
+    header {
+      position: fixed;
+      top: max(4px, env(safe-area-inset-top));
+      left: max(8px, env(safe-area-inset-left));
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 32;
+      pointer-events: none;
+    }
+    header > * {
+      pointer-events: auto;
+    }
+    .brand { display: none; }
+    .char-switcher {
+      background: rgba(9, 16, 30, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .mobile-bar-actions button {
+      background: rgba(18, 30, 56, 0.78);
+      backdrop-filter: blur(6px);
+    }
+
+    .canvas-wrap {
+      width: min(100vw, calc(100dvh * 1.92));
+      height: min(100dvh, calc(100vw / 1.92));
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    footer {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 22;
+      pointer-events: none;
+      padding: 0 max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+      align-items: flex-end;
+    }
+
+    .dpad-zone, .pad-act {
+      pointer-events: auto;
+      opacity: 0.78;
+    }
+
+    .dpad-zone {
+      background: rgba(9, 16, 32, 0.36);
+      border-color: rgba(255, 255, 255, 0.16);
+      grid-template-columns: repeat(2, 58px);
+      grid-template-rows: 54px 38px;
+      gap: 6px;
+      padding: 5px;
+    }
+    .dpad-zone #leftBtn, .dpad-zone #rightBtn {
+      width: 58px;
+      height: 54px;
+      font-size: 21px;
+    }
+    .dpad-zone #downBtn {
+      height: 38px;
+      font-size: 11.5px;
+    }
+
+    .pad-act {
+      grid-template-columns: repeat(2, 64px);
+      grid-template-rows: 36px 36px 56px;
+      gap: 6px;
+    }
+    .pad-act button {
+      font-size: 11.5px;
+    }
+    #jump { font-size: 13.5px; }
   }
 </style>
 </head>
@@ -924,7 +1293,13 @@
       <button class="char-btn" data-char="2" title="一段跳＋空中滑翔｜長按 A：拋物線蘋果＋隨機增攻/補血/毒藥 (按 3)">🧣 小紅帽</button>
     </div>
 
-    <div class="controls-top">
+    <div class="mobile-bar-actions">
+      <button id="mMapBtn" aria-label="浮島地圖" title="浮島世界地圖">🗺️</button>
+      <button id="mPauseBtn" aria-label="暫停" title="暫停遊戲">❚❚</button>
+      <button id="mMenuBtn" aria-label="更多功能選單" title="展開選單">☰ 選單</button>
+    </div>
+
+    <div id="controlsTop" class="controls-top">
       <select id="levelSelect" class="level-select" aria-label="選擇關卡"></select>
       <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
       <button id="introBtn" title="重播童話開場動畫與主標題畫面">🎬 片頭</button>
@@ -939,6 +1314,7 @@
       <button id="pauseBtn" title="暫停遊戲 (Esc)">❚❚ 暫停</button>
     </div>
   </header>
+  <div id="mobileMenuBackdrop" class="mobile-menu-backdrop"></div>
 
   <div class="canvas-wrap">
     <canvas width="960" height="500" id="game"></canvas>
@@ -1020,9 +1396,11 @@
   </div>
 
   <footer>
-    <div class="pad-dir">
+    <div id="dpadZone" class="pad-dir dpad-zone" aria-label="方向控制區（支援拇指滑動切換方向）">
       <button id="leftBtn" aria-label="向左">◀</button>
       <button id="rightBtn" aria-label="向右">▶</button>
+      <button id="downBtn" aria-label="下壓重擊／進入秘境">⬇ 下壓／秘境</button>
+      <div id="dpadThumb" class="dpad-thumb"></div>
     </div>
     <div class="hint-bar">
       <span><kbd class="key-cap">←</kbd><kbd class="key-cap">→</kbd> 移動</span>
@@ -1033,6 +1411,7 @@
     </div>
     <div class="pad-act">
       <button id="qSkill" title="施放已安裝的 Boss 武器（長按蓄力，按 E 切換，按 U 安裝武器）">⚔️ 武器 (Q)</button>
+      <button id="swapCharBtn" title="快速切換已解救夥伴 (C)">🔄 切角</button>
       <button id="dash" title="洛克人衝刺 (Shift / D / X)">⚡ 衝刺</button>
       <button id="skill" title="短按攻擊／長按聚氣放開蓄力砲 (A / K)">✉ 飛信 (A)</button>
       <button id="jump" title="跳躍 / 二段跳 (Space / W / ↑)">跳躍 ↑</button>
@@ -1102,6 +1481,15 @@
   const levelSelect = document.getElementById('levelSelect');
   const leftBtn = document.getElementById('leftBtn');
   const rightBtn = document.getElementById('rightBtn');
+  const downBtn = document.getElementById('downBtn');
+  const dpadZone = document.getElementById('dpadZone');
+  const dpadThumb = document.getElementById('dpadThumb');
+  const swapCharBtn = document.getElementById('swapCharBtn');
+  const controlsTop = document.getElementById('controlsTop');
+  const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+  const mMapBtn = document.getElementById('mMapBtn');
+  const mPauseBtn = document.getElementById('mPauseBtn');
+  const mMenuBtn = document.getElementById('mMenuBtn');
   const jumpBtn = document.getElementById('jump');
   const skillBtn = document.getElementById('skill');
   const qSkillBtn = document.getElementById('qSkill');
@@ -1124,6 +1512,7 @@
   }
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
   document.addEventListener('fullscreenchange', () => {
     if (fsBtn) fsBtn.textContent = document.fullscreenElement ? '🗗 退出全螢幕' : '⛶ 全螢幕';
     setTimeout(resizeCanvas, 60);
@@ -2495,7 +2884,14 @@
     return (5 + st.evade * 8) / 100;
   }
 
+  function syncTouchPadVisibility() {
+    if (!mainEl) return;
+    const hide = (state === 'title' || mapOpen || workshopOpen || storyDialogActive);
+    mainEl.classList.toggle('hide-touch-pad', hide);
+  }
+
   function refreshStatUI() {
+    syncTouchPadVisibility();
     const st = ensureStatsObj();
     const pts = Math.max(0, progData.statPoints || 0);
     if (statsBtn) {
@@ -3867,11 +4263,43 @@
     return total;
   }
 
+  function syncPauseButtonsUI() {
+    const isPaused = state === 'pause';
+    if (pauseBtn) pauseBtn.textContent = isPaused ? '▶ 繼續' : '❚❚ 暫停';
+    if (mPauseBtn) mPauseBtn.textContent = isPaused ? '▶' : '❚❚';
+  }
+
+  function closeMobileDrawer() {
+    if (controlsTop) controlsTop.classList.remove('drawer-open');
+    if (mobileMenuBackdrop) mobileMenuBackdrop.classList.remove('open');
+    if (mMenuBtn) mMenuBtn.textContent = '☰ 選單';
+  }
+
+  function toggleMobileDrawer(forceVal = null) {
+    if (!controlsTop) return;
+    const next = forceVal !== null ? Boolean(forceVal) : !controlsTop.classList.contains('drawer-open');
+    controlsTop.classList.toggle('drawer-open', next);
+    if (mobileMenuBackdrop) mobileMenuBackdrop.classList.toggle('open', next);
+    if (mMenuBtn) mMenuBtn.textContent = next ? '✕ 關閉' : '☰ 選單';
+    AudioEngine.click();
+  }
+
+  if (mMenuBtn) mMenuBtn.onclick = () => { AudioEngine.unlock(); toggleMobileDrawer(); mMenuBtn.blur(); };
+  if (mobileMenuBackdrop) mobileMenuBackdrop.onclick = () => closeMobileDrawer();
+  if (mMapBtn) mMapBtn.onclick = () => { closeMobileDrawer(); AudioEngine.unlock(); if (state === 'title') { closeTitleOverlay(); init(level); } toggleWorldMap(); mMapBtn.blur(); };
+  if (mPauseBtn) mPauseBtn.onclick = () => { closeMobileDrawer(); AudioEngine.unlock(); togglePause(); mPauseBtn.blur(); };
+  if (controlsTop) {
+    controlsTop.addEventListener('click', (e) => {
+      if (e.target && e.target.tagName === 'BUTTON') closeMobileDrawer();
+    });
+    levelSelect.addEventListener('change', () => closeMobileDrawer());
+  }
+
   function enterModalPause() {
     if (!mapOpen && !workshopOpen && state === 'play') {
       modalAutoPaused = true;
       state = 'pause';
-      pauseBtn.textContent = '▶ 繼續';
+      syncPauseButtonsUI();
     }
   }
 
@@ -3879,7 +4307,7 @@
     if (!mapOpen && !workshopOpen) {
       if (modalAutoPaused && state === 'pause') {
         state = 'play';
-        pauseBtn.textContent = '❚❚ 暫停';
+        syncPauseButtonsUI();
       }
       modalAutoPaused = false;
     }
@@ -4495,7 +4923,7 @@
     levelTicks = 0;
     state = 'play';
     modalAutoPaused = false;
-    pauseBtn.textContent = '❚❚ 暫停';
+    syncPauseButtonsUI();
     refreshCharButtons();
     refreshLevelSelectOptions();
     updateSkillButtonLabel();
@@ -5195,7 +5623,7 @@
   function togglePause() {
     if (state === 'play' || state === 'pause') {
       state = state === 'play' ? 'pause' : 'play';
-      pauseBtn.textContent = state === 'pause' ? '▶ 繼續' : '❚❚ 暫停';
+      syncPauseButtonsUI();
       K.clear();
       refreshStatUI();
       AudioEngine.click();
@@ -5961,46 +6389,179 @@
     }
   });
 
-  if (qSkillBtn) {
-    qSkillBtn.addEventListener('pointerdown', e => {
+  // Prevent browser long-press context menu on mobile while holding Charge Shot / Glide!
+  if (mainEl) {
+    mainEl.addEventListener('contextmenu', e => {
+      if (e.target !== cheatInput) e.preventDefault();
+    });
+  }
+
+  function pulseHaptic(ms = 8) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (_) {}
+  }
+
+  // === Continuous Slide-Capable Touch D-Pad (Smooth Left ↔ Right Thumb Glide + Down Ground Pound!) ===
+  if (dpadZone) {
+    let dpadPtr = null;
+    let dpadDir = ''; // '' | 'l' | 'r' | 'p'
+
+    function applyDpadDir(nextDir) {
+      if (nextDir === dpadDir) return;
+      if (dpadDir) K.delete(dpadDir);
+      leftBtn.classList.toggle('is-active', nextDir === 'l');
+      rightBtn.classList.toggle('is-active', nextDir === 'r');
+      if (downBtn) downBtn.classList.toggle('is-active', nextDir === 'p');
+      dpadDir = nextDir;
+      if (nextDir) {
+        if (nextDir === 'p') pulseHaptic(10);
+        action(nextDir);
+      }
+    }
+
+    function updateDpadFromPointer(e) {
+      const rect = dpadZone.getBoundingClientRect();
+      const rx = e.clientX - rect.left;
+      const ry = e.clientY - rect.top;
+      if (dpadThumb) {
+        const cx = Math.max(12, Math.min(rect.width - 12, rx));
+        const cy = Math.max(12, Math.min(rect.height - 12, ry));
+        dpadThumb.style.left = `${cx}px`;
+        dpadThumb.style.top = `${cy}px`;
+        dpadThumb.classList.add('active');
+      }
+      const downVisible = downBtn && window.getComputedStyle(downBtn).display !== 'none';
+      if (downVisible && ry >= rect.height * 0.62) {
+        applyDpadDir('p');
+        return;
+      }
+      const midX = rect.width * 0.5;
+      // Small deadzone only while sliding across center; immediate response on initial press!
+      if (e.type === 'pointermove' && Math.abs(rx - midX) < 5) return;
+      applyDpadDir(rx < midX ? 'l' : 'r');
+    }
+
+    function releaseDpad(e) {
+      if (dpadPtr === null || (e && e.pointerId !== undefined && e.pointerId !== dpadPtr)) return;
+      dpadPtr = null;
+      applyDpadDir('');
+      if (dpadThumb) dpadThumb.classList.remove('active');
+    }
+
+    dpadZone.addEventListener('pointerdown', e => {
+      e.preventDefault();
       AudioEngine.unlock();
+      dpadPtr = e.pointerId;
+      try { dpadZone.setPointerCapture(e.pointerId); } catch (_) {}
+      updateDpadFromPointer(e);
+    });
+    dpadZone.addEventListener('pointermove', e => {
+      if (dpadPtr !== e.pointerId) return;
+      e.preventDefault();
+      updateDpadFromPointer(e);
+    });
+    dpadZone.addEventListener('pointerup', releaseDpad);
+    dpadZone.addEventListener('pointercancel', releaseDpad);
+    dpadZone.addEventListener('lostpointercapture', releaseDpad);
+  }
+
+  // Quick Character Swap Button on Mobile Handheld Pad
+  if (swapCharBtn) {
+    swapCharBtn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      AudioEngine.unlock();
+      pulseHaptic(8);
+      swapCharBtn.classList.add('is-active');
+      cycleNextUnlockedChar();
+    });
+    const clearSwap = () => swapCharBtn.classList.remove('is-active');
+    swapCharBtn.addEventListener('pointerup', clearSwap);
+    swapCharBtn.addEventListener('pointercancel', clearSwap);
+    swapCharBtn.addEventListener('pointerleave', clearSwap);
+  }
+
+  // Multi-Touch Safe Q-Weapon Button
+  if (qSkillBtn) {
+    let qPtr = null;
+    qSkillBtn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      AudioEngine.unlock();
+      pulseHaptic(10);
       if (progData.bossWeapons.length === 0 || !progData.activeBossWeapon) {
         toggleWorkshop(true, 'weapons');
         return;
       }
-      qSkillBtn.setPointerCapture(e.pointerId);
+      qPtr = e.pointerId;
+      try { qSkillBtn.setPointerCapture(e.pointerId); } catch (_) {}
       qSkillBtn.classList.add('is-active');
       fireBossWeapon(false);
       K.add('q');
     });
-    qSkillBtn.addEventListener('lostpointercapture', () => {
+    const releaseQBtn = (e) => {
+      if (qPtr === null || (e && e.pointerId !== undefined && e.pointerId !== qPtr)) return;
+      qPtr = null;
       qSkillBtn.classList.remove('is-active');
       releaseQCharge();
       K.delete('q');
-    });
+    };
+    qSkillBtn.addEventListener('pointerup', releaseQBtn);
+    qSkillBtn.addEventListener('pointercancel', releaseQBtn);
+    qSkillBtn.addEventListener('lostpointercapture', releaseQBtn);
   }
 
-  for (const [btn, k] of [[leftBtn, 'l'], [rightBtn, 'r'], [jumpBtn, 'j'], [skillBtn, 's'], [dashBtn, 'd'], [canvas, 'j']]) {
+  // Multi-Touch Safe Arcade Action Buttons (Jump, Attack/Charge, Dash)
+  for (const [btn, k] of [[jumpBtn, 'j'], [skillBtn, 's'], [dashBtn, 'd']]) {
+    let activePtr = null;
     btn.addEventListener('pointerdown', e => {
-      if (btn === canvas && state === 'title' && !mapOpen && !workshopOpen) {
+      e.preventDefault();
+      AudioEngine.unlock();
+      pulseHaptic(k === 'j' ? 10 : 8);
+      activePtr = e.pointerId;
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      btn.classList.add('is-active');
+      action(k);
+    });
+    const releaseActBtn = (e) => {
+      if (activePtr === null || (e && e.pointerId !== undefined && e.pointerId !== activePtr)) return;
+      activePtr = null;
+      btn.classList.remove('is-active');
+      if (k === 's') releaseCharge();
+      K.delete(k);
+    };
+    btn.addEventListener('pointerup', releaseActBtn);
+    btn.addEventListener('pointercancel', releaseActBtn);
+    btn.addEventListener('lostpointercapture', releaseActBtn);
+  }
+
+  // Canvas Pointer Handler (Avoids accidental touch-jumps on mobile during active play!)
+  {
+    let canvasPtr = null;
+    canvas.addEventListener('pointerdown', e => {
+      if (state === 'title' && !mapOpen && !workshopOpen) {
         const { mx, my } = getCanvasPoint(e);
         handleTitleClick(mx, my);
         return;
       }
-      if (btn === canvas && mapOpen) {
+      if (mapOpen) {
         const { mx, my } = getCanvasPoint(e);
         handleWorldMapClick(mx, my);
         return;
       }
-      btn.setPointerCapture(e.pointerId);
-      if (btn !== canvas) btn.classList.add('is-active');
-      action(k);
+      // On touchscreens during live gameplay, let the dedicated Jump button handle jumps so thumbs never misfire!
+      if (e.pointerType === 'touch' && state === 'play') return;
+      canvasPtr = e.pointerId;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      action('j');
     });
-    btn.addEventListener('lostpointercapture', () => {
-      btn.classList.remove('is-active');
-      if (k === 's') releaseCharge();
-      K.delete(k);
-    });
+    const releaseCanvas = (e) => {
+      if (canvasPtr === null || (e && e.pointerId !== undefined && e.pointerId !== canvasPtr)) return;
+      canvasPtr = null;
+      K.delete('j');
+    };
+    canvas.addEventListener('pointerup', releaseCanvas);
+    canvas.addEventListener('pointercancel', releaseCanvas);
+    canvas.addEventListener('lostpointercapture', releaseCanvas);
   }
 
   function isIntroOverlayActive() {
@@ -6096,6 +6657,19 @@
           col: qChargeTime >= qReq ? '#5eead4' : '#c084fc'
         });
       }
+    }
+
+    // Live Charge Glow Feedback on Mobile Touch Buttons!
+    if (skillBtn) {
+      const fastB = hasBadge('fastCharge');
+      const isLv2 = chargeTime >= (fastB ? 36 : 58);
+      const isLv1 = !isLv2 && chargeTime >= (fastB ? 15 : 24);
+      skillBtn.classList.toggle('charging-lv1', isLv1);
+      skillBtn.classList.toggle('charging-lv2', isLv2);
+    }
+    if (qSkillBtn) {
+      const qReadyB = qChargeTime >= (hasBadge('fastCharge') ? 20 : 30);
+      qSkillBtn.classList.toggle('charging-q', qReadyB);
     }
 
     if (comboTimer > 0) {
