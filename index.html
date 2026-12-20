@@ -3965,6 +3965,9 @@
             }
           } catch (_) {}
           try { window.CrazyGames.SDK.game.loadingStop(); } catch (_) {}
+          if (cgGameplayActive) {
+            try { window.CrazyGames.SDK.game.gameplayStart(); } catch (_) {}
+          }
         }
         if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
       } catch (_) {}
