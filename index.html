@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/icon-app.svg">
 <link rel="apple-touch-icon" href="assets/sprites/hero_fox.png">
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
 <title>浮島郵差 · SKY POST DX</title>
 <style>
   :root {
@@ -2236,6 +2237,15 @@
         startBgm();
       },
       syncBgm,
+      setAdMute(muted) {
+        if (muted) {
+          if (activeAudio) { try { activeAudio.pause(); } catch (_) {} }
+          if (ctx && ctx.state === 'running') { try { ctx.suspend(); } catch (_) {} }
+        } else {
+          if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (_) {} }
+          if (enabled) syncBgm(true);
+        }
+      },
       toggle() {
         enabled = !enabled;
         soundBtn.textContent = enabled ? '🔊 音效' : '🔇 靜音';
@@ -3563,7 +3573,8 @@
 
   // === Persistent Touch / UI Preferences, Bilingual i18n (ZH / EN), PWA & Save Code ===
   const PREFS_KEY = 'sky_post_dx_prefs_v1';
-  let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: 'zh' };
+  const defaultAutoLang = /^zh\b/i.test((navigator && navigator.language) || 'zh') ? 'zh' : 'en';
+  let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: defaultAutoLang };
   try {
     const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (savedPrefs && typeof savedPrefs === 'object') {
@@ -3572,7 +3583,7 @@
         padOpacity: Math.max(0.35, Math.min(1.0, Number(savedPrefs.padOpacity) || 0.85)),
         swapHands: Boolean(savedPrefs.swapHands),
         haptic: savedPrefs.haptic !== false,
-        lang: savedPrefs.lang === 'en' ? 'en' : 'zh'
+        lang: savedPrefs.lang === 'en' ? 'en' : (savedPrefs.lang === 'zh' ? 'zh' : defaultAutoLang)
       };
     }
   } catch (_) {}
@@ -3874,12 +3885,55 @@
   let endingCutsceneKind = 'normal';
   let endingCutsceneCallback = null;
 
+  // === CrazyGames SDK v3 Official Lifecycle Bridge (Safe No-Op Outside CrazyGames) ===
+  let cgInited = false;
+  let cgGameplayActive = false;
+  let cgHosted = /crazygames\./i.test(location.hostname || '') || /crazygames\./i.test(document.referrer || '');
+
+  window.CGBridge = {
+    async init() {
+      if (cgInited) return;
+      if (!(window.CrazyGames && window.CrazyGames.SDK)) return;
+      try {
+        await window.CrazyGames.SDK.init();
+        cgInited = true;
+        const env = window.CrazyGames.SDK.environment;
+        if (env === 'crazygames' || env === 'local') {
+          if (env === 'crazygames') cgHosted = true;
+          try { window.CrazyGames.SDK.game.loadingStop(); } catch (_) {}
+        }
+        if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
+      } catch (_) {}
+    },
+    isHosted() {
+      return Boolean(cgHosted);
+    },
+    setGameplay(active) {
+      const want = Boolean(active);
+      if (want === cgGameplayActive) return;
+      cgGameplayActive = want;
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+        try {
+          if (want) window.CrazyGames.SDK.game.gameplayStart();
+          else window.CrazyGames.SDK.game.gameplayStop();
+        } catch (_) {}
+      }
+    },
+    happytime() {
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
+        try { window.CrazyGames.SDK.game.happytime(); } catch (_) {}
+      }
+    }
+  };
+  if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
+
   function syncTouchPadVisibility() {
     if (!mainEl) return;
     const hide = (state === 'title' || mapOpen || workshopOpen || storyDialogActive || endingCutsceneActive);
     mainEl.classList.toggle('hide-touch-pad', hide);
     if (typeof refreshStampSkillBar === 'function') refreshStampSkillBar();
     if (typeof refreshResultActionBar === 'function') refreshResultActionBar();
+    if (window.CGBridge) window.CGBridge.setGameplay(!hide && state === 'play');
   }
 
   function refreshStatUI() {
@@ -4628,13 +4682,22 @@
       const finish = (granted) => {
         if (granted && typeof onRewarded === 'function') onRewarded();
       };
-      // 1. CrazyGames SDK v3
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad) {
+      // 1. CrazyGames SDK v3 (with mandatory audio mute/restore during ad playback!)
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.environment !== 'disabled') {
         try {
           window.CrazyGames.SDK.ad.requestAd('rewarded', {
-            adStarted: () => { try { AudioEngine.syncBgm(); } catch (_) {} },
-            adFinished: () => finish(true),
-            adError: () => finish(false)
+            adStarted: () => {
+              if (window.CGBridge) window.CGBridge.setGameplay(false);
+              try { AudioEngine.setAdMute(true); } catch (_) {}
+            },
+            adFinished: () => {
+              try { AudioEngine.setAdMute(false); } catch (_) {}
+              finish(true);
+            },
+            adError: () => {
+              try { AudioEngine.setAdMute(false); } catch (_) {}
+              finish(false);
+            }
           });
           return;
         } catch (_) {}
@@ -4642,7 +4705,14 @@
       // 2. Poki SDK
       if (window.PokiSDK && typeof window.PokiSDK.rewardedBreak === 'function') {
         try {
-          window.PokiSDK.rewardedBreak().then(ok => finish(Boolean(ok))).catch(() => finish(false));
+          AudioEngine.setAdMute(true);
+          window.PokiSDK.rewardedBreak().then(ok => {
+            AudioEngine.setAdMute(false);
+            finish(Boolean(ok));
+          }).catch(() => {
+            AudioEngine.setAdMute(false);
+            finish(false);
+          });
           return;
         } catch (_) {}
       }
@@ -4771,7 +4841,7 @@
     const cfg = LEVELS[level];
     const d = getDiff();
     const sec = (levelTicks / 60).toFixed(1);
-    const url = 'https://loin123-rgb.github.io/sky-post/';
+    const url = (window.CGBridge && window.CGBridge.isHosted()) ? 'CrazyGames - SKY POST DX' : 'https://loin123-rgb.github.io/sky-post/';
     const shareText = isEn()
       ? `✉️ I cleared SKY POST DX ${cfg.code} (${d.icon} ${d.id.toUpperCase()}) in ${sec}s with Rank ${lastRank}! Hell A+ ${getHellACount()}/26 · 🏆 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}\nPlay free on phone/PC 👉 ${url}`
       : `✉️ 我在《浮島郵差 SKY POST DX》以 ${d.icon}${d.name}難度、${sec} 秒達成【${cfg.code} ${cfg.name}】評價 ${lastRank}！（地獄全A進度 ${getHellACount()}/26 · 成就 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}）\n手機電腦免費開玩，敢來挑戰嗎？👉 ${url}`;
@@ -5580,7 +5650,8 @@
         ? L('👑 今日免廣告暢玩中 (EXP+20%)', '👑 Today VIP Active (+20% EXP)')
         : L(`🎫 今日暢玩 (${getDailyAdCount()}/3 · +2★)`, `🎫 Daily Pass (${getDailyAdCount()}/3 · +2★)`);
       passSetBtn.onclick = () => watchAdForDailyPass();
-      endRow.append(repNorm, repTrue, passSetBtn, tipSetBtn);
+      endRow.append(repNorm, repTrue, passSetBtn);
+      if (!(window.CGBridge && window.CGBridge.isHosted())) endRow.append(tipSetBtn);
       endBox.appendChild(endRow);
 
       touchCard.append(scaleRow, opRow, toggleRow, pwaBox, endBox);
@@ -10402,6 +10473,7 @@
       }
       state = isFinal ? 'win' : 'next';
       refreshStatUI();
+      if (window.CGBridge && (isFinal || lastRank === 'S' || cfgCur.bossArena)) window.CGBridge.happytime();
       AudioEngine.clear(isFinal);
       AudioEngine.syncBgm(true);
       if (isRainbowEnd) {
@@ -14421,6 +14493,7 @@
   refreshDifficultyUI();
   updateWeaponButtonsUI();
   applyLanguageUI();
+  if (window.CGBridge) window.CGBridge.init();
   init(0);
   openTitleScreen(false);
   let last = null;
