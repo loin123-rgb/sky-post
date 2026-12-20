@@ -2385,10 +2385,10 @@
 
   // === Game Metadata & Levels (5 Rich Worlds + Hidden World 6) ===
   const CHAR_INFO = [
-    { name: '小狐狸郵差', skill: 'A 魔法飛信', short: '飛信', btnText: '✉ 飛信 (A)', col: '#ff944d', speed: 5.15 },
-    { name: '森林獵人',   skill: 'A 森林羽箭', short: '羽箭', btnText: '🏹 射箭 (A)', col: '#52b788', speed: 4.85 },
-    { name: '小紅帽',     skill: 'A 彈跳蘋果', short: '擲果', btnText: '🍎 擲果 (A)', col: '#ff5964', speed: 4.85 },
-    { name: '老郵政局長', skill: 'A 皇家金印', short: '金印', btnText: '👑 金印 (A)', col: '#ffd166', speed: 5.25 }
+    { name: '小狐狸郵差', enName: 'Pip',   skill: 'A 魔法飛信', enSkill: 'A Magic Mail',  short: '飛信', btnText: '✉ 飛信 (A)', col: '#ff944d', speed: 5.15 },
+    { name: '森林獵人',   enName: 'Robin', skill: 'A 森林羽箭', enSkill: 'A Forest Bow',  short: '羽箭', btnText: '🏹 射箭 (A)', col: '#52b788', speed: 4.85 },
+    { name: '小紅帽',     enName: 'Ruby',  skill: 'A 彈跳蘋果', enSkill: 'A Magic Apple', short: '擲果', btnText: '🍎 擲果 (A)', col: '#ff5964', speed: 4.85 },
+    { name: '老郵政局長', enName: 'Chief', skill: 'A 皇家金印', enSkill: 'A Royal Seal',  short: '金印', btnText: '👑 金印 (A)', col: '#ffd166', speed: 5.25 }
   ];
 
   // Palette Presets per World: [skyTop, skyBot, sunCol, farCol, nearCol, grassCol, grassEdge, rockMain, rockDark]
@@ -6207,17 +6207,17 @@
 
     updateBtn(
       stampSkillTime, 6, timeStopTimer, stampTimeCd,
-      '⏳ 時停 3s (4)', '⏳', `🔒 6🎫 時停`,
+      L('⏳ 時停 3s (4)', '⏳ Freeze 3s (4)'), '⏳', L('🔒 6🎫 時停', '🔒 6🎫 Freeze'),
       'linear-gradient(180deg,#7dd3fc,#0284c7)', '#062033'
     );
     updateBtn(
       stampSkillCharge, 12, hyperChargeTimer, stampChargeCd,
-      '⚡ 全蓄 15s (5)', '⚡', `🔒 12🎫 全蓄`,
+      L('⚡ 全蓄 15s (5)', '⚡ Charge 15s (5)'), '⚡', L('🔒 12🎫 全蓄', '🔒 12🎫 Charge'),
       'linear-gradient(180deg,#5eead4,#0d9488)', '#072226'
     );
     updateBtn(
       stampSkillGod, 21, starPower > 480 ? starPower : 0, stampGodCd,
-      '✨ 無敵 30s (6)', '✨', `🔒 21🎫 無敵`,
+      L('✨ 無敵 30s (6)', '✨ Star 30s (6)'), '✨', L('🔒 21🎫 無敵', '🔒 21🎫 Star'),
       'linear-gradient(180deg,#ffe066,#f59e0b)', '#1f1606'
     );
   }
@@ -13903,7 +13903,8 @@
     c.textAlign = 'center';
     label(secretReturnState ? '秘境' : (cfg.code || String(level + 1)), 47, 46, secretReturnState ? 13 : 14.5, secretReturnState ? '#fff7e6' : '#1b2234');
     c.textAlign = 'left';
-    label(cfg.name, 75, 46, 15.5, '#fff7e6', true);
+    const hudWorld = WORLDS.find(w => w.id === cfg.world);
+    label(isEn() ? ((hudWorld && hudWorld.en) || cfg.name) : cfg.name, 75, 46, 15.5, '#fff7e6', true);
 
     box('rgba(255, 255, 255, 0.15)', 165, 26, 1.5, 28);
     c.fillStyle = '#ffd447';
@@ -13933,7 +13934,7 @@
     c.roundRect(W - 236, 16, 218, 48, 16);
     c.stroke();
     oval(CHAR_INFO[charIdx].col, W - 216, 40, 6, 6);
-    label(CHAR_INFO[charIdx].skill, W - 202, 45, 13.5, '#fff7e6', true);
+    label(isEn() ? (CHAR_INFO[charIdx].enSkill || CHAR_INFO[charIdx].skill) : CHAR_INFO[charIdx].skill, W - 202, 45, 13.5, '#fff7e6', true);
 
     const fastC = hasBadge('fastCharge');
     const cLv1 = fastC ? 15 : 24;
@@ -14124,7 +14125,7 @@
       c.beginPath();
       c.roundRect(cheatBadgeX, 68, 126, 22, 9);
       c.stroke();
-      label(kCnt >= 3 ? '🗝️ 鑰匙齊全(3/3)!' : `🗝️ 紅帽鑰匙 ${kCnt}/3`, cheatBadgeX + 10, 83, 11, kCnt >= 3 ? '#7ef7d4' : '#ffe066', true);
+      label(kCnt >= 3 ? L('🗝️ 鑰匙齊全(3/3)!', '🗝️ Keys Ready (3/3)!') : L(`🗝️ 紅帽鑰匙 ${kCnt}/3`, `🗝️ Ruby Keys ${kCnt}/3`), cheatBadgeX + 10, 83, 11, kCnt >= 3 ? '#7ef7d4' : '#ffe066', true);
       cheatBadgeX += 132;
     }
     if (godMode) {
@@ -14240,16 +14241,16 @@
       // Stats pill
       box('rgba(255, 212, 71, 0.14)', 325, 206, 310, 44, 22);
       const statStr = (state === 'next' || state === 'win')
-        ? `${getDiff().icon} ${getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ⏱ ${(levelTicks / 60).toFixed(1)}s  評等 ${lastRank}`
-        : `${getDiff().icon} ${getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ♥ ${hp}/${maxHp}  ⏱ ${(levelTicks / 60).toFixed(1)}s`;
+        ? `${getDiff().icon} ${isEn() ? getDiff().id.toUpperCase() : getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ⏱ ${(levelTicks / 60).toFixed(1)}s  ${L('評等', 'Rank')} ${lastRank}`
+        : `${getDiff().icon} ${isEn() ? getDiff().id.toUpperCase() : getDiff().name}  ★ ${levelStars}/${levelMaxStars}  ♥ ${hp}/${maxHp}  ⏱ ${(levelTicks / 60).toFixed(1)}s`;
       label(statStr, W / 2, 235, 18, '#ffde6b');
 
       // Best record hint
       const rec = bestData[level];
       if (rec) {
-        label(`本關最佳紀錄：★ ${rec.stars}/${rec.maxStars} · ${rec.sec}s · 評等 ${rec.rank}`, W / 2, 282, 13.5, '#7ef7d4');
+        label(L(`本關最佳紀錄：★ ${rec.stars}/${rec.maxStars} · ${rec.sec}s · 評等 ${rec.rank}`, `Best: ★ ${rec.stars}/${rec.maxStars} · ${rec.sec}s · Rank ${rec.rank}`), W / 2, 282, 13.5, '#7ef7d4');
       } else {
-        label(`當前角色：${CHAR_INFO[charIdx].name}（${CHAR_INFO[charIdx].skill}）`, W / 2, 282, 13.5, '#7ef7d4');
+        label(L(`當前角色：${CHAR_INFO[charIdx].name}（${CHAR_INFO[charIdx].skill}）`, `Hero: ${CHAR_INFO[charIdx].enName || CHAR_INFO[charIdx].name} (${CHAR_INFO[charIdx].enSkill || CHAR_INFO[charIdx].skill})`), W / 2, 282, 13.5, '#7ef7d4');
       }
 
       label(prompts[state], W / 2, 336, 15.5, '#c4d6f0');
