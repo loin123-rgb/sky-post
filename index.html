@@ -678,6 +678,182 @@
     pointer-events: auto;
   }
 
+  /* === Ending Cutscene Cinema Overlay (Normal & True Ending MP4) === */
+  .ending-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 19;
+    display: none;
+    background: #081122;
+    overflow: hidden;
+  }
+
+  .ending-overlay.open {
+    display: block;
+  }
+
+  .ending-overlay video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ending-top-bar {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .ending-top-bar > * {
+    pointer-events: auto;
+  }
+
+  .ending-badge {
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff7e6;
+    background: rgba(12, 22, 46, 0.78);
+    border: 1px solid rgba(255, 224, 130, 0.55);
+    backdrop-filter: blur(6px);
+  }
+
+  .ending-caption {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 3;
+    max-width: min(88%, 740px);
+    padding: 9px 18px;
+    border-radius: 14px;
+    background: rgba(10, 18, 36, 0.78);
+    border: 1px solid rgba(255, 224, 130, 0.45);
+    color: #fff8e6;
+    font-size: clamp(12.5px, 1.6vw, 15px);
+    font-weight: 700;
+    line-height: 1.45;
+    text-align: center;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 280ms ease;
+    pointer-events: none;
+  }
+
+  .ending-caption.show {
+    opacity: 1;
+  }
+
+  /* === Steam-Style Achievement Unlock Toast & Cards === */
+  .ach-toast {
+    position: absolute;
+    right: 16px;
+    bottom: 18px;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 240px;
+    max-width: min(86%, 360px);
+    padding: 10px 14px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, rgba(16, 29, 58, 0.96), rgba(32, 22, 58, 0.96));
+    border: 1.5px solid rgba(255, 214, 92, 0.85);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 214, 92, 0.28);
+    color: #fff8e6;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(16px) scale(0.95);
+    transition: opacity 240ms ease, transform 240ms ease;
+  }
+
+  .ach-toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .ach-toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #ffe07d, #f59e0b);
+    color: #192235;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    flex-shrink: 0;
+    box-shadow: 0 0 12px rgba(255, 214, 92, 0.55);
+  }
+
+  .ach-toast-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .ach-toast-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    color: #ffe066;
+    text-transform: uppercase;
+  }
+
+  .ach-toast-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .ach-toast-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+    line-height: 1.3;
+  }
+
+  .ach-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(15, 26, 48, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .ach-card.unlocked {
+    background: linear-gradient(135deg, rgba(255, 214, 92, 0.16), rgba(56, 189, 248, 0.12));
+    border-color: rgba(255, 214, 92, 0.62);
+  }
+
+  .ach-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .ach-card.unlocked .ach-card-icon {
+    background: linear-gradient(180deg, #ffe07d, #f59e0b);
+    color: #192235;
+  }
+
   .title-crest {
     display: flex;
     flex-direction: column;
@@ -834,6 +1010,52 @@
     padding: 0 9px;
     font-size: 11.5px;
     border-radius: 9px;
+  }
+
+  /* === Golden Stamp Active Skills Bar (6 / 12 / 21 Stamps!) === */
+  .stamp-bar {
+    position: absolute;
+    left: 14px;
+    bottom: 26px;
+    z-index: 15;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 6px;
+    border-radius: 13px;
+    background: rgba(11, 20, 42, 0.84);
+    border: 1px solid rgba(255, 214, 92, 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .stamp-bar.show {
+    display: flex;
+  }
+
+  .stamp-skill-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 800;
+    border-bottom-width: 2px;
+    white-space: nowrap;
+  }
+
+  .stamp-skill-btn.locked {
+    opacity: 0.45;
+    filter: grayscale(0.5);
+  }
+
+  .stamp-skill-btn.cooling {
+    opacity: 0.65;
+  }
+
+  .stamp-skill-btn.running {
+    box-shadow: 0 0 14px rgba(255, 224, 102, 0.85);
+    border-color: #fff7cc;
   }
 
   .stat-btn-hot {
@@ -1312,6 +1534,17 @@
       padding: 5px 7px;
     }
     .lvlup-bar button { height: 26px; font-size: 11px; padding: 0 7px; }
+    .stamp-bar {
+      left: 8px;
+      bottom: 20px;
+      gap: 4px;
+      padding: 3px 5px;
+    }
+    .stamp-skill-btn {
+      height: 25px;
+      padding: 0 7px;
+      font-size: 10.5px;
+    }
     .title-crest { padding: 8px 18px 10px; }
     .title-btn-row { gap: 6px; }
     .title-btn-row button { height: 36px; padding: 0 12px; font-size: 12.5px; }
@@ -1466,6 +1699,7 @@
       <button class="char-btn selected" data-char="0" title="專屬二段跳｜長按 A：超高傷害巨型飛信 (按 1)">🦊 狐狸</button>
       <button class="char-btn" data-char="1" title="專屬衝刺＋平A最快｜長按 A：三向分裂箭 ×3 (按 2)">🏹 獵人</button>
       <button class="char-btn" data-char="2" title="一段跳＋空中滑翔｜長按 A：拋物線蘋果＋隨機增攻/補血/毒藥 (按 3)">🧣 小紅帽</button>
+      <button class="char-btn" data-char="3" title="隱藏傳奇角色（通關 6-1 彩虹雲頂解鎖）：二段跳＋金光衝刺＋皇家滑翔＋五向彩虹金印 (按 7)">👴 老局長</button>
     </div>
 
     <div class="mobile-bar-actions">
@@ -1488,7 +1722,9 @@
       <button id="paperDollBtn" title="楓之谷風紙娃娃換裝系統 (V)">🧥 換裝</button>
       <button id="weaponBtn" title="安裝／切換 Boss 武器 (U)">⚔️ 武器</button>
       <button id="workshopBtn" title="角色徽章工坊 (B)">🏅 徽章</button>
+      <button id="achBtn" title="Steam 成就進度列表 (T)">🏆 成就</button>
       <button id="settingsBtn" title="觸控微調・PWA安裝・跨裝置存檔碼 (O)">⚙️ 設定</button>
+      <button id="langBtn" title="切換繁體中文 / English">🌐 EN</button>
       <button id="viewBtn" title="切換廣角大視野／標準視野 (Z)">🔭 廣角</button>
       <button id="fsBtn" title="切換全螢幕大畫面 (F)">⛶ 全螢幕</button>
       <button id="soundBtn" title="切換音效與音樂 (M)">🔊 音效</button>
@@ -1533,6 +1769,22 @@
         </div>
       </div>
     </div>
+    <div id="endingOverlay" class="ending-overlay" role="dialog" aria-label="結局動畫播放">
+      <video id="endingVideo" playsinline preload="metadata"></video>
+      <div class="ending-top-bar">
+        <span id="endingTag" class="ending-badge">🎬 結局動畫</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="endingMuteBtn" class="intro-pill">🔇 靜音</button>
+          <button id="endingSkipBtn" class="intro-pill">⏭ 跳過／繼續</button>
+        </div>
+      </div>
+      <div id="endingCaption" class="ending-caption"></div>
+    </div>
+    <div id="stampPowerBar" class="stamp-bar" role="region" aria-label="金色郵票秘技">
+      <button id="stampSkillTime" class="stamp-skill-btn" title="集滿 6 枚金色郵票解鎖：時間暫停 3 秒 (按 4)">🔒 6🎫 時停</button>
+      <button id="stampSkillCharge" class="stamp-skill-btn" title="集滿 12 枚金色郵票解鎖：15 秒全攻擊滿蓄力 (按 5)">🔒 12🎫 全蓄</button>
+      <button id="stampSkillGod" class="stamp-skill-btn" title="集滿 21 枚金色郵票解鎖：30 秒無敵星光 (按 6)">🔒 21🎫 無敵</button>
+    </div>
     <div id="levelUpBar" class="lvlup-bar" role="region" aria-label="升級屬性配點">
       <span id="lvlUpTag" class="lvlup-tag">✨ 升級點數 +1</span>
       <button id="qStatHp" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">❤️ 生命 +1</button>
@@ -1549,6 +1801,7 @@
             <button id="wsModePaperDoll" style="height:28px;padding:0 9px;font-size:12px;">🧥 紙娃娃</button>
             <button id="wsModeWeapon" style="height:28px;padding:0 9px;font-size:12px;">⚔️ 武器安裝</button>
             <button id="wsModeBadge" style="height:28px;padding:0 9px;font-size:12px;">🏅 角色徽章</button>
+            <button id="wsModeAch" style="height:28px;padding:0 9px;font-size:12px;">🏆 成就</button>
             <button id="wsModeSettings" style="height:28px;padding:0 9px;font-size:12px;">⚙️ 設定／存檔</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
@@ -1561,12 +1814,16 @@
         <div id="wsWeaponBar" class="ws-weapon-bar"></div>
         <div class="ws-foot">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button id="wsUnlockAll" style="height:30px;font-size:12px;">🧪 試玩解鎖全關+全角+20★+Boss武器</button>
-            <button id="wsResetProg" style="height:30px;font-size:12px;">↺ 重置存檔</button>
+            <button id="cheatGodBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="不扣血、墜落無傷復活">💖 鎖血：關</button>
+            <button id="cheatBambooBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="空中懸浮不會掉落，按跳躍／下方向自由升降">🚁 竹蜻蜓：關</button>
+            <button id="cheatChargeBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="短按 A／Q 立刻擊發 Lv.2 滿蓄力砲與淨化波">⚡ 瞬蓄：關</button>
+            <button id="cheatOneHitBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="任意攻擊直接秒殺小怪與頭目">⚔️ 秒殺：關</button>
+            <button id="wsUnlockAll" style="height:29px;font-size:11.5px;">🧪 解鎖全關+全角+20★+武器</button>
+            <button id="wsResetProg" style="height:29px;font-size:11.5px;">↺ 重置存檔</button>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
-            <input id="cheatInput" type="text" placeholder="輸入密技指令..." style="height:30px;width:136px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,18,34,0.85);color:#fff7e6;font:700 12px inherit;outline:none;">
-            <button id="cheatApplyBtn" style="height:30px;padding:0 10px;font-size:12px;">套用</button>
+            <input id="cheatInput" type="text" placeholder="密技指令..." style="height:29px;width:116px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,18,34,0.85);color:#fff7e6;font:700 12px inherit;outline:none;">
+            <button id="cheatApplyBtn" style="height:29px;padding:0 10px;font-size:11.5px;">套用</button>
           </div>
         </div>
       </div>
@@ -1582,6 +1839,14 @@
       </div>
     </div>
     <div id="gpToast" class="gp-toast" role="status" aria-live="polite"></div>
+    <div id="achToast" class="ach-toast" role="status" aria-live="polite">
+      <div id="achToastIcon" class="ach-toast-icon">🏆</div>
+      <div class="ach-toast-body">
+        <span id="achToastKicker" class="ach-toast-kicker">🏆 成就解鎖</span>
+        <span id="achToastTitle" class="ach-toast-title"></span>
+        <span id="achToastDesc" class="ach-toast-desc"></span>
+      </div>
+    </div>
   </div>
 
   <footer>
@@ -1629,6 +1894,10 @@
   const statsBtn = document.getElementById('statsBtn');
   const footerEl = document.querySelector('footer');
   const levelUpBar = document.getElementById('levelUpBar');
+  const stampPowerBar = document.getElementById('stampPowerBar');
+  const stampSkillTime = document.getElementById('stampSkillTime');
+  const stampSkillCharge = document.getElementById('stampSkillCharge');
+  const stampSkillGod = document.getElementById('stampSkillGod');
   const lvlUpTag = document.getElementById('lvlUpTag');
   const qStatHp = document.getElementById('qStatHp');
   const qStatAtk = document.getElementById('qStatAtk');
@@ -1637,7 +1906,15 @@
   const workshopModal = document.getElementById('workshopModal');
   const wsTitle = document.getElementById('wsTitle');
   const wsModeBadge = document.getElementById('wsModeBadge');
+  const wsModeAch = document.getElementById('wsModeAch');
   const wsModeSettings = document.getElementById('wsModeSettings');
+  const achBtn = document.getElementById('achBtn');
+  const langBtn = document.getElementById('langBtn');
+  const achToast = document.getElementById('achToast');
+  const achToastIcon = document.getElementById('achToastIcon');
+  const achToastKicker = document.getElementById('achToastKicker');
+  const achToastTitle = document.getElementById('achToastTitle');
+  const achToastDesc = document.getElementById('achToastDesc');
   const wsModeWeapon = document.getElementById('wsModeWeapon');
   const wsModePaperDoll = document.getElementById('wsModePaperDoll');
   const wsModeStats = document.getElementById('wsModeStats');
@@ -1648,6 +1925,10 @@
   const wsWeaponBar = document.getElementById('wsWeaponBar');
   const wsUnlockAll = document.getElementById('wsUnlockAll');
   const wsResetProg = document.getElementById('wsResetProg');
+  const cheatGodBtn = document.getElementById('cheatGodBtn');
+  const cheatBambooBtn = document.getElementById('cheatBambooBtn');
+  const cheatChargeBtn = document.getElementById('cheatChargeBtn');
+  const cheatOneHitBtn = document.getElementById('cheatOneHitBtn');
   const cheatInput = document.getElementById('cheatInput');
   const cheatApplyBtn = document.getElementById('cheatApplyBtn');
   const mapBtn = document.getElementById('mapBtn');
@@ -1659,6 +1940,12 @@
   const introMuteBtn = document.getElementById('introMuteBtn');
   const introSkipBtn = document.getElementById('introSkipBtn');
   const introCaption = document.getElementById('introCaption');
+  const endingOverlay = document.getElementById('endingOverlay');
+  const endingVideo = document.getElementById('endingVideo');
+  const endingTag = document.getElementById('endingTag');
+  const endingMuteBtn = document.getElementById('endingMuteBtn');
+  const endingSkipBtn = document.getElementById('endingSkipBtn');
+  const endingCaption = document.getElementById('endingCaption');
   const titleStartBtn = document.getElementById('titleStartBtn');
   const titleMapBtn = document.getElementById('titleMapBtn');
   const titlePdBtn = document.getElementById('titlePdBtn');
@@ -1776,7 +2063,7 @@
       const w = (LEVELS[level] && LEVELS[level].world) || 1;
       if (w === 1) return 'morning';
       if (w === 2) return 'peach';
-      if (w === 4) return 'title';
+      if (w === 4 || w === 6) return 'title';
       return 'moon';
     }
 
@@ -1963,6 +2250,11 @@
       chestUnlock() {
         [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => tone(n, 0.18, 'triangle', 0.11, null, i * 0.055));
       },
+      timeStop() {
+        tone(880, 0.28, 'sine', 0.14, 220);
+        tone(660, 0.36, 'triangle', 0.10, 140, 0.06);
+        tone(1320, 0.22, 'sine', 0.08, 440, 0.12);
+      },
       switchChar() {
         tone(520, 0.08, 'sine', 0.08, 760);
         tone(760, 0.1, 'triangle', 0.07, 1020, 0.04);
@@ -1976,11 +2268,12 @@
     };
   })();
 
-  // === Game Metadata & Levels (5 Rich Worlds) ===
+  // === Game Metadata & Levels (5 Rich Worlds + Hidden World 6) ===
   const CHAR_INFO = [
     { name: '小狐狸郵差', skill: 'A 魔法飛信', short: '飛信', btnText: '✉ 飛信 (A)', col: '#ff944d', speed: 5.15 },
     { name: '森林獵人',   skill: 'A 森林羽箭', short: '羽箭', btnText: '🏹 射箭 (A)', col: '#52b788', speed: 4.85 },
-    { name: '小紅帽',     skill: 'A 彈跳蘋果', short: '擲果', btnText: '🍎 擲果 (A)', col: '#ff5964', speed: 4.85 }
+    { name: '小紅帽',     skill: 'A 彈跳蘋果', short: '擲果', btnText: '🍎 擲果 (A)', col: '#ff5964', speed: 4.85 },
+    { name: '老郵政局長', skill: 'A 皇家金印', short: '金印', btnText: '👑 金印 (A)', col: '#ffd166', speed: 5.25 }
   ];
 
   // Palette Presets per World: [skyTop, skyBot, sunCol, farCol, nearCol, grassCol, grassEdge, rockMain, rockDark]
@@ -1990,6 +2283,7 @@
     forest:  ['#0f1c2e', '#2c4a52', '#f4f8ff', '#1c3b3d', '#142c2e', '#4ab874', '#246b47', '#4a3528', '#2b1e16'],
     wind:    ['#2d7fb8', '#d9f4ff', '#ffffff', '#6ea9cf', '#4980a8', '#8ae68c', '#3c9e72', '#8a6b5e', '#59423a'],
     aurora:  ['#0e1538', '#422c7a', '#fff6cc', '#372e78', '#222159', '#7ef7d4', '#269499', '#4a3d75', '#2a224d'],
+    rainbow: ['#3a68d8', '#ffd6e8', '#fff8d6', '#b894f6', '#72c2e8', '#fff49c', '#ff8fb8', '#a078c8', '#684794'],
     slimeBoss: ['#1a0f2e', '#59235c', '#ffd6a5', '#471d54', '#2c123d', '#ff9f68', '#c94a58', '#4d2b4f', '#2d1733'],
     beeBoss:   ['#6b2d47', '#ffb570', '#fff2c2', '#8f3d56', '#5e2441', '#ffd166', '#d97706', '#693a47', '#3f202c'],
     wolfBoss:  ['#0c1729', '#253f4f', '#eef6ff', '#163038', '#0f2229', '#45b06e', '#1f5e3e', '#463225', '#281b14'],
@@ -2002,7 +2296,8 @@
     { id: 2, icon: '🍑', name: '蜜桃峽谷', tag: '2-1 ~ 2-5 · Boss 🐝 蜜桃蜂后', bossCode: '2-6', accent: '#ffb38a' },
     { id: 3, icon: '🌲', name: '月光森林', tag: '3-1 ~ 3-4 · Boss 🐺 月夜狼王', bossCode: '3-5', accent: '#7dd3fc' },
     { id: 4, icon: '🌬️', name: '雲海風車', tag: '4-1 ~ 4-5 · Boss ⚙️ 風車巨像', bossCode: '4-6', accent: '#bae6fd' },
-    { id: 5, icon: '✨', name: '星空塔',   tag: '5-1 ~ 5-3 · 通關前 4 大區域解鎖', bossCode: '5-3', accent: '#fde047', isFinalWorld: true }
+    { id: 5, icon: '✨', name: '星空塔',   tag: '5-1 ~ 5-3 · 通關前 4 大區域解鎖', bossCode: '5-3', accent: '#fde047', isFinalWorld: true },
+    { id: 6, icon: '🌈', name: '彩虹雲頂', tag: '6-1 隱藏真結局 · 地獄全關 A 以上解鎖', bossCode: '6-1', accent: '#f9a8d4', isSecretWorld: true }
   ];
 
   // 26 Hand-crafted Stages: 4 Worlds (1-1~1-6, 2-1~2-6, 3-1~3-5, 4-1~4-6) + Final Star Tower (5-1~5-3)
@@ -2720,13 +3015,70 @@
         { x: 700,  y: 105, kind: 'q', reward: 'heart' },
         { x: 1215, y: 144, kind: 'q', reward: 'starman' }
       ]
+    },
+
+    // ================= 🌈 WORLD 6: 隱藏真結局關卡・彩虹雲頂祕境 (💀 地獄難度前 26 關全評等 A 以上解鎖！) =================
+    {
+      world: 6, sub: 1, code: '6-1', name: '彩虹雲頂祕境', pal: PALS.rainbow, theme: 'rainbow',
+      skipExpand: true, isRainbowFinale: true,
+      worldTop: -380, worldBottom: 560,
+      wind: { dir: 1, alternating: true, strength: 0.44, calmDur: 160, warnDur: 50, gustDur: 100 },
+      platforms: [
+        { x: 0,    y: 380,  w: 260, type: 'solid', mushroom: 205 },
+        { x: 345,  y: 205,  w: 175, type: 'cloud', star: [88, -62] },
+        { x: 605,  y: 155,  w: 225, type: 'solid', star: [112, -62], slime: 0.55 },
+        { x: 920,  y: 195,  w: 170, type: 'moveX', range: 62, speed: 0.036, star: [85, -62], bat: [85, -96] },
+        { x: 1195, y: 245,  w: 255, type: 'solid', star: [140, -64], checkpoint: true },
+        { x: 1530, y: 265,  w: 135, type: 'trap',  fastTrap: true, star: [68, -62] },
+        { x: 1745, y: 235,  w: 135, type: 'trap',  fastTrap: true, star: [68, -62], bat: [68, -100] },
+        { x: 1965, y: 255,  w: 500, type: 'solid', star: [95, -64], slime: 0.55 },
+        { x: 2555, y: 155,  w: 170, type: 'moveY', range: 74, speed: 0.035, star: [85, -62] },
+        { x: 2815, y: 15,   w: 235, type: 'solid', star: [118, -62], mushroom: 185, checkpoint: true },
+        { x: 3115, y: -155, w: 185, type: 'cloud', star: [92, -62], bat: [92, -96] },
+        { x: 3385, y: -195, w: 230, type: 'solid', star: [115, -62], slime: 0.5 },
+        { x: 3705, y: -125, w: 185, type: 'moveX', range: 64, speed: 0.036, star: [92, -62] },
+        { x: 4005, y: -85,  w: 420, type: 'solid', star: [110, -64], goal: true }
+      ],
+      blocks: [
+        { x: 675,  y: 25,   kind: 'q', reward: 'stars' },
+        { x: 1280, y: 115,  kind: 'q', reward: 'heart' },
+        { x: 2051, y: 177,  kind: 'anchor' },
+        { x: 2216, y: 177,  kind: 'anchor' },
+        { x: 2905, y: -115, kind: 'q', reward: 'starman' },
+        { x: 3455, y: -325, kind: 'q', reward: 'heart' }
+      ],
+      spikes: [
+        { x: 2010, y: 255, w: 120, ambush: true },
+        { x: 2175, y: 255, w: 120, ambush: true }
+      ],
+      freeStars: [
+        { x: 285,  y: 210 }, { x: 485,  y: 130 }, { x: 1095, y: 160 },
+        { x: 2070, y: 225 }, { x: 2235, y: 225 }, { x: 3630, y: -200 },
+        { x: 3895, y: -165 }, { x: 4165, y: -155 }
+      ],
+      gizmos: [
+        { id: '6-1_sc_0_g', kind: 'targetOrb', x: 705, y: 45, chestId: '6-1_sc_0' },
+        { id: '6-1_sc_1_g', kind: 'floorSwitch', x: 3445, y: -195, chestId: '6-1_sc_1' }
+      ],
+      specialChests: [
+        { id: '6-1_sc_0', x: 1385, y: 245, reward: 'blessing' },
+        { id: '6-1_sc_1', x: 4105, y: -85, reward: 'relic' }
+      ],
+      signs: [
+        { x: 145,  y: 316,  text: '🌈 隱藏真結局：彩虹雲頂祕境！登上雲頂救回老郵政局長！', col: '#ffe066' },
+        { x: 2005, y: 195,  text: '⚡ 彩虹試煉長廊！🏹 衝刺或 ⚓ 磚破陣 →', col: '#7ef7d4' },
+        { x: 4165, y: -145, text: '👴 老郵政局長就在終點皇家郵筒旁！', col: '#f9a8d4' }
+      ],
+      stamps: [{ x: 432, y: 82 }, { x: 2640, y: -45 }, { x: 3205, y: -265 }]
     }
   ];
+
+  const MAIN_STAGE_COUNT = 26;
 
   // === Epic 3-Act Stage Expansion Engine (Extends all 21 Adventure Stages to ~5,200–6,800px with World-Themed Acts 2 & 3!) ===
   (function expandEpicAdventureLevels() {
     LEVELS.forEach((lv) => {
-      if (lv.bossArena || !Array.isArray(lv.platforms) || lv.platforms.length < 3) return;
+      if (lv.bossArena || lv.skipExpand || !Array.isArray(lv.platforms) || lv.platforms.length < 3) return;
       const goalPlat = lv.platforms.find(p => p.goal);
       if (!goalPlat) return;
 
@@ -3106,9 +3458,9 @@
     return BOSS_WEAPON_DEFS.find(w => w.id === id) || null;
   }
 
-  // === Persistent Touch / UI Preferences, PWA Install & Cross-Device Save Code ===
+  // === Persistent Touch / UI Preferences, Bilingual i18n (ZH / EN), PWA & Save Code ===
   const PREFS_KEY = 'sky_post_dx_prefs_v1';
-  let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true };
+  let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: 'zh' };
   try {
     const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (savedPrefs && typeof savedPrefs === 'object') {
@@ -3116,10 +3468,14 @@
         padScale: Math.max(0.8, Math.min(1.3, Number(savedPrefs.padScale) || 1.0)),
         padOpacity: Math.max(0.35, Math.min(1.0, Number(savedPrefs.padOpacity) || 0.85)),
         swapHands: Boolean(savedPrefs.swapHands),
-        haptic: savedPrefs.haptic !== false
+        haptic: savedPrefs.haptic !== false,
+        lang: savedPrefs.lang === 'en' ? 'en' : 'zh'
       };
     }
   } catch (_) {}
+
+  const isEn = () => uiPrefs.lang === 'en';
+  const L = (zh, en) => (uiPrefs.lang === 'en' ? en : zh);
 
   function applyUiPrefs() {
     document.documentElement.style.setProperty('--pad-scale', String(uiPrefs.padScale));
@@ -3128,6 +3484,71 @@
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(uiPrefs)); } catch (_) {}
   }
   applyUiPrefs();
+
+  function applyLanguageUI() {
+    const en = isEn();
+    document.documentElement.lang = en ? 'en' : 'zh-Hant';
+    document.title = en ? 'SKY POST DX — Floating Island Adventure' : '浮島郵差 · SKY POST DX';
+    const setTxt = (id, zh, enTxt) => { const el = document.getElementById(id); if (el) el.textContent = en ? enTxt : zh; };
+    setTxt('mapBtn', '🗺️ 地圖', '🗺️ Map');
+    setTxt('introBtn', '🎬 片頭', '🎬 Intro');
+    setTxt('paperDollBtn', '🧥 換裝', '🧥 Outfit');
+    setTxt('workshopBtn', '🏅 徽章', '🏅 Badges');
+    setTxt('settingsBtn', '⚙️ 設定', '⚙️ Settings');
+    setTxt('langBtn', '🌐 EN', '🌐 繁中');
+    setTxt('viewBtn', wideView ? '🔭 標準' : '🔭 廣角', wideView ? '🔭 Normal' : '🔭 Wide');
+    setTxt('fsBtn', '⛶ 全螢幕', '⛶ Full');
+    setTxt('resetBtn', '↻ 重玩', '↻ Retry');
+    setTxt('mMenuBtn', '☰ 選單', '☰ Menu');
+    setTxt('titleStartBtn', '▶ 開始冒險', '▶ Start Adventure');
+    setTxt('titleMapBtn', '🗺️ 浮島大地圖', '🗺️ World Map');
+    setTxt('titlePdBtn', '🧥 紙娃娃換裝', '🧥 Wardrobe');
+    setTxt('titleReplayBtn', '🎬 重播片頭', '🎬 Replay Intro');
+    setTxt('introSkipBtn', '⏭ 跳過片頭', '⏭ Skip Intro');
+    setTxt('endingSkipBtn', '⏭ 跳過／繼續', '⏭ Skip / Continue');
+    setTxt('wsModeStats', '📊 屬性', '📊 Stats');
+    setTxt('wsModePaperDoll', '🧥 紙娃娃', '🧥 Outfit');
+    setTxt('wsModeWeapon', '⚔️ 武器安裝', '⚔️ Weapons');
+    setTxt('wsModeBadge', '🏅 角色徽章', '🏅 Badges');
+    setTxt('wsModeAch', '🏆 成就', '🏆 Trophies');
+    setTxt('wsModeSettings', '⚙️ 設定／存檔', '⚙️ Settings');
+    setTxt('wsCloseBtn', '✕ 關閉', '✕ Close');
+    setTxt('downBtn', '⬇ 下壓／秘境', '⬇ Stomp');
+    setTxt('swapCharBtn', '🔄 切角', '🔄 Swap');
+    setTxt('jump', '⬆ 跳躍', '⬆ Jump');
+    const crestH1 = document.querySelector('.title-crest h1');
+    const crestSm = document.querySelector('.title-crest small');
+    if (crestH1) crestH1.textContent = en ? 'SKY POST DX' : '浮 島 郵 差';
+    if (crestSm) crestSm.textContent = en ? '✦ FLOATING ISLAND ACTION ADVENTURE ✦' : '✦ SKY POST DX · 奇幻浮島大冒險 ✦';
+    const diffNames = en
+      ? { easy: '🌱 Easy', normal: '⚖️ Normal', hard: '🔥 Hard', hell: '💀 Hell' }
+      : { easy: '🌱 容易', normal: '⚖️ 標準', hard: '🔥 困難', hell: '💀 地獄' };
+    if (diffSelect) {
+      Array.from(diffSelect.options).forEach(opt => {
+        if (diffNames[opt.value]) opt.textContent = diffNames[opt.value];
+      });
+    }
+    if (typeof titleDiffBtns !== 'undefined') {
+      titleDiffBtns.forEach(btn => {
+        if (diffNames[btn.dataset.diff]) btn.textContent = diffNames[btn.dataset.diff];
+      });
+    }
+    if (typeof refreshCharButtons === 'function') refreshCharButtons();
+    if (typeof updateSkillButtonLabel === 'function') updateSkillButtonLabel();
+    if (typeof updateWeaponButtonsUI === 'function') updateWeaponButtonsUI();
+    if (typeof refreshStatUI === 'function') refreshStatUI();
+    if (typeof refreshAchievementBtn === 'function') refreshAchievementBtn();
+    if (typeof syncTitleProgNote === 'function') syncTitleProgNote();
+    if (typeof syncPauseButtonsUI === 'function') syncPauseButtonsUI();
+    if (typeof workshopOpen !== 'undefined' && workshopOpen && typeof renderWorkshop === 'function') renderWorkshop();
+  }
+
+  function toggleLanguage() {
+    uiPrefs.lang = isEn() ? 'zh' : 'en';
+    applyUiPrefs();
+    applyLanguageUI();
+    if (typeof AudioEngine !== 'undefined') AudioEngine.click();
+  }
 
   let deferredInstallPrompt = null;
   const isStandalonePwa = () => Boolean(
@@ -3172,8 +3593,8 @@
       progData = {
         unlockedChars: sp.unlockedChars.length ? sp.unlockedChars : [0],
         starBank: Math.max(0, Number(sp.starBank) || 0),
-        ownedBadges: sp.ownedBadges || { 0: [], 1: [], 2: [] },
-        equippedBadges: sp.equippedBadges || { 0: [], 1: [], 2: [] },
+        ownedBadges: sp.ownedBadges || { 0: [], 1: [], 2: [], 3: [] },
+        equippedBadges: sp.equippedBadges || { 0: [], 1: [], 2: [], 3: [] },
         bossWeapons: Array.isArray(sp.bossWeapons) ? sp.bossWeapons : [],
         activeBossWeapon: typeof sp.activeBossWeapon === 'string' ? sp.activeBossWeapon : '',
         useBossWeapon: Boolean(sp.useBossWeapon),
@@ -3181,9 +3602,11 @@
         clearedLevels: Array.isArray(sp.clearedLevels) ? sp.clearedLevels : [],
         allStagesUnlocked: Boolean(sp.allStagesUnlocked),
         ownedCosmetics: Array.isArray(sp.ownedCosmetics) ? sp.ownedCosmetics : [],
-        outfits: sp.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
+        outfits: sp.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT(), 3: DEFAULT_OUTFIT() },
         rubyKeys: Array.isArray(sp.rubyKeys) ? sp.rubyKeys : [],
         openedSpecialChests: Array.isArray(sp.openedSpecialChests) ? sp.openedSpecialChests : [],
+        hellRanks: (sp.hellRanks && typeof sp.hellRanks === 'object') ? sp.hellRanks : {},
+        achievements: (sp.achievements && typeof sp.achievements === 'object') ? sp.achievements : {},
         seenDialogs: Array.isArray(sp.seenDialogs) ? sp.seenDialogs : [],
         difficulty: DIFF_DEFS[sp.difficulty] ? sp.difficulty : 'normal',
         charLevel: Math.max(1, Number(sp.charLevel) || 1),
@@ -3221,10 +3644,10 @@
   const PROG_KEY = 'sky_post_dx_prog_v3';
   let bestData = {};
   let progData = {
-    unlockedChars: [0], // Start with Fox; rescue Hunter (Lv1) & Red Riding Hood (Lv2)!
+    unlockedChars: [0], // Start with Fox; rescue Hunter (1-4), Red Riding Hood (2-4), and unlock Old Postmaster (6-1 True Ending)!
     starBank: 0,
-    ownedBadges: { 0: [], 1: [], 2: [] },
-    equippedBadges: { 0: [], 1: [], 2: [] },
+    ownedBadges: { 0: [], 1: [], 2: [], 3: [] },
+    equippedBadges: { 0: [], 1: [], 2: [], 3: [] },
     bossWeapons: [],
     activeBossWeapon: 'slimeWave',
     useBossWeapon: false,
@@ -3232,9 +3655,11 @@
     clearedLevels: [],
     allStagesUnlocked: false,
     ownedCosmetics: [],
-    outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
+    outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT(), 3: DEFAULT_OUTFIT() },
     rubyKeys: [],
     openedSpecialChests: [],
+    hellRanks: {},
+    achievements: {},
     seenDialogs: [],
     difficulty: 'normal',
     charLevel: 1,
@@ -3249,8 +3674,8 @@
       progData = {
         unlockedChars: savedProg.unlockedChars.length ? savedProg.unlockedChars : [0],
         starBank: Number(savedProg.starBank) || 0,
-        ownedBadges: savedProg.ownedBadges || { 0: [], 1: [], 2: [] },
-        equippedBadges: savedProg.equippedBadges || { 0: [], 1: [], 2: [] },
+        ownedBadges: savedProg.ownedBadges || { 0: [], 1: [], 2: [], 3: [] },
+        equippedBadges: savedProg.equippedBadges || { 0: [], 1: [], 2: [], 3: [] },
         bossWeapons: Array.isArray(savedProg.bossWeapons) ? savedProg.bossWeapons : [],
         activeBossWeapon: typeof savedProg.activeBossWeapon === 'string' ? savedProg.activeBossWeapon : '',
         useBossWeapon: Boolean(savedProg.useBossWeapon),
@@ -3258,9 +3683,11 @@
         clearedLevels: Array.isArray(savedProg.clearedLevels) ? savedProg.clearedLevels : [],
         allStagesUnlocked: Boolean(savedProg.allStagesUnlocked),
         ownedCosmetics: Array.isArray(savedProg.ownedCosmetics) ? savedProg.ownedCosmetics : [],
-        outfits: savedProg.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
+        outfits: savedProg.outfits || { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT(), 3: DEFAULT_OUTFIT() },
         rubyKeys: Array.isArray(savedProg.rubyKeys) ? savedProg.rubyKeys : [],
         openedSpecialChests: Array.isArray(savedProg.openedSpecialChests) ? savedProg.openedSpecialChests : [],
+        hellRanks: (savedProg.hellRanks && typeof savedProg.hellRanks === 'object') ? savedProg.hellRanks : {},
+        achievements: (savedProg.achievements && typeof savedProg.achievements === 'object') ? savedProg.achievements : {},
         seenDialogs: Array.isArray(savedProg.seenDialogs) ? savedProg.seenDialogs : [],
         difficulty: DIFF_DEFS[savedProg.difficulty] ? savedProg.difficulty : 'normal',
         charLevel: Math.max(1, Number(savedProg.charLevel) || 1),
@@ -3335,10 +3762,15 @@
     return (5 + st.evade * 8) / 100;
   }
 
+  let endingCutsceneActive = false;
+  let endingCutsceneKind = 'normal';
+  let endingCutsceneCallback = null;
+
   function syncTouchPadVisibility() {
     if (!mainEl) return;
-    const hide = (state === 'title' || mapOpen || workshopOpen || storyDialogActive);
+    const hide = (state === 'title' || mapOpen || workshopOpen || storyDialogActive || endingCutsceneActive);
     mainEl.classList.toggle('hide-touch-pad', hide);
+    if (typeof refreshStampSkillBar === 'function') refreshStampSkillBar();
   }
 
   function refreshStatUI() {
@@ -3529,11 +3961,30 @@
     return bossIdx >= 0 && isLevelCleared(bossIdx);
   }
 
+  function rankVal(r) {
+    return r === 'S' ? 3 : (r === 'A' ? 2 : (r === 'B' ? 1 : 0));
+  }
+
+  function getHellACount() {
+    const hr = (progData && progData.hellRanks) || {};
+    let cnt = 0;
+    for (let i = 0; i < MAIN_STAGE_COUNT; i++) {
+      if (rankVal(hr[i]) >= 2) cnt++;
+    }
+    return cnt;
+  }
+
+  function isRainbowCloudtopUnlocked() {
+    if (progData.allStagesUnlocked) return true;
+    return getHellACount() >= MAIN_STAGE_COUNT;
+  }
+
   function isWorldUnlocked(worldId) {
     if (progData.allStagesUnlocked) return true;
     if (worldId === 1) return true; // 區域 1 晨光草原開局即可遊玩
     if (worldId >= 2 && worldId <= 4) return isWorldCleared(1); // 擊敗 1-6 史萊姆王後開啟 4 大區域大地圖！
     if (worldId === 5) return [1, 2, 3, 4].every(isWorldCleared); // 4 大區域全部通關後進入星空塔！
+    if (worldId === 6) return isRainbowCloudtopUnlocked(); // 💀 地獄難度前 26 關全評等 A 以上解鎖彩虹雲頂！
     return false;
   }
 
@@ -3558,6 +4009,9 @@
     if (cfg.world === 5 && !isWorldUnlocked(5)) {
       const done = [1, 2, 3, 4].filter(isWorldCleared).length;
       return `🔒 需通關前 4 大區域（${done}/4）才能進入星空塔`;
+    }
+    if (cfg.world === 6 && !isWorldUnlocked(6)) {
+      return `🔒 需於 💀 地獄難度達成前 26 關全評等 A 以上（目前 ${getHellACount()}/${MAIN_STAGE_COUNT}）`;
     }
     const wIds = getWorldIndices(cfg.world);
     const pos = wIds.indexOf(idx);
@@ -3592,8 +4046,93 @@
     levelSelect.value = String(level);
   }
 
+  // === Steam-Ready Achievement System (15 Curated Trophies + Electron/Steamworks Bridge!) ===
+  const ACHIEVEMENT_DEFS = [
+    { id: 'first_delivery',      icon: '✉️', zh: '首次送信',       en: 'First Delivery',        zhDesc: '通關 1-1 晨光草原，展開浮島郵差冒險',                enDesc: 'Clear Stage 1-1 to begin your Sky Post journey',               check: () => isLevelCleared(0) },
+    { id: 'rescue_robin',        icon: '🏹', zh: '森林夥伴',       en: 'Forest Ally',           zhDesc: '解救受困的森林獵人羅賓加入隊伍',                    enDesc: 'Rescue Robin the Forest Hunter',                               check: () => isCharUnlocked(1) },
+    { id: 'slime_slayer',        icon: '👑', zh: '史萊姆剋星',     en: 'Slime Sovereign',       zhDesc: '擊敗 1-6 史萊姆王並奪取王者紫晶波',                  enDesc: 'Defeat the Slime King in 1-6 and claim Slime Wave',            check: () => progData.bossWeapons.includes('slimeWave') },
+    { id: 'secret_keys',         icon: '🔑', zh: '秘境尋鑰人',     en: 'Secret Keymaster',      zhDesc: '集齊 3 把隱藏秘境密鑰（1-5·2-2·2-4）',              enDesc: 'Collect all 3 Hidden Secret Realm Keys',                       check: () => getRubyKeyCount() >= 3 },
+    { id: 'rescue_ruby',         icon: '🧣', zh: '小紅帽歸隊',     en: 'Crimson Hood',          zhDesc: '解封並解救小紅帽露比加入隊伍',                      enDesc: 'Unseal and rescue Ruby Red Riding Hood',                       check: () => isCharUnlocked(2) },
+    { id: 'bee_slayer',          icon: '🐝', zh: '峽谷平息者',     en: 'Canyon Pacifier',       zhDesc: '擊敗 2-6 蜜桃蜂后並奪取蜂蜜黏彈',                    enDesc: 'Defeat the Peach Bee Queen in 2-6',                            check: () => progData.bossWeapons.includes('honeyBomb') },
+    { id: 'wolf_purifier',       icon: '🐺', zh: '月夜淨化師',     en: 'Moonlight Purifier',    zhDesc: '擊敗 3-5 月夜狼王並奪取銀月狼爪斬',                  enDesc: 'Defeat the Moonlight Wolf King in 3-5',                        check: () => progData.bossWeapons.includes('moonClaw') },
+    { id: 'golem_breaker',       icon: '⚙️', zh: '雲海破風者',     en: 'Windbreaker',           zhDesc: '擊敗 4-6 風車巨像並奪取旋風郵筒砲',                  enDesc: 'Defeat the Windmill Golem in 4-6',                             check: () => progData.bossWeapons.includes('windTornado') },
+    { id: 'gizmo_hunter',        icon: '💎', zh: '機關寶藏獵人',   en: 'Contraption Raider',    zhDesc: '觸發關卡機關並開啟 5 座以上皇家特殊寶箱',            enDesc: 'Unlock 5+ sealed Royal Treasure Chests via contraptions',      check: () => (progData.openedSpecialChests || []).length >= 5 },
+    { id: 'stamp_collector_6',   icon: '⏳', zh: '集郵初心者',     en: 'Chrono Collector',      zhDesc: '累積 6 枚金色郵票並解鎖【時間暫停】秘技',            enDesc: 'Collect 6 Golden Stamps to unlock Time Freeze',                check: () => getTotalStamps() >= 6 },
+    { id: 'stamp_master_21',     icon: '✨', zh: '皇家集郵大師',   en: 'Royal Philatelist',     zhDesc: '累積 21 枚金色郵票並解鎖【無敵星光】秘技',           enDesc: 'Collect 21 Golden Stamps to unlock 30s Star Invincibility',    check: () => getTotalStamps() >= 21 },
+    { id: 'star_tower_clear',    icon: '🏰', zh: '郵局奪回！',     en: 'Sky Post Reclaimed',    zhDesc: '制霸 5-3 星空塔 Boss Rush，達成普通結局',            enDesc: 'Clear 5-3 Star Tower Boss Rush (Normal Ending)',               check: () => isLevelCleared(25) },
+    { id: 'hell_challenger',     icon: '💀', zh: '地獄試煉者',     en: 'Hell Trialist',         zhDesc: '在 💀 地獄難度下於任一關卡取得評價 A 以上',          enDesc: 'Achieve Rank A or S on any stage in Hell Difficulty',          check: () => getHellACount() >= 1 },
+    { id: 'rainbow_legend',      icon: '🌈', zh: '彩虹雲頂傳奇',   en: 'Rainbow Cloudtop Hero', zhDesc: '通關隱藏關卡 6-1 彩虹雲頂祕境，達成完美結局',        enDesc: 'Clear secret stage 6-1 Rainbow Cloudtop (True Ending)',        check: () => isLevelCleared(26) },
+    { id: 'postmaster_reunited', icon: '👴', zh: '老局長歸來！',   en: 'Chief Postmaster',      zhDesc: '解鎖隱藏傳奇可操作角色【老郵政局長】',               enDesc: 'Unlock the secret playable legend: Grandpa Postmaster',        check: () => isCharUnlocked(3) }
+  ];
+
+  let achToastQueue = [];
+  let achToastTimer = null;
+  let achEvalGuard = false;
+
+  function getUnlockedAchievementCount() {
+    const map = progData.achievements || {};
+    return ACHIEVEMENT_DEFS.filter(a => Boolean(map[a.id])).length;
+  }
+
+  function refreshAchievementBtn() {
+    const cnt = getUnlockedAchievementCount();
+    if (achBtn) achBtn.textContent = L(`🏆 成就 ${cnt}/${ACHIEVEMENT_DEFS.length}`, `🏆 ${cnt}/${ACHIEVEMENT_DEFS.length}`);
+    if (wsModeAch) wsModeAch.textContent = L(`🏆 成就 (${cnt}/${ACHIEVEMENT_DEFS.length})`, `🏆 Trophies (${cnt}/${ACHIEVEMENT_DEFS.length})`);
+  }
+
+  function drainAchToastQueue() {
+    if (!achToast || achToastTimer || achToastQueue.length === 0) return;
+    const def = achToastQueue.shift();
+    if (achToastIcon) achToastIcon.textContent = def.icon;
+    if (achToastKicker) achToastKicker.textContent = L('🏆 成就解鎖 · STEAM READY', '🏆 ACHIEVEMENT UNLOCKED');
+    if (achToastTitle) achToastTitle.textContent = isEn() ? def.en : def.zh;
+    if (achToastDesc) achToastDesc.textContent = isEn() ? def.enDesc : def.zhDesc;
+    achToast.classList.add('show');
+    if (typeof AudioEngine !== 'undefined' && AudioEngine.isEnabled()) {
+      try { AudioEngine.checkpoint(); } catch (_) {}
+    }
+    achToastTimer = setTimeout(() => {
+      achToast.classList.remove('show');
+      achToastTimer = setTimeout(() => {
+        achToastTimer = null;
+        drainAchToastQueue();
+      }, 320);
+    }, 3400);
+  }
+
+  function evaluateAchievements(silent = false) {
+    if (achEvalGuard) return;
+    achEvalGuard = true;
+    try {
+      if (!progData.achievements || typeof progData.achievements !== 'object') progData.achievements = {};
+      let unlockedAny = false;
+      for (const def of ACHIEVEMENT_DEFS) {
+        if (progData.achievements[def.id]) continue;
+        let ok = false;
+        try { ok = Boolean(def.check()); } catch (_) {}
+        if (ok) {
+          progData.achievements[def.id] = Date.now();
+          unlockedAny = true;
+          // Forward cleanly to Electron/Steamworks bridge when packaged for Steam!
+          if (window.SteamBridge && typeof window.SteamBridge.unlockAchievement === 'function') {
+            try { window.SteamBridge.unlockAchievement(def.id); } catch (_) {}
+          }
+          if (!silent) achToastQueue.push(def);
+        }
+      }
+      if (unlockedAny) {
+        try { localStorage.setItem(PROG_KEY, JSON.stringify(progData)); } catch (_) {}
+        if (!silent) drainAchToastQueue();
+      }
+      refreshAchievementBtn();
+    } finally {
+      achEvalGuard = false;
+    }
+  }
+
   function saveProg() {
     try { localStorage.setItem(PROG_KEY, JSON.stringify(progData)); } catch (_) {}
+    evaluateAchievements(false);
   }
 
   function isCharUnlocked(idx) {
@@ -3606,7 +4145,7 @@
 
   function getCharMaxHp(ci = charIdx) {
     const st = ensureStatsObj();
-    return 3 + st.hp + getDiff().hpBonus + (hasBadge('extraHeart', ci) ? 1 : 0);
+    return 3 + st.hp + getDiff().hpBonus + (ci === 3 ? 1 : 0) + (hasBadge('extraHeart', ci) ? 1 : 0);
   }
 
   function saveBest(lvl, stars, maxStars, sec, rank) {
@@ -3677,7 +4216,14 @@
   function syncTitleProgNote() {
     if (titleProgNote) {
       const d = getDiff();
-      titleProgNote.textContent = `${d.icon} ${d.name}模式（${d.desc}）｜ Lv.${progData.charLevel} · 通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank}`;
+      const dName = isEn() ? ({ easy: 'Easy', normal: 'Normal', hard: 'Hard', hell: 'Hell' }[d.id] || d.name) : `${d.name}模式`;
+      const rbNote = isRainbowCloudtopUnlocked()
+        ? L(' · 🌈彩虹雲頂已開啟!', ' · 🌈 Rainbow Cloudtop Open!')
+        : L(` · 💀地獄A+ ${getHellACount()}/26`, ` · 💀 Hell A+ ${getHellACount()}/26`);
+      const achNote = ` · 🏆 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}`;
+      titleProgNote.textContent = isEn()
+        ? `${d.icon} ${dName} | Lv.${progData.charLevel} · Cleared ${progData.clearedLevels.length}/${LEVELS.length}${rbNote}${achNote} · ★ ${progData.starBank}`
+        : `${d.icon} ${dName}｜ Lv.${progData.charLevel} · 通關 ${progData.clearedLevels.length}/${LEVELS.length} 關${rbNote}${achNote} · ★ ${progData.starBank}`;
     }
   }
 
@@ -3849,6 +4395,115 @@
   if (titleMapBtn) titleMapBtn.onclick = () => { closeTitleOverlay(); AudioEngine.unlock(); init(level); toggleWorldMap(true); titleMapBtn.blur(); };
   if (titlePdBtn) titlePdBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); toggleWorkshop(true, 'paperdoll'); titlePdBtn.blur(); };
   if (titleReplayBtn) titleReplayBtn.onclick = () => { AudioEngine.unlock(); openTitleScreen(true, true); titleReplayBtn.blur(); };
+
+  // === Ending Cutscene Cinema Player (Normal & True Ending MP4) ===
+  function updateEndingVideoUI() {
+    if (!endingCutsceneActive || !endingVideo || !endingCaption) return;
+    const sec = endingVideo.currentTime || 0;
+    let cap = '';
+    if (endingCutsceneKind === 'true') {
+      if (sec < 3.6) {
+        cap = L('「七色彩虹映照天空郵政總局，耀眼金光從微開的門縫傾瀉而出⋯⋯」', '"A radiant rainbow arches above Sky Post Central as golden light pours through the parting doors..."');
+      } else {
+        cap = L('「大門敞開！👴 老郵政局長微笑現身迎接大家，並正式加入浮島郵差行列！」', '"The doors swing wide! Grandpa Postmaster emerges with a warm smile—and joins your playable roster!"');
+      }
+    } else {
+      if (sec < 3.8) {
+        cap = L('「異次元裂縫將紫霧與魔物一併吸回天際，溫暖金光重新灑回浮島大地⋯⋯」', '"The sky rift vacuums away the dark mist and monsters as golden sunlight returns to the floating islands..."');
+      } else {
+        cap = L('「三人齊聲歡呼！郵局大門隨之敞開——然而大廳裡卻空無一人，沒看到老郵政局長的身影！」', '"The trio cheers as the Post Office doors swing open—yet the hall is empty, with no sign of Grandpa Postmaster!"');
+      }
+    }
+    endingCaption.textContent = cap;
+    endingCaption.classList.toggle('show', Boolean(cap));
+    if (endingMuteBtn) {
+      endingMuteBtn.textContent = endingVideo.muted ? L('🔊 開啟原音', '🔊 Unmute') : L('🔇 靜音', '🔇 Mute');
+    }
+  }
+
+  function closeEndingCutscene() {
+    if (!endingCutsceneActive) return;
+    endingCutsceneActive = false;
+    if (endingVideo) {
+      try { endingVideo.pause(); } catch (_) {}
+    }
+    if (endingOverlay) endingOverlay.classList.remove('open');
+    if (endingCaption) endingCaption.classList.remove('show');
+    syncTouchPadVisibility();
+    const cb = endingCutsceneCallback;
+    endingCutsceneCallback = null;
+    if (typeof cb === 'function') cb();
+  }
+
+  function playEndingCutscene(kind = 'normal', onDone = null) {
+    if (!endingOverlay || !endingVideo) {
+      if (typeof onDone === 'function') onDone();
+      return;
+    }
+    endingCutsceneKind = (kind === 'true') ? 'true' : 'normal';
+    endingCutsceneCallback = typeof onDone === 'function' ? onDone : null;
+    endingCutsceneActive = true;
+    if (endingTag) {
+      endingTag.textContent = endingCutsceneKind === 'true'
+        ? '🌈 完美結局動畫 · 彩虹雲頂團圓'
+        : '🎬 普通結局動畫 · 郵局奪回與懸念';
+    }
+    endingVideo.poster = endingCutsceneKind === 'true'
+      ? 'assets/ending_true_startframe.jpg'
+      : 'assets/ending_normal_startframe.jpg';
+    endingVideo.src = endingCutsceneKind === 'true'
+      ? 'assets/ending_true.mp4'
+      : 'assets/ending_normal.mp4';
+    endingVideo.currentTime = 0;
+    endingVideo.muted = !AudioEngine.isEnabled();
+    endingVideo.volume = 0.88;
+    endingOverlay.classList.add('open');
+    syncTouchPadVisibility();
+    updateEndingVideoUI();
+    const p = endingVideo.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        endingVideo.muted = true;
+        endingVideo.play().catch(() => closeEndingCutscene());
+        updateEndingVideoUI();
+      });
+    }
+  }
+
+  if (endingVideo) {
+    endingVideo.addEventListener('timeupdate', updateEndingVideoUI);
+    endingVideo.addEventListener('ended', () => closeEndingCutscene());
+    endingVideo.addEventListener('error', () => closeEndingCutscene());
+    endingVideo.onclick = () => {
+      if (endingVideo.muted) {
+        AudioEngine.unlock();
+        endingVideo.muted = false;
+        endingVideo.volume = 0.88;
+        updateEndingVideoUI();
+      }
+    };
+  }
+  if (endingMuteBtn) {
+    endingMuteBtn.onclick = (e) => {
+      e.stopPropagation();
+      AudioEngine.unlock();
+      if (endingVideo) {
+        endingVideo.muted = !endingVideo.muted;
+        if (endingVideo.paused) endingVideo.play().catch(() => {});
+        updateEndingVideoUI();
+      }
+      endingMuteBtn.blur();
+    };
+  }
+  if (endingSkipBtn) {
+    endingSkipBtn.onclick = (e) => {
+      e.stopPropagation();
+      AudioEngine.unlock();
+      AudioEngine.click();
+      closeEndingCutscene();
+      endingSkipBtn.blur();
+    };
+  }
 
   function handleTitleClick(mx, my) {
     AudioEngine.unlock();
@@ -4054,6 +4709,11 @@
   let groundPound = 0, poundPause = 0;
   let starPower = 0;
   let atkBuffTimer = 0;
+  let timeStopTimer = 0;
+  let hyperChargeTimer = 0;
+  let stampTimeCd = 0;
+  let stampChargeCd = 0;
+  let stampGodCd = 0;
   let workshopOpen = false;
   let mapOpen = false;
   let selectedMapWorld = 1;
@@ -4070,6 +4730,8 @@
   let bossWave = 1;
   let godMode = false;
   let bambooMode = false;
+  let instantChargeMode = false;
+  let oneHitMode = false;
   let cheatBuf = '';
   let hp = 3, maxHp = 3;
   let invuln = 0;
@@ -4108,7 +4770,9 @@
 
   // === Character Switching (Rescue-to-Unlock) & Badge Workshop ===
   function refreshCharButtons() {
-    const icons = ['🦊 狐狸', '🏹 獵人', '🧣 小紅帽'];
+    const icons = isEn()
+      ? ['🦊 Pip', '🏹 Robin', '🧣 Ruby', '👴 Chief']
+      : ['🦊 狐狸', '🏹 獵人', '🧣 小紅帽', '👴 老局長'];
     charBtns.forEach((btn, i) => {
       const unlocked = isCharUnlocked(i);
       btn.classList.toggle('selected', i === charIdx);
@@ -4118,19 +4782,24 @@
   }
 
   function updateSkillButtonLabel() {
-    skillBtn.textContent = CHAR_INFO[charIdx].btnText;
-    if (charIdx === 1) {
-      dashBtn.textContent = '⚡ 衝刺';
+    const enSkills = ['✉ Mail (A)', '🏹 Bow (A)', '🍎 Apple (A)', '👑 Seal (A)'];
+    skillBtn.textContent = isEn() ? (enSkills[charIdx] || CHAR_INFO[charIdx].btnText) : CHAR_INFO[charIdx].btnText;
+    if (charIdx === 3) {
+      dashBtn.textContent = L('👑 金衝', '👑 Dash');
       dashBtn.style.opacity = '1';
-      dashBtn.title = '森林獵人專屬衝刺 (Shift / D / X)';
+      dashBtn.title = L('老郵政局長傳奇全能機動：二段跳＋無敵金光衝刺 (Shift)＋皇家披風滑翔', 'Chief Postmaster: Double Jump + Royal Dash (Shift) + Cape Glide');
+    } else if (charIdx === 1) {
+      dashBtn.textContent = L('⚡ 衝刺', '⚡ Dash');
+      dashBtn.style.opacity = '1';
+      dashBtn.title = L('森林獵人專屬衝刺 (Shift / D / X)', 'Robin Wind-Pierce Dash (Shift / D / X)');
     } else if (charIdx === 0) {
-      dashBtn.textContent = '🦊 二段跳';
+      dashBtn.textContent = L('🦊 二段跳', '🦊 2xJump');
       dashBtn.style.opacity = '0.45';
-      dashBtn.title = '小狐狸無衝刺，請用 Space 施展專屬二段跳';
+      dashBtn.title = L('小狐狸無衝刺，請用 Space 施展專屬二段跳', 'Pip has Double Jump (press Space in mid-air)');
     } else {
-      dashBtn.textContent = '🧣 無衝刺';
+      dashBtn.textContent = L('🧣 無衝刺', '🧣 Glide');
       dashBtn.style.opacity = '0.45';
-      dashBtn.title = '小紅帽為一段跳（空中按住跳躍滑翔），無衝刺';
+      dashBtn.title = L('小紅帽為一段跳（空中按住跳躍滑翔），無衝刺', 'Ruby glides while holding Jump in mid-air');
     }
   }
 
@@ -4188,6 +4857,7 @@
       return;
     }
     if (!charged && skillCd > 0) return;
+    if (instantChargeMode || hyperChargeTimer > 0) charged = true;
     const wep = progData.activeBossWeapon;
 
     skillCd = charged ? 18 : 24;
@@ -4284,10 +4954,13 @@
   }
 
   function setCharacter(idx, silent = false) {
-    const target = (idx + 3) % 3;
+    const nChars = CHAR_INFO.length;
+    const target = ((idx % nChars) + nChars) % nChars;
     if (!isCharUnlocked(target)) {
       if (!silent) {
-        if (target === 2) {
+        if (target === 3) {
+          addPopup(x, y - 66, '🔒 隱藏傳奇角色！通關「6-1 彩虹雲頂祕境」完美結局解救老郵政局長後解鎖！', '#ffe066');
+        } else if (target === 2) {
           addPopup(x, y - 66, `🔒 小紅帽被封印中！需找齊 3 把秘境鑰匙 (${getRubyKeyCount()}/3：1-5·2-2·2-4 隱藏入口) 再到 2-4 解救！`, '#ffd166');
         } else {
           addPopup(x, y - 66, '🔒 需先於「1-4 晨露浮島道」解救森林獵人！', '#ffd166');
@@ -4308,7 +4981,8 @@
       const burstCols = [
         ['#ff944d', '#fff3c4', '#ffffff'],
         ['#74c69d', '#ffd166', '#ffffff'],
-        ['#ff5964', '#ffe5ec', '#ffffff']
+        ['#ff5964', '#ffe5ec', '#ffffff'],
+        ['#ffe066', '#60a5fa', '#ffffff']
       ][charIdx];
       burst(x, y - 28, burstCols, 14);
       addPopup(x, y - 66, `${CHAR_INFO[charIdx].name} · ${CHAR_INFO[charIdx].short}`, CHAR_INFO[charIdx].col);
@@ -4326,15 +5000,17 @@
   }
 
   function renderWorkshop() {
-    wsBank.textContent = `★ ${progData.starBank} 星幣`;
+    wsBank.textContent = L(`★ ${progData.starBank} 星幣`, `★ ${progData.starBank} Stars`);
     if (wsTitle) {
-      wsTitle.textContent = wsMode === 'settings'
-        ? '⚙️ 觸控微調・App 安裝與跨裝置存檔'
-        : (wsMode === 'stats'
-          ? '📊 升級屬性配點（生命值 · 攻擊力 · 閃避）'
-          : (wsMode === 'paperdoll'
-            ? '🧥 楓之谷風紙娃娃換裝間'
-            : (wsMode === 'weapons' ? '⚔️ Boss 武器安裝庫' : '🏅 角色獨立徽章工坊')));
+      wsTitle.textContent = wsMode === 'achievements'
+        ? L('🏆 Steam 成就進度（15 項傳奇獎盃）', '🏆 Steam Achievements (15 Trophies)')
+        : (wsMode === 'settings'
+          ? L('⚙️ 語言・觸控微調・結局劇院與跨裝置存檔', '⚙️ Language · Controls · Cinema & Save Code')
+          : (wsMode === 'stats'
+            ? L('📊 升級屬性配點（生命值 · 攻擊力 · 閃避）', '📊 RPG Stats (HP · ATK · Evade)')
+            : (wsMode === 'paperdoll'
+              ? L('🧥 楓之谷風紙娃娃換裝間', '🧥 Paper-Doll Wardrobe')
+              : (wsMode === 'weapons' ? L('⚔️ Boss 武器安裝庫', '⚔️ Boss Weapon Armory') : L('🏅 角色獨立徽章工坊', '🏅 Character Badge Workshop')))));
     }
     if (wsModeBadge && wsModeWeapon && wsModePaperDoll && wsModeStats) {
       wsModeStats.style.background = wsMode === 'stats' ? 'linear-gradient(180deg,#fb923c,#ea580c)' : '';
@@ -4345,6 +5021,10 @@
       wsModeWeapon.style.color = wsMode === 'weapons' ? '#fff7e6' : '';
       wsModeBadge.style.background = wsMode === 'badges' ? 'linear-gradient(180deg,#ffd16e,#f5a638)' : '';
       wsModeBadge.style.color = wsMode === 'badges' ? '#192235' : '';
+      if (wsModeAch) {
+        wsModeAch.style.background = wsMode === 'achievements' ? 'linear-gradient(180deg,#fde047,#eab308)' : '';
+        wsModeAch.style.color = wsMode === 'achievements' ? '#192235' : '';
+      }
       if (wsModeSettings) {
         wsModeSettings.style.background = wsMode === 'settings' ? 'linear-gradient(180deg,#38bdf8,#0284c7)' : '';
         wsModeSettings.style.color = wsMode === 'settings' ? '#ffffff' : '';
@@ -4355,7 +5035,39 @@
     wsGrid.innerHTML = '';
     wsGrid.style.display = 'grid';
 
-    if (wsMode === 'settings') {
+    if (wsMode === 'achievements') {
+      const doneCnt = getUnlockedAchievementCount();
+      const totalCnt = ACHIEVEMENT_DEFS.length;
+      const pct = Math.round((doneCnt / totalCnt) * 100);
+      wsTabs.innerHTML = `<div style="display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:800;color:#ffe066;">🏆 ${L('已解鎖', 'Unlocked')} ${doneCnt}/${totalCnt} (${pct}%)</span><div style="flex:1;min-width:140px;height:9px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#fbbf24,#7ef7d4);"></div></div><span style="font-size:11px;color:#9eb5d4;">${L('Steamworks 成就介面就緒 · 進度自動存入存檔碼', 'Steamworks-ready · Synced in SKYPOST1 save code')}</span></div>`;
+      wsGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(230px, 1fr))';
+      const unlockedMap = progData.achievements || {};
+      ACHIEVEMENT_DEFS.forEach(def => {
+        const isDone = Boolean(unlockedMap[def.id]);
+        const card = document.createElement('div');
+        card.className = 'ach-card' + (isDone ? ' unlocked' : '');
+        const ic = document.createElement('div');
+        ic.className = 'ach-card-icon';
+        ic.textContent = isDone ? def.icon : '🔒';
+        const body = document.createElement('div');
+        body.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;';
+        const titleRow = document.createElement('div');
+        titleRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
+        const tSpan = document.createElement('span');
+        tSpan.style.cssText = `font-size:12.5px;font-weight:800;color:${isDone ? '#ffe066' : '#cbd5e1'};`;
+        tSpan.textContent = isEn() ? def.en : def.zh;
+        const stSpan = document.createElement('span');
+        stSpan.style.cssText = `font-size:10.5px;font-weight:800;color:${isDone ? '#7ef7d4' : '#64748b'};flex-shrink:0;`;
+        stSpan.textContent = isDone ? L('✓ 已達成', '✓ Done') : L('未解鎖', 'Locked');
+        titleRow.append(tSpan, stSpan);
+        const dSpan = document.createElement('div');
+        dSpan.style.cssText = 'font-size:11px;color:#9eb5d4;line-height:1.32;';
+        dSpan.textContent = isEn() ? def.enDesc : def.zhDesc;
+        body.append(titleRow, dSpan);
+        card.append(ic, body);
+        wsGrid.appendChild(card);
+      });
+    } else if (wsMode === 'settings') {
       wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">📱 調整手機虛擬按鍵尺寸／透明度／左右手配置，並使用<b>存檔碼</b>在電腦與手機間無縫同步進度！</span>`;
       wsGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
 
@@ -4409,9 +5121,14 @@
 
       const rstBtn = document.createElement('button');
       rstBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 10px;';
-      rstBtn.textContent = '↺ 預設';
-      rstBtn.onclick = () => { uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true }; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
-      toggleRow.append(handBtn, hapBtn, rstBtn);
+      rstBtn.textContent = L('↺ 預設', '↺ Reset');
+      rstBtn.onclick = () => { uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: uiPrefs.lang }; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
+
+      const langToggleBtn = document.createElement('button');
+      langToggleBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 10px;background:linear-gradient(180deg,#60a5fa,#2563eb);color:#ffffff;';
+      langToggleBtn.textContent = isEn() ? '🌐 Language: English' : '🌐 語言：繁體中文';
+      langToggleBtn.onclick = () => toggleLanguage();
+      toggleRow.append(handBtn, hapBtn, langToggleBtn, rstBtn);
 
       // PWA Install Box
       const pwaBox = document.createElement('div');
@@ -4434,7 +5151,24 @@
         pwaBox.innerHTML = `<span style="font-size:11.5px;color:#dbeafe;line-height:1.4;"><b>📲 加入主畫面享無網址列全螢幕：</b><br>iOS Safari 點下方「分享 → 加入主畫面」；Android Chrome 點右上角「⋮ → 加到主畫面 / 安裝應用程式」。</span>`;
       }
 
-      touchCard.append(scaleRow, opRow, toggleRow, pwaBox);
+      // Ending Cinema Replay Box
+      const endBox = document.createElement('div');
+      endBox.style.cssText = 'margin-top:4px;padding:8px 10px;border-radius:11px;background:rgba(255,214,92,0.1);border:1px solid rgba(255,214,92,0.3);display:flex;flex-direction:column;gap:6px;';
+      endBox.innerHTML = `<span style="font-size:11.5px;font-weight:800;color:#ffe066;">🎬 結局動畫劇院</span>`;
+      const endRow = document.createElement('div');
+      endRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+      const repNorm = document.createElement('button');
+      repNorm.style.cssText = 'height:29px;font-size:11.5px;flex:1;';
+      repNorm.textContent = '🎬 普通結局動畫';
+      repNorm.onclick = () => { toggleWorkshop(false); playEndingCutscene('normal'); };
+      const repTrue = document.createElement('button');
+      repTrue.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;';
+      repTrue.textContent = '🌈 完美結局動畫';
+      repTrue.onclick = () => { toggleWorkshop(false); playEndingCutscene('true'); };
+      endRow.append(repNorm, repTrue);
+      endBox.appendChild(endRow);
+
+      touchCard.append(scaleRow, opRow, toggleRow, pwaBox, endBox);
 
       // Card 2: Cross-Device Save Code Export / Import
       const saveCard = document.createElement('div');
@@ -4491,6 +5225,7 @@
       btnRow.append(expBtn, impBtn);
       saveCard.append(codeArea, btnRow, statusMsg);
       wsGrid.append(touchCard, saveCard);
+      refreshCheatButtonsUI();
     } else if (wsMode === 'stats') {
       const st = ensureStatsObj();
       const pts = Math.max(0, progData.statPoints || 0);
@@ -4563,7 +5298,7 @@
       refreshStatUI();
     } else if (wsMode === 'paperdoll') {
       // === 🧥 MapleStory Paper-Doll Wardrobe with Live Animated Preview! ===
-      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽'];
+      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
       names.forEach((nm, i) => {
         const btn = document.createElement('button');
         const unlocked = isCharUnlocked(i);
@@ -4738,7 +5473,7 @@
       });
     } else {
       wsGrid.style.gridTemplateColumns = '';
-      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽'];
+      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
       names.forEach((nm, i) => {
         const btn = document.createElement('button');
         const unlocked = isCharUnlocked(i);
@@ -4852,6 +5587,7 @@
       });
       wsWeaponBar.appendChild(btnWrap);
     }
+    refreshCheatButtonsUI();
   }
 
   function getTotalStamps() {
@@ -4862,9 +5598,128 @@
     return total;
   }
 
+  function refreshStampSkillBar() {
+    if (!stampPowerBar) return;
+    const total = getTotalStamps();
+    const canShow = total >= 1 && state === 'play' && !mapOpen && !workshopOpen && !storyDialogActive;
+    stampPowerBar.classList.toggle('show', canShow);
+    if (!canShow) return;
+
+    const updateBtn = (btn, req, activeT, cdT, readyTxt, runIcon, lockedTxt, readyBg, readyCol) => {
+      if (!btn) return;
+      const unlocked = total >= req;
+      btn.classList.toggle('locked', !unlocked);
+      btn.classList.toggle('running', unlocked && activeT > 0);
+      btn.classList.toggle('cooling', unlocked && activeT <= 0 && cdT > 0);
+      if (!unlocked) {
+        btn.textContent = lockedTxt;
+        btn.style.background = '';
+        btn.style.color = '';
+      } else if (activeT > 0) {
+        btn.textContent = `${runIcon} ${(activeT / 60).toFixed(activeT < 240 ? 1 : 0)}s`;
+        btn.style.background = readyBg;
+        btn.style.color = readyCol;
+      } else if (cdT > 0) {
+        btn.textContent = `${runIcon} ${Math.ceil(cdT / 60)}s`;
+        btn.style.background = '';
+        btn.style.color = '#94a3b8';
+      } else {
+        btn.textContent = readyTxt;
+        btn.style.background = readyBg;
+        btn.style.color = readyCol;
+      }
+    };
+
+    updateBtn(
+      stampSkillTime, 6, timeStopTimer, stampTimeCd,
+      '⏳ 時停 3s (4)', '⏳', `🔒 6🎫 時停`,
+      'linear-gradient(180deg,#7dd3fc,#0284c7)', '#062033'
+    );
+    updateBtn(
+      stampSkillCharge, 12, hyperChargeTimer, stampChargeCd,
+      '⚡ 全蓄 15s (5)', '⚡', `🔒 12🎫 全蓄`,
+      'linear-gradient(180deg,#5eead4,#0d9488)', '#072226'
+    );
+    updateBtn(
+      stampSkillGod, 21, starPower > 480 ? starPower : 0, stampGodCd,
+      '✨ 無敵 30s (6)', '✨', `🔒 21🎫 無敵`,
+      'linear-gradient(180deg,#ffe066,#f59e0b)', '#1f1606'
+    );
+  }
+
+  function triggerStampSkill(kind) {
+    if (state !== 'play' || mapOpen || workshopOpen || storyDialogActive) return;
+    AudioEngine.unlock();
+    const total = getTotalStamps();
+    if (kind === 'time') {
+      if (total < 6) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `🔒 需集滿 6 枚金色郵票（目前 ${total}/6）解鎖【時間暫停 3s】！`, '#ffe066');
+        return;
+      }
+      if (stampTimeCd > 0) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `⏳ 時間暫停冷卻中 (${Math.ceil(stampTimeCd / 60)}s)`, '#93c5fd');
+        return;
+      }
+      timeStopTimer = 180; // 3 seconds
+      stampTimeCd = 1080;  // 18s cooldown
+      shake = Math.max(shake, 8);
+      AudioEngine.timeStop();
+      rings.push({ x, y: y - 28, r: 14, maxR: 260, col: '#7dd3fc', life: 26, max: 26 });
+      burst(x, y - 28, ['#7dd3fc', '#e0f2fe', '#c084fc', '#ffffff'], 28);
+      addPopup(x, y - 82, '⏳ 時間暫停！3.0s 世界靜止！', '#7dd3fc');
+      refreshStampSkillBar();
+    } else if (kind === 'charge') {
+      if (total < 12) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `🔒 需集滿 12 枚金色郵票（目前 ${total}/12）解鎖【全攻擊蓄力 15s】！`, '#ffe066');
+        return;
+      }
+      if (stampChargeCd > 0) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `⚡ 全蓄力冷卻中 (${Math.ceil(stampChargeCd / 60)}s)`, '#7ef7d4');
+        return;
+      }
+      hyperChargeTimer = 900; // 15 seconds
+      stampChargeCd = 1680;   // 28s cooldown
+      shake = Math.max(shake, 6);
+      AudioEngine.chargeReady(2);
+      AudioEngine.starPower();
+      rings.push({ x, y: y - 28, r: 12, maxR: 120, col: '#5eead4', life: 22, max: 22 });
+      burst(x, y - 28, ['#5eead4', '#ffe066', '#ffffff'], 26);
+      addPopup(x, y - 82, '⚡ 黃金全蓄力超載 15s！每一發皆滿氣！', '#7ef7d4');
+      refreshStampSkillBar();
+    } else if (kind === 'god') {
+      if (total < 21) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `🔒 需集滿 21 枚金色郵票（目前 ${total}/21）解鎖【無敵狀態 30s】！`, '#ffe066');
+        return;
+      }
+      if (stampGodCd > 0) {
+        AudioEngine.click();
+        addPopup(x, y - 68, `✨ 無敵狀態冷卻中 (${Math.ceil(stampGodCd / 60)}s)`, '#ffe066');
+        return;
+      }
+      starPower = Math.max(starPower, 1800); // 30 seconds!
+      stampGodCd = 2700; // 45s cooldown
+      shake = Math.max(shake, 9);
+      AudioEngine.clear(false);
+      AudioEngine.starPower();
+      rings.push({ x, y: y - 28, r: 14, maxR: 160, col: '#ffe066', life: 26, max: 26 });
+      burst(x, y - 28, ['#ff5964', '#ffe066', '#5eead4', '#a78bfa', '#ffffff'], 34);
+      addPopup(x, y - 84, '✨ 皇家無敵星光 30s！所向披靡！', '#ffe066');
+      refreshStampSkillBar();
+    }
+  }
+
+  if (stampSkillTime) stampSkillTime.onclick = (e) => { e.stopPropagation(); pulseHaptic(10); triggerStampSkill('time'); stampSkillTime.blur(); };
+  if (stampSkillCharge) stampSkillCharge.onclick = (e) => { e.stopPropagation(); pulseHaptic(10); triggerStampSkill('charge'); stampSkillCharge.blur(); };
+  if (stampSkillGod) stampSkillGod.onclick = (e) => { e.stopPropagation(); pulseHaptic(12); triggerStampSkill('god'); stampSkillGod.blur(); };
+
   function syncPauseButtonsUI() {
     const isPaused = state === 'pause';
-    if (pauseBtn) pauseBtn.textContent = isPaused ? '▶ 繼續' : '❚❚ 暫停';
+    if (pauseBtn) pauseBtn.textContent = isPaused ? L('▶ 繼續', '▶ Resume') : L('❚❚ 暫停', '❚❚ Pause');
     if (mPauseBtn) mPauseBtn.textContent = isPaused ? '▶' : '❚❚';
   }
 
@@ -4982,10 +5837,11 @@
     { id: 2, cx: 196, cy: 168, rx: 162, ry: 44, topCol: '#ffd166', rimCol: '#df7b43', rockCol: '#824b5d', rockDark: '#522f43', labelX: 196, labelY: 112 },
     { id: 3, cx: 745, cy: 348, rx: 174, ry: 48, topCol: '#4ab874', rimCol: '#216342', rockCol: '#4a3528', rockDark: '#2b1e16', labelX: 745, labelY: 292 },
     { id: 4, cx: 764, cy: 168, rx: 162, ry: 44, topCol: '#8ae68c', rimCol: '#399672', rockCol: '#7d6259', rockDark: '#4c3a35', labelX: 764, labelY: 112 },
-    { id: 5, cx: 480, cy: 146, rx: 98,  ry: 34, topCol: '#7ef7d4', rimCol: '#2b8a99', rockCol: '#4c3e78', rockDark: '#29214d', labelX: 480, labelY: 70 }
+    { id: 5, cx: 480, cy: 264, rx: 94,  ry: 32, topCol: '#7ef7d4', rimCol: '#2b8a99', rockCol: '#4c3e78', rockDark: '#29214d', labelX: 480, labelY: 192 },
+    { id: 6, cx: 480, cy: 108, rx: 82,  ry: 22, topCol: '#fff49c', rimCol: '#f472b6', rockCol: '#a78bfa', rockDark: '#6d28d9', labelX: 480, labelY: 66 }
   ];
 
-  // Exact (x, y) coordinates on the 960x500 canvas for all 26 stages (1-1..5-3)
+  // Exact (x, y) coordinates on the 960x500 canvas for all 27 stages (1-1..5-3 + 6-1 Rainbow Cloudtop!)
   const MAP_NODE_POS = [
     // World 1: 晨光草原 (1-1 ~ 1-6)
     { x: 82,  y: 356 }, { x: 134, y: 334 }, { x: 186, y: 358 }, { x: 238, y: 332 }, { x: 292, y: 354 }, { x: 348, y: 326 },
@@ -4996,7 +5852,9 @@
     // World 4: 雲海風車 (4-1 ~ 4-6)
     { x: 638, y: 178 }, { x: 688, y: 154 }, { x: 738, y: 182 }, { x: 788, y: 154 }, { x: 838, y: 178 }, { x: 888, y: 148 },
     // World 5: 星空塔 (5-1 ~ 5-3)
-    { x: 428, y: 152 }, { x: 480, y: 136 }, { x: 532, y: 152 }
+    { x: 428, y: 268 }, { x: 480, y: 254 }, { x: 532, y: 268 },
+    // World 6: 彩虹雲頂 (6-1 隱藏真結局!)
+    { x: 480, y: 105 }
   ];
 
   let mapT = 0;
@@ -5154,7 +6012,10 @@
   if (paperDollBtn) paperDollBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'paperdoll'); paperDollBtn.blur(); };
   if (statsBtn) statsBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'stats'); statsBtn.blur(); };
   if (wsModeBadge) wsModeBadge.onclick = () => { wsMode = 'badges'; AudioEngine.click(); renderWorkshop(); };
+  if (wsModeAch) wsModeAch.onclick = () => { wsMode = 'achievements'; AudioEngine.click(); renderWorkshop(); };
   if (wsModeSettings) wsModeSettings.onclick = () => { wsMode = 'settings'; AudioEngine.click(); renderWorkshop(); };
+  if (achBtn) achBtn.onclick = () => { AudioEngine.unlock(); toggleWorkshop(null, 'achievements'); achBtn.blur(); };
+  if (langBtn) langBtn.onclick = () => { AudioEngine.unlock(); toggleLanguage(); langBtn.blur(); };
   if (wsModeWeapon) wsModeWeapon.onclick = () => { wsMode = 'weapons'; AudioEngine.click(); renderWorkshop(); };
   if (wsModePaperDoll) wsModePaperDoll.onclick = () => { wsMode = 'paperdoll'; AudioEngine.click(); renderWorkshop(); };
   if (wsModeStats) wsModeStats.onclick = () => { wsMode = 'stats'; AudioEngine.click(); renderWorkshop(); };
@@ -5164,7 +6025,7 @@
   if (qStatOpen) qStatOpen.onclick = () => { AudioEngine.unlock(); toggleWorkshop(true, 'stats'); qStatOpen.blur(); };
   wsCloseBtn.onclick = () => toggleWorkshop(false);
   wsUnlockAll.onclick = () => {
-    progData.unlockedChars = [0, 1, 2];
+    progData.unlockedChars = [0, 1, 2, 3];
     progData.rubyKeys = [...RUBY_KEY_IDS];
     progData.starBank += 20;
     progData.allStagesUnlocked = true;
@@ -5183,6 +6044,15 @@
       if (!it.free && !progData.ownedCosmetics.includes(it.id)) progData.ownedCosmetics.push(it.id);
     });
     if (!progData.activeBossWeapon) progData.activeBossWeapon = 'slimeWave';
+    // Also unlock 21 Golden Stamps (7 stages x 3) if below 21 so all 3 Stamp Powers can be tested right away!
+    if (getTotalStamps() < 21) {
+      let granted = 0;
+      for (let li = 0; li < LEVELS.length && granted < 21; li++) {
+        if (!LEVELS[li].stamps) continue;
+        progData.stamps[li] = [true, true, true];
+        granted += 3;
+      }
+    }
     saveProg();
     refreshCharButtons();
     refreshLevelSelectOptions();
@@ -5197,8 +6067,8 @@
     progData = {
       unlockedChars: [0],
       starBank: 0,
-      ownedBadges: { 0: [], 1: [], 2: [] },
-      equippedBadges: { 0: [], 1: [], 2: [] },
+      ownedBadges: { 0: [], 1: [], 2: [], 3: [] },
+      equippedBadges: { 0: [], 1: [], 2: [], 3: [] },
       bossWeapons: [],
       activeBossWeapon: '',
       useBossWeapon: false,
@@ -5206,9 +6076,11 @@
       clearedLevels: [],
       allStagesUnlocked: false,
       ownedCosmetics: [],
-      outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT() },
+      outfits: { 0: DEFAULT_OUTFIT(), 1: DEFAULT_OUTFIT(), 2: DEFAULT_OUTFIT(), 3: DEFAULT_OUTFIT() },
       rubyKeys: [],
       openedSpecialChests: [],
+      hellRanks: {},
+      achievements: {},
       seenDialogs: [],
       difficulty: 'normal',
       charLevel: 1,
@@ -5603,6 +6475,11 @@
     poundPause = 0;
     starPower = 0;
     atkBuffTimer = 0;
+    timeStopTimer = 0;
+    hyperChargeTimer = 0;
+    stampTimeCd = 0;
+    stampChargeCd = 0;
+    stampGodCd = 0;
     maxHp = getCharMaxHp(charIdx);
     hp = maxHp;
     refreshStatUI();
@@ -5687,9 +6564,10 @@
   function fireShot(chargeLvl = 0) {
     if (state !== 'play') return;
     if (chargeLvl === 0 && skillCd > 0) return;
+    if ((instantChargeMode || hyperChargeTimer > 0) && chargeLvl < 2) chargeLvl = 2;
 
-    attackAnim = chargeLvl > 0 ? 18 : (charIdx === 1 ? 9 : 14);
-    skillCd = chargeLvl > 0 ? 14 : (charIdx === 1 ? 10 : (charIdx === 0 ? 18 : 20));
+    attackAnim = chargeLvl > 0 ? 18 : ((charIdx === 1 || charIdx === 3) ? 9 : 14);
+    skillCd = chargeLvl > 0 ? 13 : (charIdx === 1 ? 10 : (charIdx === 3 ? 11 : (charIdx === 0 ? 18 : 20)));
     const atkMult = atkBuffTimer > 0 ? 2 : 1;
     const baseDmg = (chargeLvl === 2 ? 4 : (chargeLvl === 1 ? 2 : 1)) * atkMult;
     const pierce = chargeLvl >= 2;
@@ -5795,6 +6673,42 @@
       squashX = 1.2;
       squashY = 0.85;
       burst(x + face * 16, y - 30, chargeLvl >= 2 ? ['#ffe066', '#ff5964', '#ffffff'] : ['#ff5964', '#ffe5ec', '#ffd166'], chargeLvl ? 14 : 7);
+    } else if (charIdx === 3) {
+      // 👴 Old Postmaster (Hidden True-Ending Legend): Golden Royal Stamp Seals!
+      // Normal = rapid 2-dmg Royal Seal; Lv.1 = Triple Piercing Seals; Lv.2 = 5-way Rainbow Purifying Seals!
+      const angles = chargeLvl >= 2 ? [-0.34, -0.17, 0, 0.17, 0.34] : (chargeLvl === 1 ? [-0.20, 0, 0.20] : [0]);
+      const spd = chargeLvl >= 2 ? 15.2 : (chargeLvl === 1 ? 13.8 : 12.6);
+      const sealDmg = (chargeLvl >= 2 ? 5 : (chargeLvl === 1 ? 3 : 2)) * atkMult;
+      const sealScale = chargeLvl >= 2 ? 1.72 : (chargeLvl === 1 ? 1.32 : 1.05);
+      if (chargeLvl >= 2) {
+        shake = Math.max(shake, 9);
+        addPopup(x + face * 18, y - 68, '🌈 五向傳奇皇家金印 ×5!', '#ffe066');
+      } else if (chargeLvl === 1) {
+        addPopup(x + face * 18, y - 64, '👑 三向皇家金印 ×3!', '#ffe066');
+      }
+      for (const ang of angles) {
+        arrows.push({
+          kind: 'royalStamp',
+          x: x + face * 20,
+          y: y - 28,
+          vx: Math.cos(ang) * spd * face,
+          vy: Math.sin(ang) * spd,
+          grav: 0,
+          rot: 0,
+          spin: face * (chargeLvl >= 2 ? 0.36 : 0.24),
+          life: chargeLvl >= 2 ? 78 : 62,
+          face,
+          charge: chargeLvl,
+          dmg: sealDmg,
+          pierce: chargeLvl >= 1,
+          dispel: chargeLvl >= 2,
+          scale: sealScale,
+          hitIds: new Set()
+        });
+      }
+      squashX = 1.24;
+      squashY = 0.82;
+      burst(x + face * 18, y - 28, chargeLvl >= 2 ? ['#ffe066', '#60a5fa', '#f472b6', '#7ef7d4', '#ffffff'] : ['#ffe066', '#60a5fa', '#ffffff'], chargeLvl >= 2 ? 20 : (chargeLvl ? 14 : 8));
     }
   }
 
@@ -5810,20 +6724,22 @@
   }
 
   function triggerDash() {
-    // Only Hunter (charIdx === 1) can Dash — Invincible Wind-Pierce Dash (~200px reach, slices through Spikes & Headwinds!)
-    if (state !== 'play' || charIdx !== 1 || dashCd > 0) return;
+    // Hunter (charIdx === 1) & Hidden Legend Old Postmaster (charIdx === 3) can Dash — Invincible Wind-Pierce Dash!
+    if (state !== 'play' || (charIdx !== 1 && charIdx !== 3) || dashCd > 0) return;
     dashTimer = 16;
-    dashCd = hasBadge('wingDash') ? 12 : 22;
+    dashCd = hasBadge('wingDash') ? 12 : (charIdx === 3 ? 18 : 22);
     dashPiercedSpike = false;
     groundPound = 0;
     gliding = false;
-    vx = face * (hasBadge('wingDash') ? 13.6 : 12.6);
+    vx = face * (hasBadge('wingDash') ? 13.6 : (charIdx === 3 ? 13.2 : 12.6));
     if (!ground) vy = Math.min(vy, 0.15);
     squashX = 1.36;
     squashY = 0.72;
     AudioEngine.dash();
-    rings.push({ x: x - face * 8, y: y - 22, r: 6, maxR: 34, col: '#5eead4', life: 14, max: 14 });
-    burst(x - face * 12, y - 16, ['#5eead4', '#67e8f9', '#c7d2fe', '#ffffff'], 13);
+    const dCol = charIdx === 3 ? '#ffe066' : '#5eead4';
+    const dBurst = charIdx === 3 ? ['#ffe066', '#60a5fa', '#fff8d6', '#ffffff'] : ['#5eead4', '#67e8f9', '#c7d2fe', '#ffffff'];
+    rings.push({ x: x - face * 8, y: y - 22, r: 6, maxR: 34, col: dCol, life: 14, max: 14 });
+    burst(x - face * 12, y - 16, dBurst, 13);
   }
 
   function triggerGroundPound() {
@@ -6329,7 +7245,7 @@
       (boss.kind === 'windGolem' && weaponKind === 'moonClaw') ||
       (boss.kind === 'slimeKing' && (weaponKind === 'moonClaw' || weaponKind === 'windTornado'));
     const atkScale = getAtkMultiplier();
-    const rawDmg = (isWeakness ? dmg * 2 : dmg) * atkScale;
+    const rawDmg = oneHitMode ? boss.maxHp : ((isWeakness ? dmg * 2 : dmg) * atkScale);
     const finalDmg = Math.max(1, Math.round(rawDmg * 4) / 4);
     const dmgDisp = Number.isInteger(finalDmg) ? String(finalDmg) : finalDmg.toFixed(2).replace(/0$/, '');
 
@@ -6454,8 +7370,8 @@
     if (state === 'pause') { togglePause(); return; }
 
     if (k === 'j') {
-      // Only Fox (charIdx === 0) has Double Jump!
-      if (!ground && grace <= 0 && charIdx === 0 && airJumps > 0) {
+      // Fox (charIdx === 0) & Hidden Legend Old Postmaster (charIdx === 3) have Double Jump!
+      if (!ground && grace <= 0 && (charIdx === 0 || charIdx === 3) && airJumps > 0) {
         performDoubleJump();
       } else {
         buffer = 8;
@@ -6485,6 +7401,20 @@
     }
   }
 
+  function refreshCheatButtonsUI() {
+    const styleToggle = (btn, on, onBg, onText, labelOn, labelOff) => {
+      if (!btn) return;
+      btn.textContent = on ? labelOn : labelOff;
+      btn.style.background = on ? onBg : '';
+      btn.style.color = on ? onText : '';
+      btn.style.borderColor = on ? 'rgba(255,248,220,0.65)' : '';
+    };
+    styleToggle(cheatGodBtn, godMode, 'linear-gradient(180deg,#fb7185,#e11d48)', '#ffffff', '💖 鎖血：開', '💖 鎖血：關');
+    styleToggle(cheatBambooBtn, bambooMode, 'linear-gradient(180deg,#ffd16e,#f59e0b)', '#192235', '🚁 竹蜻蜓：開', '🚁 竹蜻蜓：關');
+    styleToggle(cheatChargeBtn, instantChargeMode, 'linear-gradient(180deg,#5eead4,#0d9488)', '#0b1e24', '⚡ 瞬蓄：開', '⚡ 瞬蓄：關');
+    styleToggle(cheatOneHitBtn, oneHitMode, 'linear-gradient(180deg,#c084fc,#9333ea)', '#ffffff', '⚔️ 秒殺：開', '⚔️ 秒殺：關');
+  }
+
   function toggleGodMode(forceVal = null) {
     godMode = forceVal !== null ? Boolean(forceVal) : !godMode;
     if (godMode) {
@@ -6497,6 +7427,7 @@
       AudioEngine.click();
       addPopup(x, y - 74, '💔 鎖血模式 OFF', '#9eb5d4');
     }
+    refreshCheatButtonsUI();
   }
 
   function toggleBambooMode(forceVal = null) {
@@ -6512,7 +7443,39 @@
       AudioEngine.click();
       addPopup(x, y - 78, '🚁 竹蜻蜓 OFF', '#9eb5d4');
     }
+    refreshCheatButtonsUI();
   }
+
+  function toggleInstantCharge(forceVal = null) {
+    instantChargeMode = forceVal !== null ? Boolean(forceVal) : !instantChargeMode;
+    if (instantChargeMode) {
+      AudioEngine.starPower();
+      burst(x, y - 32, ['#5eead4', '#ffe066', '#ffffff'], 20);
+      addPopup(x, y - 76, '⚡ 瞬間滿蓄力 ON（A／Q 皆滿氣！）', '#7ef7d4');
+    } else {
+      AudioEngine.click();
+      addPopup(x, y - 76, '⚡ 瞬間滿蓄力 OFF', '#9eb5d4');
+    }
+    refreshCheatButtonsUI();
+  }
+
+  function toggleOneHitMode(forceVal = null) {
+    oneHitMode = forceVal !== null ? Boolean(forceVal) : !oneHitMode;
+    if (oneHitMode) {
+      AudioEngine.starPower();
+      burst(x, y - 32, ['#c084fc', '#ffe066', '#ffffff'], 22);
+      addPopup(x, y - 76, '⚔️ 一擊必殺 ON（秒殺小怪與頭目！）', '#e9d5ff');
+    } else {
+      AudioEngine.click();
+      addPopup(x, y - 76, '⚔️ 一擊必殺 OFF', '#9eb5d4');
+    }
+    refreshCheatButtonsUI();
+  }
+
+  if (cheatGodBtn) cheatGodBtn.onclick = () => { AudioEngine.unlock(); toggleGodMode(); cheatGodBtn.blur(); };
+  if (cheatBambooBtn) cheatBambooBtn.onclick = () => { AudioEngine.unlock(); toggleBambooMode(); cheatBambooBtn.blur(); };
+  if (cheatChargeBtn) cheatChargeBtn.onclick = () => { AudioEngine.unlock(); toggleInstantCharge(); cheatChargeBtn.blur(); };
+  if (cheatOneHitBtn) cheatOneHitBtn.onclick = () => { AudioEngine.unlock(); toggleOneHitMode(); cheatOneHitBtn.blur(); };
 
   function applyCheatCode(raw) {
     const code = String(raw || '').trim().toLowerCase();
@@ -6522,6 +7485,25 @@
     }
     if (code === 'bamboocopter') {
       toggleBambooMode();
+      return true;
+    }
+    if (code === 'maxcharge') {
+      toggleInstantCharge();
+      return true;
+    }
+    if (code === 'onehit') {
+      toggleOneHitMode();
+      return true;
+    }
+    if (code === 'postmaster' || code === 'grandpa') {
+      if (!progData.unlockedChars.includes(3)) {
+        progData.unlockedChars.push(3);
+        progData.unlockedChars.sort((a, b) => a - b);
+        saveProg();
+      }
+      setCharacter(3);
+      AudioEngine.starPower();
+      addPopup(x, y - 82, '👴 隱藏傳奇角色【老郵政局長】已解鎖登場！', '#ffe066');
       return true;
     }
     return false;
@@ -6730,6 +7712,11 @@
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「異次元裂縫佔領了天空郵政總局，夥伴們也都失散在浮島各處⋯⋯」' },
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「我一定會救回大家、把郵局奪回來！先往晨光草原出發，長按 A 可以聚氣發射超高傷飛信！」' }
       ], 'stage_1_1');
+    } else if (cfg.code === '6-1') {
+      openStoryDialog([
+        { avatar: '🌈', speaker: '隱藏真結局 · 彩虹雲頂祕境', text: '「恭喜克服 💀 地獄全關 A 以上試煉！雲海最高處的彩虹之門為傳奇郵差敞開了！」' },
+        { avatar: '👴', speaker: '老郵政局長（遠方呼喊）', text: '「派普！羅賓！露比！老夫就在彩虹雲頂的皇家郵筒旁等著你們，快來完成最後一趟送信吧！」' }
+      ], 'stage_6_1');
     } else if (cfg.bossRush) {
       openStoryDialog([
         { avatar: '✨', speaker: '星空塔 · 頂層決戰', text: '「四大區域的封印已全數解開！突破四位頭目的連戰試煉，就能讓天空郵政總局重現光芒！」' },
@@ -6973,6 +7960,12 @@
       toggleWorkshop(null, 'settings');
       return;
     }
+    if (e.code === 'KeyT' && !e.repeat) {
+      if (cheatConsumed) return;
+      AudioEngine.unlock();
+      toggleWorkshop(null, 'achievements');
+      return;
+    }
     if (e.code === 'KeyU' && !e.repeat) {
       if (cheatConsumed) return;
       AudioEngine.unlock();
@@ -7000,6 +7993,15 @@
     if (e.code === 'KeyF' && !e.repeat) {
       if (cheatConsumed) return;
       toggleFullscreen();
+      return;
+    }
+    if (endingCutsceneActive) {
+      if ((e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') && !e.repeat) {
+        e.preventDefault();
+        AudioEngine.unlock();
+        AudioEngine.click();
+        closeEndingCutscene();
+      }
       return;
     }
     if (workshopOpen || mapOpen) {
@@ -7063,6 +8065,15 @@
     } else if (e.code === 'Digit3' && !e.repeat) {
       AudioEngine.unlock();
       setCharacter(2);
+    } else if (e.code === 'Digit4' && !e.repeat) {
+      triggerStampSkill('time');
+    } else if (e.code === 'Digit5' && !e.repeat) {
+      triggerStampSkill('charge');
+    } else if (e.code === 'Digit6' && !e.repeat) {
+      triggerStampSkill('god');
+    } else if (e.code === 'Digit7' && !e.repeat) {
+      AudioEngine.unlock();
+      setCharacter(3);
     }
   });
 
@@ -7454,8 +8465,8 @@
     if (cageLockCd > 0) cageLockCd--;
     if (secretKeyLockCd > 0) secretKeyLockCd--;
 
-    // Express Mail Countdown! (paused while exploring a Hidden Secret Room!)
-    if (!secretReturnState && LEVELS[level].timeLimit) {
+    // Express Mail Countdown! (paused inside Secret Rooms & during Time Stop!)
+    if (!secretReturnState && LEVELS[level].timeLimit && timeStopTimer <= 0) {
       timeLeft--;
       if (timeLeft <= 0) {
         timeLeft = 0;
@@ -7475,6 +8486,14 @@
     if (dashCd > 0) dashCd--;
     if (starPower > 0) starPower--;
     if (atkBuffTimer > 0) atkBuffTimer--;
+    if (timeStopTimer > 0) timeStopTimer--;
+    if (hyperChargeTimer > 0) hyperChargeTimer--;
+    if (stampTimeCd > 0) stampTimeCd--;
+    if (stampChargeCd > 0) stampChargeCd--;
+    if (stampGodCd > 0) stampGodCd--;
+    if (t % 6 === 0 && (timeStopTimer > 0 || hyperChargeTimer > 0 || stampTimeCd > 0 || stampChargeCd > 0 || stampGodCd > 0 || starPower > 480)) {
+      refreshStampSkillBar();
+    }
     if (attackAnim > 0) attackAnim--;
     if (spinAnim > 0) spinAnim--;
     if (hurtAnim > 0) hurtAnim--;
@@ -7540,8 +8559,8 @@
       if (comboTimer === 0) combo = 0;
     }
 
-    // 1. Update Moving & Cloud Platforms
-    for (const p of P) {
+    // 1. Update Moving & Cloud Platforms (Frozen cleanly during Time Stop!)
+    if (timeStopTimer <= 0) for (const p of P) {
       p.prevX = p.x;
       p.prevY = p.y;
       if (p.type === 'moveX') {
@@ -7596,9 +8615,9 @@
       y += ridingPlat.y - ridingPlat.prevY;
     }
 
-    // 1b. Update Environmental Wind Gusts (Windmill Zone & Star Tower Storms — calm inside Secret Rooms!)
+    // 1b. Update Environmental Wind Gusts (Frozen during Time Stop!)
     const wCfg = secretReturnState ? null : LEVELS[level].wind;
-    if (wCfg) {
+    if (wCfg && timeStopTimer <= 0) {
       windTimer--;
       if (windTimer <= 0) {
         if (windState === 'calm') {
@@ -7674,8 +8693,8 @@
       if (Math.abs(vx) < 0.08) vx = 0;
     }
 
-    // Apply Environmental Wind Pushback (Hunter Dash is immune; Ruby Glide catches tailwinds & resists headwind!)
-    if (wCfg && windState === 'gust' && !bambooMode && groundPound === 0 && dashTimer <= 0) {
+    // Apply Environmental Wind Pushback (Hunter Dash & Time Stop are immune!)
+    if (wCfg && windState === 'gust' && timeStopTimer <= 0 && !bambooMode && groundPound === 0 && dashTimer <= 0) {
       let push = windDir * windStrength * (ground ? 0.54 : 0.86);
       if (gliding) {
         push = windDir > 0 ? (windDir * windStrength * 1.15) : (windDir * windStrength * 0.52);
@@ -7754,8 +8773,8 @@
         vy *= 0.78;
       }
 
-      // Red Riding Hood Gliding (hold Jump in mid-air)
-      gliding = (charIdx === 2 && !ground && dashTimer <= 0 && groundPound === 0 && vy > 0.6 && K.has('j'));
+      // Red Riding Hood (charIdx === 2) & Old Postmaster (charIdx === 3) Gliding (hold Jump in mid-air)
+      gliding = ((charIdx === 2 || charIdx === 3) && !ground && dashTimer <= 0 && groundPound === 0 && vy > 0.6 && K.has('j'));
       if (groundPound === 0) {
         const grav = dashTimer > 0 ? 0.06 : (gliding ? 0.14 : 0.56);
         vy = Math.min(gliding ? 2.1 : 13.5, vy + grav);
@@ -7867,9 +8886,9 @@
       return;
     }
 
-    // 5b. Floor Spike Strips (Ambush Pop-Up State Machine + 🏹 Hunter Invincible Dash Pierce!)
+    // 5b. Floor Spike Strips (Ambush Pop-Up State Machine frozen during Time Stop!)
     for (const sp of SPIKES) {
-      if (sp.ambush) {
+      if (sp.ambush && timeStopTimer <= 0) {
         if (sp.state === 'hidden') {
           sp.ext = Math.max(0, sp.ext - 0.18);
           // Player steps near/onto the flat ambush plate -> brief warning telegraph before popping up!
@@ -7981,15 +9000,28 @@
     for (const st of STAMPS) {
       if (st.taken) continue;
       if (Math.hypot(x - st.x, (y - 26) - st.y) < 40) {
+        const beforeTotal = getTotalStamps();
         st.taken = true;
         if (!progData.stamps[level]) progData.stamps[level] = [false, false, false];
         progData.stamps[level][st.idx] = true;
         progData.starBank += 2;
         saveProg();
+        const afterTotal = getTotalStamps();
         AudioEngine.starPower();
         rings.push({ x: st.x, y: st.y, r: 8, maxR: 54, col: '#ffe066', life: 20, max: 20 });
         burst(st.x, st.y, ['#ffe066', '#ff9f43', '#ffffff'], 22);
-        addPopup(st.x, st.y - 24, `🎫 金色郵票 #${st.idx + 1}！(+2 ★)`, '#ffe066');
+        addPopup(st.x, st.y - 24, `🎫 金色郵票 #${st.idx + 1}！(+2 ★ · 共 ${afterTotal} 枚)`, '#ffe066');
+        if (beforeTotal < 6 && afterTotal >= 6) {
+          AudioEngine.clear(false);
+          addPopup(x, y - 88, '🎉 集滿 6 枚郵票！解鎖【⏳ 時間暫停 3s】(按 4)！', '#7dd3fc');
+        } else if (beforeTotal < 12 && afterTotal >= 12) {
+          AudioEngine.clear(false);
+          addPopup(x, y - 88, '🎉 集滿 12 枚郵票！解鎖【⚡ 全攻擊蓄力 15s】(按 5)！', '#7ef7d4');
+        } else if (beforeTotal < 21 && afterTotal >= 21) {
+          AudioEngine.clear(false);
+          addPopup(x, y - 88, '🎉 集滿 21 枚郵票！解鎖【✨ 無敵狀態 30s】(按 6)！', '#ffe066');
+        }
+        refreshStampSkillBar();
       }
     }
 
@@ -8163,7 +9195,7 @@
       return a.life > 0;
     });
 
-    // 10. Enemies (Slimes & Moon Bats — scaled by Difficulty!)
+    // 10. Enemies (Slimes & Moon Bats — scaled by Difficulty, frozen during Time Stop!)
     const diffNow = getDiff();
     for (const e of E) {
       if (e.dead) continue;
@@ -8173,58 +9205,64 @@
         e.y = plat.y;
         e.l = plat.x + 32;
         e.r = plat.x + plat.w - 28;
-        const slSpd = (1.05 + ((LEVELS[level].world || 1) - 1) * 0.2 + ((LEVELS[level].sub || 1) - 1) * 0.05) * diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
-        if (e.slowTimer > 0) e.slowTimer--;
-        e.x += e.d * slSpd;
-        if (e.x > e.r) { e.x = e.r; e.d = -1; }
-        if (e.x < e.l) { e.x = e.l; e.d = 1; }
+        if (timeStopTimer <= 0) {
+          const slSpd = (1.05 + ((LEVELS[level].world || 1) - 1) * 0.2 + ((LEVELS[level].sub || 1) - 1) * 0.05) * diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
+          if (e.slowTimer > 0) e.slowTimer--;
+          e.x += e.d * slSpd;
+          if (e.x > e.r) { e.x = e.r; e.d = -1; }
+          if (e.x < e.l) { e.x = e.l; e.d = 1; }
+        }
 
         if (Math.abs(e.x - x) < 30 && y > e.y - 30 && y < e.y + 34) {
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY <= e.y - 16 && vy > 0) {
             damageEnemy(e, 1, true);
-          } else {
+          } else if (timeStopTimer <= 0) {
             hurtPlayer(false);
           }
         }
       } else if (e.kind === 'bat') {
-        const prevEx = e.x;
-        const bSpd = diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
-        if (e.slowTimer > 0) e.slowTimer--;
-        e.batT = (e.batT || 0) + bSpd;
-        e.x = e.baseX + Math.sin(e.batT * 0.032 + e.phase) * e.rangeX;
-        e.y = e.baseY + Math.sin(e.batT * 0.064 + e.phase) * 16;
-        e.d = e.x >= prevEx ? 1 : -1;
+        if (timeStopTimer <= 0) {
+          const prevEx = e.x;
+          const bSpd = diffNow.enemySpd * (e.slowTimer > 0 ? 0.5 : 1);
+          if (e.slowTimer > 0) e.slowTimer--;
+          e.batT = (e.batT || 0) + bSpd;
+          e.x = e.baseX + Math.sin(e.batT * 0.032 + e.phase) * e.rangeX;
+          e.y = e.baseY + Math.sin(e.batT * 0.064 + e.phase) * 16;
+          e.d = e.x >= prevEx ? 1 : -1;
+        }
 
         if (Math.abs(e.x - x) < 28 && Math.abs((y - 24) - e.y) < 26) {
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY - 6 <= e.y && vy > 0) {
             damageEnemy(e, 1, true);
-          } else {
+          } else if (timeStopTimer <= 0) {
             hurtPlayer(false);
           }
         }
       } else if (e.kind === 'wolfCub') {
         // Summoned Shadow Wolf Cub patrolling the arena floor!
-        e.x += e.d * 2.25 * diffNow.enemySpd;
-        if (e.x > e.r) { e.x = e.r; e.d = -1; }
-        if (e.x < e.l) { e.x = e.l; e.d = 1; }
+        if (timeStopTimer <= 0) {
+          e.x += e.d * 2.25 * diffNow.enemySpd;
+          if (e.x > e.r) { e.x = e.r; e.d = -1; }
+          if (e.x < e.l) { e.x = e.l; e.d = 1; }
+        }
         if (Math.abs(e.x - x) < 28 && y > e.y - 28 && y < e.y + 32) {
           if (starPower > 0) {
             defeatEnemy(e, false);
           } else if (prevY <= e.y - 14 && vy > 0) {
             damageEnemy(e, 1, true);
-          } else {
+          } else if (timeStopTimer <= 0) {
             hurtPlayer(false);
           }
         }
       }
     }
 
-    // 10b. Mega Man × Mario Boss AI (Scaled by Difficulty!)
-    if (boss && !boss.dead) {
+    // 10b. Mega Man × Mario Boss AI (Scaled by Difficulty & completely frozen during Time Stop!)
+    if (boss && !boss.dead && timeStopTimer <= 0) {
       const dispelled = (boss.dispelledTimer || 0) > 0;
       const enraged = !dispelled && boss.hp <= boss.maxHp * diffNow.bossRagePct;
       const isSlowed = (boss.slowTimer || 0) > 0;
@@ -8673,8 +9711,8 @@
             hitGizmo(g, true);
           }
         } else {
-          g.activeTimer--;
-          if (g.activeTimer > 0 && ((g.activeTimer > 180 && g.activeTimer % 60 === 0) || (g.activeTimer <= 180 && g.activeTimer % 30 === 0))) {
+          if (timeStopTimer <= 0) g.activeTimer--;
+          if (timeStopTimer <= 0 && g.activeTimer > 0 && ((g.activeTimer > 180 && g.activeTimer % 60 === 0) || (g.activeTimer <= 180 && g.activeTimer % 30 === 0))) {
             AudioEngine.gizmoTick(g.activeTimer <= 180);
           }
           if (Math.hypot(x - g.relayX, (y - 28) - g.relayY) < 42) {
@@ -8815,9 +9853,9 @@
       return d.life > 0 && d.y < worldBottom + 80;
     });
 
-    // Update Boss Projectiles (velocity scales smoothly with Difficulty!)
+    // Update Boss Projectiles (velocity scales smoothly with Difficulty & freezes during Time Stop!)
     const shotMul = getDiff().bossSpdMul;
-    bossShots = bossShots.filter(bs => {
+    if (timeStopTimer <= 0) bossShots = bossShots.filter(bs => {
       bs.x += bs.vx * shotMul;
       bs.y += bs.vy * shotMul;
       bs.life--;
@@ -8894,25 +9932,75 @@
         progData.clearedLevels.push(level);
         saveProg();
       }
+      // Track Hell-Difficulty Rank A+ progress for unlocking World 6: Rainbow Cloudtop!
+      const clearDiff = getDiff();
+      let justUnlockedRainbow = false;
+      if (clearDiff.id === 'hell' && level < MAIN_STAGE_COUNT) {
+        const wasOpen = isRainbowCloudtopUnlocked();
+        if (!progData.hellRanks) progData.hellRanks = {};
+        if (rankVal(lastRank) > rankVal(progData.hellRanks[level])) {
+          progData.hellRanks[level] = lastRank;
+          saveProg();
+        }
+        if (!wasOpen && isRainbowCloudtopUnlocked()) {
+          justUnlockedRainbow = true;
+        }
+      }
       saveBest(level, levelStars, levelMaxStars, sec, lastRank);
       refreshLevelSelectOptions();
-      const isFinal = level === LEVELS.length - 1;
-      if (!cfgCur.bossArena) gainXp(35, goal, goalY - 58);
-      const clearDiff = getDiff();
+      const isRainbowEnd = Boolean(cfgCur.isRainbowFinale);
+      const isStarEnd = Boolean(cfgCur.bossRush);
+      const isFinal = isRainbowEnd || isStarEnd;
+      if (!cfgCur.bossArena) gainXp(isRainbowEnd ? 200 : 35, goal, goalY - 58);
+      if (isRainbowEnd) {
+        progData.starBank += 30;
+        const justUnlockedGrandpa = !progData.unlockedChars.includes(3);
+        if (justUnlockedGrandpa) {
+          progData.unlockedChars.push(3);
+          progData.unlockedChars.sort((a, b) => a - b);
+        }
+        saveProg();
+        refreshCharButtons();
+        addPopup(goal, goalY - 118, '🌈 真結局傳奇大賞 ★ +30 星幣！', '#f9a8d4');
+        if (justUnlockedGrandpa) {
+          addPopup(goal, goalY - 146, '👴 隱藏傳奇角色【老郵政局長】正式解鎖！', '#ffe066');
+        }
+      }
       if (clearDiff.clearBonus > 0) {
         progData.starBank += clearDiff.clearBonus;
         saveProg();
         addPopup(goal, goalY - 92, `${clearDiff.icon} ${clearDiff.name}通關獎勵 ★ +${clearDiff.clearBonus}！`, clearDiff.col);
       }
+      if (justUnlockedRainbow) {
+        addPopup(goal, goalY - 122, '🌈 地獄全關 A+ 達成！隱藏關卡【彩虹雲頂祕境】已解鎖！', '#f9a8d4');
+      }
       state = isFinal ? 'win' : 'next';
       refreshStatUI();
       AudioEngine.clear(isFinal);
       AudioEngine.syncBgm(true);
-      if (isFinal && typeof openStoryDialog === 'function') {
-        openStoryDialog([
-          { avatar: '👑', speaker: '天空郵政總局 · 重光宣言', text: '「異次元軍團已被擊潰！金色郵旗重新在星穹之巔升起——傳奇浮島郵差們，謝謝你們奪回了大家的郵局！」' },
-          { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: `「我們做到了！羅賓、露比，把代表希望的第一封信寄向整片雲海吧！」（已收集金色郵票 ${getTotalStamps()}/${LEVELS.filter(l => l.stamps).length * 3}）` }
-        ], 'ending_clear');
+      if (isRainbowEnd) {
+        const showTrueDialog = () => {
+          if (typeof openStoryDialog === 'function') {
+            openStoryDialog([
+              { avatar: '👴', speaker: '老郵政局長', text: '「太了不起了！你們不僅驅逐了異次元軍團，更在 💀 地獄試煉中證明了無與倫比的勇氣！」' },
+              { avatar: '🌈', speaker: '老郵政局長 · 傳奇授勳', text: '「我正式任命派普、羅賓與露比為『傳奇黃金浮島郵差』——老夫也親自重披披風加入你們！按 7 或點上方【👴 老局長】就能一起出任務！」' },
+              { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「太好了局長爺爺！只要還有人期待著信件與祝福，浮島郵差就會乘著彩虹繼續飛向天空！」' }
+            ], 'ending_true');
+          }
+        };
+        playEndingCutscene('true', showTrueDialog);
+      } else if (isStarEnd) {
+        const showNormalDialog = () => {
+          if (typeof openStoryDialog === 'function') {
+            openStoryDialog([
+              { avatar: '👑', speaker: '天空郵政總局 · 重光宣言', text: '「天空裂縫將紫霧與魔物全數吸回天際，金光重新灑滿浮島大地！郵局大門敞開——但大廳裡卻沒有看到老郵政局長的身影！」' },
+              { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: isRainbowCloudtopUnlocked()
+                ? '「🌈 彩虹雲頂祕境已經在地圖最上方打開了！快去救回老郵政局長、迎接真正的團圓吧！」'
+                : `「局長爺爺一定還在更高的雲端等我們！在 💀 地獄難度達成前 26 關全評等 A 以上（目前 ${getHellACount()}/26），就能開啟【🌈 彩虹雲頂祕境】！」` }
+            ], 'ending_clear');
+          }
+        };
+        playEndingCutscene('normal', showNormalDialog);
       }
       burst(goal, goalY - 68, ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ffffff'], 34);
       if (!isFinal) {
@@ -8945,7 +10033,7 @@
 
   function damageEnemy(e, dmg = 1, stomped = false) {
     if (e.dead) return;
-    if (e.elite && (e.hp || 1) > dmg) {
+    if (!oneHitMode && e.elite && (e.hp || 1) > dmg) {
       e.hp -= dmg;
       e.hurtFlash = 10;
       hitStop = 2;
@@ -9349,6 +10437,7 @@
       hero_0:          'assets/sprites/hero_fox.png',
       hero_1:          'assets/sprites/hero_hunter.png',
       hero_2:          'assets/sprites/hero_ruby.png',
+      hero_3:          'assets/sprites/hero_postmaster.png',
       boss_slimeKing:  'assets/sprites/boss_slime.png',
       boss_beeQueen:   'assets/sprites/boss_bee.png',
       boss_wolfKing:   'assets/sprites/boss_wolf.png',
@@ -9404,16 +10493,17 @@
       // 1. Hand-painted back equipment (wings / cape / windmill backpack) moves in lockstep!
       drawPaperDollBack(ci, outfit, anim, clk);
 
-      // 1b. Red Riding Hood Billowing Crimson Glide Canopy (for PNG mode too!)
-      if (ci === 2 && gliding) {
+      // 1b. Billowing Glide Canopy for Red Riding Hood (Crimson) & Old Postmaster (Royal Blue-Gold!)
+      if ((ci === 2 || ci === 3) && gliding) {
         const billow = Math.sin(clk * 0.25) * 3.5;
+        const isGrandpa = ci === 3;
         c.save();
-        styledPoly('#ad1825', '#331a21', 1.8,
+        styledPoly(isGrandpa ? '#1d4ed8' : '#ad1825', isGrandpa ? '#1e293b' : '#331a21', 1.8,
           -40, -42 + billow, 0, -54, 38, -42 - billow, 28, -20, -28, -20);
-        poly('#e63946', -35, -43 + billow, 0, -51, 33, -43 - billow, 21, -25, -21, -25);
-        poly('rgba(255, 224, 230, 0.28)', -20, -43, 0, -49, 18, -43, 10, -32, -10, -32);
+        poly(isGrandpa ? '#3b82f6' : '#e63946', -35, -43 + billow, 0, -51, 33, -43 - billow, 21, -25, -21, -25);
+        poly(isGrandpa ? 'rgba(255, 224, 102, 0.45)' : 'rgba(255, 224, 230, 0.28)', -20, -43, 0, -49, 18, -43, 10, -32, -10, -32);
         // Subtle golden wind ribbons trailing behind glide cloak
-        c.strokeStyle = 'rgba(255, 232, 160, 0.65)';
+        c.strokeStyle = isGrandpa ? 'rgba(255, 224, 102, 0.85)' : 'rgba(255, 232, 160, 0.65)';
         c.lineWidth = 1.6;
         c.beginPath();
         c.moveTo(-34, -38 + billow); c.quadraticCurveTo(-48, -32, -56, -24 + billow);
@@ -9946,7 +11036,9 @@
       { from: 5,  to: 24, lit: isWorldCleared(1), col: '#7ef7a0', beam: true },
       { from: 11, to: 23, lit: isWorldCleared(2), col: '#ffb38a', beam: true },
       { from: 16, to: 24, lit: isWorldCleared(3), col: '#7dd3fc', beam: true },
-      { from: 22, to: 25, lit: isWorldCleared(4), col: '#bae6fd', beam: true }
+      { from: 22, to: 25, lit: isWorldCleared(4), col: '#bae6fd', beam: true },
+      // Secret Rainbow Bridge -> World 6 Rainbow Cloudtop (6-1)!
+      { from: 24, to: 26, lit: isWorldUnlocked(6), col: '#f9a8d4', beam: true }
     ];
     for (const br of bridges) {
       const p1 = MAP_NODE_POS[br.from];
@@ -10079,6 +11171,21 @@
         oval('#7ef7d4', 480, by - 38, 7, 10);
         oval('#ffe066', 468, by - 22, 3.5, 5);
         oval('#ffe066', 492, by - 22, 3.5, 5);
+      } else if (isl.id === 6) {
+        // 🌈 World 6 Rainbow Cloudtop: Glowing 7-Color Rainbow Arch + Golden Sanctuary Crown!
+        const rbCols = ['#ff5964', '#ff9f43', '#ffe066', '#6ee7b7', '#38bdf8', '#a78bfa'];
+        c.save();
+        rbCols.forEach((rc, ri) => {
+          c.strokeStyle = rc;
+          c.lineWidth = 3.2;
+          c.globalAlpha = unlocked ? 0.85 : 0.42;
+          c.beginPath();
+          c.arc(480, by + 2, 66 - ri * 3.5, Math.PI, 0);
+          c.stroke();
+        });
+        c.restore();
+        oval('#ffffff', 416, by - 4, 15, 9);
+        oval('#ffffff', 544, by - 4, 15, 9);
       }
 
       // World Title Pill floating above each island
@@ -10098,12 +11205,15 @@
       if (!unlocked) {
         oval('rgba(20, 32, 62, 0.38)', isl.cx, by - 2, isl.rx * 0.9, isl.ry * 0.88);
         c.textAlign = 'center';
-        const lockNote = isl.id === 5
-          ? `🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`
-          : '🔒 擊敗 1-6 史萊姆王開啟';
-        const badgeY = isl.id === 5 ? by + 34 : by + 24;
-        box('rgba(10, 18, 36, 0.9)', isl.cx - 88, badgeY, 176, 22, 11);
-        label(lockNote, isl.cx, badgeY + 15, 11.2, '#ffd166', true);
+        const lockNote = isl.id === 6
+          ? `🔒 地獄全關 A+ 解鎖 (${getHellACount()}/26)`
+          : (isl.id === 5
+            ? `🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`
+            : '🔒 擊敗 1-6 史萊姆王開啟');
+        const badgeY = isl.id === 6 ? by + 18 : (isl.id === 5 ? by + 34 : by + 24);
+        const bw = isl.id === 6 ? 196 : 176;
+        box('rgba(10, 18, 36, 0.9)', isl.cx - bw * 0.5, badgeY, bw, 22, 11);
+        label(lockNote, isl.cx, badgeY + 15, 11, '#ffd166', true);
         c.textAlign = 'left';
       }
       c.restore();
@@ -10173,6 +11283,9 @@
       // Tiny rescue icon badge if companion is still waiting in this stage!
       if (lv.rescue && !isCharUnlocked(lv.rescue.charIdx) && unlocked) {
         label(lv.rescue.charIdx === 1 ? '🏹' : '🧣', p.x + 12, ny - 11, 11.5, '#ffe066', true);
+      } else if (idx < MAIN_STAGE_COUNT && progData.hellRanks && rankVal(progData.hellRanks[idx]) >= 2) {
+        // Show crisp crimson-gold Hell Rank A/S seal on World Map node!
+        label(`💀${progData.hellRanks[idx]}`, p.x + 13, ny - 10, 9.2, '#fda4af', true);
       }
 
       // Stage code tag below node (clear and crisp)
@@ -10281,10 +11394,14 @@
       subLine = getLevelLockReason(mapSelectedIdx);
       subCol = '#ffd166';
     } else {
-      const stampPart = selCfg.stamps ? `🎫 郵票 ${selStCnt}/3` : (selCfg.bossRush ? '⚔️ 四大頭目連戰' : '👑 區域關底 Boss (寬幅 1440px 競技場)');
-      const recPart = selRec ? ` · 最佳 評等 ${selRec.rank} (${selRec.sec}s)` : (selCleared ? ' · 已通關' : ' · 尚未通關');
+      const stampPart = selCfg.isRainbowFinale
+        ? '🌈 隱藏真結局祕境 · 解救老郵政局長！'
+        : (selCfg.stamps ? `🎫 郵票 ${selStCnt}/3` : (selCfg.bossRush ? '⚔️ 四大頭目連戰' : '👑 區域關底 Boss (寬幅 1440px 競技場)'));
+      const hellR = (progData.hellRanks && progData.hellRanks[mapSelectedIdx]) || '';
+      const hellPart = (mapSelectedIdx < MAIN_STAGE_COUNT && hellR) ? ` · 💀地獄 ${hellR}` : '';
+      const recPart = selRec ? ` · 最佳 ${selRec.rank} (${selRec.sec}s)` : (selCleared ? ' · 已通關' : ' · 尚未通關');
       const rescuePart = (selCfg.rescue && !isCharUnlocked(selCfg.rescue.charIdx)) ? ` · 🔓 可解救夥伴！` : '';
-      subLine = `${stampPart}${recPart}${rescuePart}`;
+      subLine = `${stampPart}${recPart}${hellPart}${rescuePart}`;
     }
     label(subLine, 92, 477, 12.5, subCol);
 
@@ -10340,6 +11457,21 @@
         c.arc(sx, sy, (i % 3 === 0 ? 1.8 : 1.1), 0, Math.PI * 2);
         c.fill();
       }
+    }
+
+    if (cfg.theme === 'rainbow') {
+      // Sweeping 7-Color Storybook Rainbow Arch across the Rainbow Cloudtop Sky!
+      const rbBands = ['#ff5964', '#ff9f43', '#ffe066', '#6ee7b7', '#38bdf8', '#a78bfa'];
+      c.save();
+      rbBands.forEach((col, bi) => {
+        c.strokeStyle = col;
+        c.globalAlpha = 0.28 + Math.sin(t * 0.03 + bi) * 0.05;
+        c.lineWidth = 14;
+        c.beginPath();
+        c.arc(W * 0.5, H + 40, 420 - bi * 15, Math.PI * 1.05, Math.PI * 1.95);
+        c.stroke();
+      });
+      c.restore();
     }
 
     if (cfg.theme === 'aurora') {
@@ -11131,6 +12263,33 @@
       c.lineTo(goal - 1, goalY - 55);
       c.lineTo(goal + 8, goalY - 62);
       c.stroke();
+
+      // Cheerful Old Postmaster NPC waiting beside the Rainbow Cloudtop Goal Mailbox!
+      if (cfg.isRainbowFinale) {
+        const pmx = goal - 58, pmy = goalY;
+        const hop = Math.abs(Math.sin(t * 0.14)) * 4;
+        oval('rgba(25, 35, 50, 0.3)', pmx, pmy, 18, 4.5);
+        c.save();
+        c.translate(pmx, pmy - hop);
+        // Royal navy Postmaster coat + gold buttons
+        styledBox('#1e3a8a', '#0f172a', -13, -34, 26, 26, 8, 1.8);
+        oval('#ffca3a', 0, -24, 2.2, 2.2);
+        oval('#ffca3a', 0, -16, 2.2, 2.2);
+        styledBox('#1e293b', '#0f172a', -10, -10, 8, 10, 3, 1.5);
+        styledBox('#1e293b', '#0f172a', 2, -10, 8, 10, 3, 1.5);
+        // Warm face, snowy mustache & golden-trimmed Postmaster cap
+        styledOval('#ffe0c2', '#3b2416', 0, -44, 13, 12, 1.7);
+        oval('#ffffff', -5, -40, 6.5, 3.2);
+        oval('#ffffff', 5, -40, 6.5, 3.2);
+        oval('#1f2937', -4.5, -46, 1.8, 2.2);
+        oval('#1f2937', 4.5, -46, 1.8, 2.2);
+        styledBox('#1d4ed8', '#0f172a', -14, -58, 28, 8, 4, 1.6);
+        styledBox('#ffca3a', '#4a2b08', -16, -52, 32, 3.5, 1.5, 1.2);
+        c.textAlign = 'center';
+        label('👴 老郵政局長', 0, -68, 11.5, '#ffe066', true);
+        c.textAlign = 'left';
+        c.restore();
+      }
     }
 
     // Floor Spike Strips (Hidden Ambush Floor Slits that rattle & burst out on long flat corridors!)
@@ -11751,6 +12910,20 @@
         styledOval(a.dispel ? '#5eead4' : '#a855f7', '#3b0764', 0, 0, 10, 10, 1.8);
         poly('#ffe066', -5, -7, 0, -13, 5, -7);
         oval('#ffffff', -3, -3, 2.8, 2.8);
+      } else if (a.kind === 'royalStamp') {
+        c.rotate(a.rot);
+        const haloCol = a.charge >= 2 ? `hsla(${(t * 18) % 360}, 95%, 72%, 0.55)` : 'rgba(255, 214, 92, 0.48)';
+        oval(haloCol, 0, 0, 18, 18);
+        styledOval(a.charge >= 2 ? '#fff3a1' : '#ffd166', '#92400e', 0, 0, 12, 12, 2);
+        styledOval('#f59e0b', '#78350f', 0, 0, 8.5, 8.5, 1.3);
+        box('#fffbeb', -5.5, -3.8, 11, 7.6, 1.5);
+        c.strokeStyle = '#b45309';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(-5, -3.2);
+        c.lineTo(0, 0.8);
+        c.lineTo(5, -3.2);
+        c.stroke();
       } else if (a.kind === 'mail') {
         c.rotate(a.rot);
         oval('rgba(255, 200, 90, 0.35)', 0, 0, 17, 13);
@@ -11834,10 +13007,20 @@
       c.restore();
     }
 
-    // Mega Man Charge Aura (A & Q), ATK Buff Aura & Mario Star Power Rainbow Aura around player
+    // Mega Man Charge Aura (A & Q), Hyper Charge Aura, ATK Buff Aura & Mario Star Power Rainbow Aura around player
     if (starPower > 0) {
       const hue = (t * 14) % 360;
       oval(`hsla(${hue}, 95%, 65%, 0.34)`, x, y - 30, 36 + Math.sin(t * 0.4) * 4, 40 + Math.sin(t * 0.4) * 4);
+    } else if (hyperChargeTimer > 0) {
+      const pulseR = 34 + Math.sin(t * 0.5) * 4;
+      oval('rgba(94, 234, 212, 0.30)', x, y - 30, pulseR, pulseR + 6);
+      c.save();
+      c.strokeStyle = 'rgba(255, 224, 102, 0.85)';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(x, y - 30, pulseR * 0.9, (pulseR + 4) * 0.9, t * 0.08, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
     } else if (qChargeTime >= 10) {
       const qReady = qChargeTime >= (hasBadge('fastCharge') ? 20 : 30);
       const pulseR = 30 + Math.sin(t * 0.45) * 4;
@@ -11970,6 +13153,45 @@
 
     c.restore(); // End world space
 
+    // === Time Stop Pocket-Watch Freeze Overlay (6 Golden Stamps Power!) ===
+    if (timeStopTimer > 0 && state === 'play') {
+      const fade = Math.min(1, timeStopTimer / 24);
+      c.save();
+      box(`rgba(14, 38, 78, ${0.24 * fade})`, 0, 0, W, H);
+      // Giant translucent celestial clock dial in center
+      c.translate(W * 0.5, H * 0.5);
+      c.strokeStyle = `rgba(125, 211, 252, ${0.32 * fade})`;
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, 0, 128, 0, Math.PI * 2);
+      c.stroke();
+      for (let ti = 0; ti < 12; ti++) {
+        const ang = (ti * Math.PI) / 6;
+        c.beginPath();
+        c.moveTo(Math.cos(ang) * 112, Math.sin(ang) * 112);
+        c.lineTo(Math.cos(ang) * 124, Math.sin(ang) * 124);
+        c.stroke();
+      }
+      // Frozen sweep hand showing remaining Time Stop fraction
+      const pct = timeStopTimer / 180;
+      c.strokeStyle = `rgba(255, 224, 102, ${0.65 * fade})`;
+      c.lineWidth = 4;
+      c.beginPath();
+      c.arc(0, 0, 134, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+      c.stroke();
+      c.restore();
+
+      box('rgba(12, 34, 68, 0.90)', W * 0.5 - 110, 100, 220, 30, 12);
+      c.strokeStyle = '#7dd3fc';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.roundRect(W * 0.5 - 110, 100, 220, 30, 12);
+      c.stroke();
+      c.textAlign = 'center';
+      label(`⏳ 時間暫停中 ${(timeStopTimer / 60).toFixed(1)}s`, W * 0.5, 120, 13.5, '#bae6fd', true);
+      c.textAlign = 'left';
+    }
+
     // === Environmental Wind Gust Screen Overlay & Alert Banner ===
     if (cfg.wind && state === 'play') {
       if (windState === 'warn' || windState === 'gust') {
@@ -12091,7 +13313,9 @@
       box('rgba(255,255,255,0.16)', W - 74, 34, 46, 12, 6);
       box(cCol, W - 74, 34, 46 * pct, 12, 6);
     } else if (starPower > 0) {
-      label(`✨ ${(starPower / 60).toFixed(0)}s`, W - 72, 44, 12, '#ffe066');
+      label(`✨ ${(starPower / 60).toFixed(0)}s`, W - 76, 44, 12, '#ffe066');
+    } else if (hyperChargeTimer > 0) {
+      label(`⚡全蓄 ${(hyperChargeTimer / 60).toFixed(0)}s`, W - 86, 44, 11.5, '#7ef7d4');
     } else if (atkBuffTimer > 0) {
       label(`⚔×2 ${(atkBuffTimer / 60).toFixed(0)}s`, W - 82, 44, 11.5, '#ff9f43');
     } else {
@@ -12285,6 +13509,26 @@
       c.roundRect(cheatBadgeX, 68, 106, 22, 9);
       c.stroke();
       label('🚁 竹蜻蜓 ON', cheatBadgeX + 10, 83, 11.5, '#ffe066', true);
+      cheatBadgeX += 112;
+    }
+    if (instantChargeMode) {
+      box('rgba(94, 234, 212, 0.24)', cheatBadgeX, 68, 92, 22, 9);
+      c.strokeStyle = 'rgba(126, 247, 212, 0.8)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(cheatBadgeX, 68, 92, 22, 9);
+      c.stroke();
+      label('⚡ 瞬蓄 ON', cheatBadgeX + 10, 83, 11.5, '#7ef7d4', true);
+      cheatBadgeX += 98;
+    }
+    if (oneHitMode) {
+      box('rgba(192, 132, 252, 0.28)', cheatBadgeX, 68, 92, 22, 9);
+      c.strokeStyle = 'rgba(216, 180, 254, 0.85)';
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.roundRect(cheatBadgeX, 68, 92, 22, 9);
+      c.stroke();
+      label('⚔️ 秒殺 ON', cheatBadgeX + 10, 83, 11.5, '#e9d5ff', true);
     }
 
     // First-level onboarding bubble
@@ -12338,17 +13582,21 @@
 
       c.textAlign = 'center';
       const titles = {
-        win: '👑 星空塔制霸！傳奇浮島郵差！',
-        next: `✉ ${cfg.code} ${cfg.name} · 過關！`,
-        pause: '❚❚ 遊戲暫停',
-        gameover: timeOutLose ? '⏰ 加急快遞逾時！' : '💫 郵差體力耗盡'
+        win: cfg.isRainbowFinale
+          ? L('🌈 真結局達成！傳奇黃金浮島郵差！', '🌈 TRUE ENDING! LEGENDARY SKY POST!')
+          : L('👑 星空塔制霸！傳奇浮島郵差！', '👑 STAR TOWER CLEARED!'),
+        next: L(`✉ ${cfg.code} ${cfg.name} · 過關！`, `✉ ${cfg.code} STAGE CLEAR!`),
+        pause: L('❚❚ 遊戲暫停', '❚❚ PAUSED'),
+        gameover: timeOutLose
+          ? L('⏰ 加急快遞逾時！', '⏰ EXPRESS TIME UP!')
+          : L('💫 郵差體力耗盡', '💫 OUT OF HEARTS')
       };
-      const nextPrompt = state === 'next' ? getPostClearPlan(level).prompt : '點畫面或按空白鍵前往下一關';
+      const nextPrompt = state === 'next' ? getPostClearPlan(level).prompt : L('點畫面或按空白鍵前往下一關', 'Click or Press Space for Next Stage');
       const prompts = {
-        win: '點畫面或按空白鍵從第 1 關再玩一次',
-        next: nextPrompt,
-        pause: '點畫面或按空白鍵繼續送信',
-        gameover: '點畫面或按空白鍵重新挑戰本關'
+        win: L('點畫面或按空白鍵從第 1 關再玩一次', 'Click or Press Space to Replay from 1-1'),
+        next: isEn() ? 'Click or Press Space to Continue' : nextPrompt,
+        pause: L('點畫面或按空白鍵繼續送信', 'Click or Press Space to Resume'),
+        gameover: L('點畫面或按空白鍵重新挑戰本關', 'Click or Press Space to Retry')
       };
 
       label(titles[state], W / 2, 184, 25, '#fff7e6', true);
@@ -12743,8 +13991,10 @@
 
   // === Fixed-Timestep Animation Loop (Fixed First-Frame Delta Bug) ===
   syncClearedBossWeapons();
+  evaluateAchievements(true);
   refreshDifficultyUI();
   updateWeaponButtonsUI();
+  applyLanguageUI();
   init(0);
   openTitleScreen(true);
   let last = null;

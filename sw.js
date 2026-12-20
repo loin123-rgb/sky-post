@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sky-post-dx-v4';
+const CACHE_NAME = 'sky-post-dx-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,9 +6,12 @@ const CORE_ASSETS = [
   './assets/icon-app.svg',
   './assets/intro_endframe.jpg',
   './assets/intro_keyframe_16x9.jpg',
+  './assets/ending_normal_startframe.jpg',
+  './assets/ending_true_startframe.jpg',
   './assets/sprites/hero_fox.png',
   './assets/sprites/hero_hunter.png',
   './assets/sprites/hero_ruby.png',
+  './assets/sprites/hero_postmaster.png',
   './assets/sprites/boss_slime.png',
   './assets/sprites/boss_bee.png',
   './assets/sprites/boss_wolf.png',
