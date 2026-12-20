@@ -854,6 +854,78 @@
     color: #192235;
   }
 
+  /* === Floating Result Action Bar (Rewarded Revive / 2x Stars / Share) === */
+  .result-action-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 16;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    max-width: 94%;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: rgba(12, 22, 44, 0.88);
+    border: 1.5px solid rgba(255, 224, 130, 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(8px);
+  }
+
+  .result-action-bar.show {
+    display: flex;
+  }
+
+  .result-action-bar button {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  .ad-preview-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 26;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 12, 26, 0.86);
+    backdrop-filter: blur(8px);
+  }
+
+  .ad-preview-modal.open {
+    display: flex;
+  }
+
+  .ad-preview-card {
+    width: min(90%, 420px);
+    padding: 20px 22px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #162647, #1f193d);
+    border: 1.5px solid rgba(255, 214, 92, 0.65);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    text-align: center;
+    color: #fff8e6;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ws-dev-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ws-dev-group.dev-hidden {
+    display: none;
+  }
+
   .title-crest {
     display: flex;
     flex-direction: column;
@@ -1764,6 +1836,7 @@
             <button id="titleMapBtn">🗺️ 浮島大地圖</button>
             <button id="titlePdBtn">🧥 紙娃娃換裝</button>
             <button id="titleReplayBtn" style="height:36px;font-size:12.5px;padding:0 13px;">🎬 重播片頭</button>
+            <button id="titleSupportBtn" style="height:36px;font-size:12.5px;padding:0 13px;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;">☕ 贊助作者</button>
           </div>
           <div id="titleProgNote" class="title-progress-note"></div>
         </div>
@@ -1814,11 +1887,13 @@
         <div id="wsWeaponBar" class="ws-weapon-bar"></div>
         <div class="ws-foot">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <button id="cheatGodBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="不扣血、墜落無傷復活">💖 鎖血：關</button>
-            <button id="cheatBambooBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="空中懸浮不會掉落，按跳躍／下方向自由升降">🚁 竹蜻蜓：關</button>
-            <button id="cheatChargeBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="短按 A／Q 立刻擊發 Lv.2 滿蓄力砲與淨化波">⚡ 瞬蓄：關</button>
-            <button id="cheatOneHitBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="任意攻擊直接秒殺小怪與頭目">⚔️ 秒殺：關</button>
-            <button id="wsUnlockAll" style="height:29px;font-size:11.5px;">🧪 解鎖全關+全角+20★+武器</button>
+            <div id="wsDevGroup" class="ws-dev-group dev-hidden">
+              <button id="cheatGodBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="不扣血、墜落無傷復活">💖 鎖血：關</button>
+              <button id="cheatBambooBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="空中懸浮不會掉落，按跳躍／下方向自由升降">🚁 竹蜻蜓：關</button>
+              <button id="cheatChargeBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="短按 A／Q 立刻擊發 Lv.2 滿蓄力砲與淨化波">⚡ 瞬蓄：關</button>
+              <button id="cheatOneHitBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="任意攻擊直接秒殺小怪與頭目">⚔️ 秒殺：關</button>
+              <button id="wsUnlockAll" style="height:29px;font-size:11.5px;">🧪 解鎖全關+全角+20★+武器</button>
+            </div>
             <button id="wsResetProg" style="height:29px;font-size:11.5px;">↺ 重置存檔</button>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
@@ -1839,6 +1914,21 @@
       </div>
     </div>
     <div id="gpToast" class="gp-toast" role="status" aria-live="polite"></div>
+    <div id="resultActionBar" class="result-action-bar" role="group" aria-label="獎勵與戰績分享">
+      <button id="resReviveBtn" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">💖 看廣告原地復活</button>
+      <button id="resDoubleBtn" style="background:linear-gradient(180deg,#ffe07d,#f59e0b);color:#192235;">✨ 看廣告星幣 ×2</button>
+      <button id="resShareBtn" style="background:linear-gradient(180deg,#5eead4,#0d9488);color:#0b1e24;">📤 複製戰績挑戰好友</button>
+    </div>
+    <div id="adPreviewModal" class="ad-preview-modal" role="dialog" aria-label="激勵獎勵與贊助">
+      <div class="ad-preview-card">
+        <div id="adPreviewTitle" style="font-size:17px;font-weight:900;color:#ffe066;">🎬 正在播放激勵廣告⋯</div>
+        <div id="adPreviewDesc" style="font-size:13px;color:#dbeafe;line-height:1.5;"></div>
+        <div id="adPreviewTimer" style="font-size:22px;font-weight:900;color:#7ef7d4;">3</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;">
+          <button id="adPreviewCloseBtn" style="height:34px;padding:0 16px;font-size:13px;">關閉</button>
+        </div>
+      </div>
+    </div>
     <div id="achToast" class="ach-toast" role="status" aria-live="polite">
       <div id="achToastIcon" class="ach-toast-icon">🏆</div>
       <div class="ach-toast-body">
@@ -1923,8 +2013,18 @@
   const wsTabs = document.getElementById('wsTabs');
   const wsGrid = document.getElementById('wsGrid');
   const wsWeaponBar = document.getElementById('wsWeaponBar');
+  const wsDevGroup = document.getElementById('wsDevGroup');
   const wsUnlockAll = document.getElementById('wsUnlockAll');
   const wsResetProg = document.getElementById('wsResetProg');
+  const resultActionBar = document.getElementById('resultActionBar');
+  const resReviveBtn = document.getElementById('resReviveBtn');
+  const resDoubleBtn = document.getElementById('resDoubleBtn');
+  const resShareBtn = document.getElementById('resShareBtn');
+  const adPreviewModal = document.getElementById('adPreviewModal');
+  const adPreviewTitle = document.getElementById('adPreviewTitle');
+  const adPreviewDesc = document.getElementById('adPreviewDesc');
+  const adPreviewTimer = document.getElementById('adPreviewTimer');
+  const adPreviewCloseBtn = document.getElementById('adPreviewCloseBtn');
   const cheatGodBtn = document.getElementById('cheatGodBtn');
   const cheatBambooBtn = document.getElementById('cheatBambooBtn');
   const cheatChargeBtn = document.getElementById('cheatChargeBtn');
@@ -1950,6 +2050,7 @@
   const titleMapBtn = document.getElementById('titleMapBtn');
   const titlePdBtn = document.getElementById('titlePdBtn');
   const titleReplayBtn = document.getElementById('titleReplayBtn');
+  const titleSupportBtn = document.getElementById('titleSupportBtn');
   const titleProgNote = document.getElementById('titleProgNote');
   const storyDialog = document.getElementById('storyDialog');
   const storyAvatar = document.getElementById('storyAvatar');
@@ -3504,6 +3605,7 @@
     setTxt('titleMapBtn', '🗺️ 浮島大地圖', '🗺️ World Map');
     setTxt('titlePdBtn', '🧥 紙娃娃換裝', '🧥 Wardrobe');
     setTxt('titleReplayBtn', '🎬 重播片頭', '🎬 Replay Intro');
+    setTxt('titleSupportBtn', '☕ 贊助作者', '☕ Tip Author');
     setTxt('introSkipBtn', '⏭ 跳過片頭', '⏭ Skip Intro');
     setTxt('endingSkipBtn', '⏭ 跳過／繼續', '⏭ Skip / Continue');
     setTxt('wsModeStats', '📊 屬性', '📊 Stats');
@@ -3612,7 +3714,7 @@
         charLevel: Math.max(1, Number(sp.charLevel) || 1),
         xp: Math.max(0, Number(sp.xp) || 0),
         stats: {
-          hp: Math.max(0, Math.min(5, Number(sp.stats && sp.stats.hp) || 0)),
+          hp: Math.max(0, Math.min(3, Number(sp.stats && sp.stats.hp) || 0)),
           atk: Math.max(0, Math.min(8, Number(sp.stats && sp.stats.atk) || 0)),
           evade: Math.max(0, Math.min(7, Number(sp.stats && sp.stats.evade) || 0))
         },
@@ -3693,7 +3795,7 @@
         charLevel: Math.max(1, Number(savedProg.charLevel) || 1),
         xp: Math.max(0, Number(savedProg.xp) || 0),
         stats: {
-          hp: Math.max(0, Math.min(5, Number(savedProg.stats && savedProg.stats.hp) || 0)),
+          hp: Math.max(0, Math.min(3, Number(savedProg.stats && savedProg.stats.hp) || 0)),
           atk: Math.max(0, Math.min(8, Number(savedProg.stats && savedProg.stats.atk) || 0)),
           evade: Math.max(0, Math.min(7, Number(savedProg.stats && savedProg.stats.evade) || 0))
         },
@@ -3707,11 +3809,11 @@
       key: 'hp',
       icon: '❤️',
       name: '生命值',
-      max: 5,
+      max: 3,
       col: '#fb7185',
       grad: 'linear-gradient(90deg, #fb7185, #e11d48)',
-      desc: '每點 +1 最大生命值，並立即回復 1 ♥（最高 +5 ♥）',
-      formatVal: (lv) => `${3 + lv + getDiff().hpBonus + (hasBadge('extraHeart') ? 1 : 0)} ♥`,
+      desc: '每點 +1 最大生命值，並立即回復 1 ♥（最高 +3 ♥，保留緊湊刺激動作節奏）',
+      formatVal: (lv) => `${3 + lv + getDiff().hpBonus + (charIdx === 3 ? 1 : 0) + (hasBadge('extraHeart') ? 1 : 0)} ♥`,
       nextDelta: '+1 最大生命值'
     },
     {
@@ -3740,7 +3842,7 @@
 
   function ensureStatsObj() {
     if (!progData.stats) progData.stats = { hp: 0, atk: 0, evade: 0 };
-    progData.stats.hp = Math.max(0, Math.min(5, Number(progData.stats.hp) || 0));
+    progData.stats.hp = Math.max(0, Math.min(3, Number(progData.stats.hp) || 0));
     progData.stats.atk = Math.max(0, Math.min(8, Number(progData.stats.atk) || 0));
     progData.stats.evade = Math.max(0, Math.min(7, Number(progData.stats.evade) || 0));
     const earned = Math.max(0, (progData.charLevel || 1) - 1);
@@ -3771,6 +3873,7 @@
     const hide = (state === 'title' || mapOpen || workshopOpen || storyDialogActive || endingCutsceneActive);
     mainEl.classList.toggle('hide-touch-pad', hide);
     if (typeof refreshStampSkillBar === 'function') refreshStampSkillBar();
+    if (typeof refreshResultActionBar === 'function') refreshResultActionBar();
   }
 
   function refreshStatUI() {
@@ -3789,8 +3892,8 @@
       levelUpBar.classList.toggle('show', canShow);
       if (lvlUpTag) lvlUpTag.textContent = `✨ 升級點數 +${pts}`;
       if (qStatHp) {
-        qStatHp.disabled = st.hp >= 5;
-        qStatHp.style.opacity = st.hp >= 5 ? '0.45' : '1';
+        qStatHp.disabled = st.hp >= 3;
+        qStatHp.style.opacity = st.hp >= 3 ? '0.45' : '1';
       }
       if (qStatAtk) {
         qStatAtk.disabled = st.atk >= 8;
@@ -3867,13 +3970,13 @@
     saveProg();
     if (gainedLevels > 0) {
       maxHp = getCharMaxHp(charIdx);
-      hp = maxHp;
+      hp = Math.min(maxHp, hp + 1);
       levelUpBeam = 75;
       AudioEngine.clear(false);
       shake = Math.max(shake, 8);
       burst(x, y - 36, ['#ffe066', '#ff9f43', '#7ef7d4', '#ffffff'], 34);
       rings.push({ x, y: y - 16, r: 10, maxR: 120, col: '#ffe066', life: 28, max: 28 });
-      addPopup(x, y - 92, `✨ LEVEL UP! Lv.${progData.charLevel} (屬性點 +${gainedLevels} · HP全滿!)`, '#ffe066');
+      addPopup(x, y - 92, `✨ LEVEL UP! Lv.${progData.charLevel} (屬性點 +${gainedLevels} · 回復 +1♥)`, '#ffe066');
       refreshStatUI();
     } else if (scaledAmt >= 15) {
       addPopup(px, py - 24, `+${scaledAmt} EXP`, '#a7f3d0');
@@ -4395,6 +4498,204 @@
   if (titleMapBtn) titleMapBtn.onclick = () => { closeTitleOverlay(); AudioEngine.unlock(); init(level); toggleWorldMap(true); titleMapBtn.blur(); };
   if (titlePdBtn) titlePdBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); toggleWorkshop(true, 'paperdoll'); titlePdBtn.blur(); };
   if (titleReplayBtn) titleReplayBtn.onclick = () => { AudioEngine.unlock(); openTitleScreen(true, true); titleReplayBtn.blur(); };
+
+  // === Free-to-Play · Rewarded Ad Bridge (CrazyGames / Poki / Preview) & Voluntary Tip Jar ===
+  // 填入你的贊助網址（如 Ko-fi / Buy Me a Coffee / 綠界 / Portaly），未填時點按鈕會顯示暖心感謝說明頁
+  const SUPPORT_URL = '';
+  let devModeUnlocked = /[?&]dev=1\b/i.test(location.search || '');
+  let revivedThisRun = false;
+  let doubledClearThisRun = false;
+  let adModalTimer = null;
+
+  function applyDevModeUI() {
+    if (wsDevGroup) wsDevGroup.classList.toggle('dev-hidden', !devModeUnlocked);
+  }
+  applyDevModeUI();
+
+  function closeAdPreviewModal() {
+    if (adModalTimer) { clearInterval(adModalTimer); adModalTimer = null; }
+    if (adPreviewModal) adPreviewModal.classList.remove('open');
+  }
+  if (adPreviewCloseBtn) adPreviewCloseBtn.onclick = () => { AudioEngine.click(); closeAdPreviewModal(); };
+
+  function openSupportModal() {
+    AudioEngine.unlock();
+    AudioEngine.click();
+    if (SUPPORT_URL) {
+      window.open(SUPPORT_URL, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (!adPreviewModal) return;
+    closeAdPreviewModal();
+    if (adPreviewTitle) adPreviewTitle.textContent = L('☕ 感謝支持《浮島郵差 · SKY POST DX》！', '☕ Support SKY POST DX!');
+    if (adPreviewDesc) {
+      adPreviewDesc.innerHTML = L(
+        '本遊戲堅持 <b>100% 免費遊玩、絕不逼課、不鎖體力</b>！<br>如果你喜歡這場浮島冒險，歡迎分享給朋友挑戰 <b>💀 地獄難度</b>，或點選過關／復活的激勵廣告支持作者繼續更新！<br><span style="font-size:11.5px;color:#9eb5d4;">（作者自願贊助連結籌備中，上線後點擊此處即可請作者喝杯咖啡 ☕）</span>',
+        '100% <b>Free-to-Play, Zero Pay-to-Win, No Stamina Locks</b>!<br>If you enjoyed this adventure, share the link with friends to challenge <b>💀 Hell Mode</b> or use voluntary rewarded ads to support future updates!'
+      );
+    }
+    if (adPreviewTimer) adPreviewTimer.textContent = '💛 謝謝你的每一份鼓勵！';
+    if (adPreviewCloseBtn) {
+      adPreviewCloseBtn.style.display = 'inline-flex';
+      adPreviewCloseBtn.textContent = L('我知道了', 'Got it!');
+    }
+    adPreviewModal.classList.add('open');
+  }
+  if (titleSupportBtn) titleSupportBtn.onclick = () => { openSupportModal(); titleSupportBtn.blur(); };
+
+  // Universal Rewarded Ad Adapter: auto-uses CrazyGames SDK v3 / Poki SDK when hosted there,
+  // or falls back to a clean 3-second sponsor preview countdown on standalone GitHub Pages!
+  window.AdBridge = {
+    requestRewarded(reason, onRewarded) {
+      const finish = (granted) => {
+        if (granted && typeof onRewarded === 'function') onRewarded();
+      };
+      // 1. CrazyGames SDK v3
+      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad) {
+        try {
+          window.CrazyGames.SDK.ad.requestAd('rewarded', {
+            adStarted: () => { try { AudioEngine.syncBgm(); } catch (_) {} },
+            adFinished: () => finish(true),
+            adError: () => finish(false)
+          });
+          return;
+        } catch (_) {}
+      }
+      // 2. Poki SDK
+      if (window.PokiSDK && typeof window.PokiSDK.rewardedBreak === 'function') {
+        try {
+          window.PokiSDK.rewardedBreak().then(ok => finish(Boolean(ok))).catch(() => finish(false));
+          return;
+        } catch (_) {}
+      }
+      // 3. Standalone Preview Countdown (3s) — ready to plug into any H5 ad network!
+      if (!adPreviewModal) { finish(true); return; }
+      closeAdPreviewModal();
+      let left = 3;
+      if (adPreviewTitle) adPreviewTitle.textContent = L('🎬 激勵獎勵準備中⋯', '🎬 Rewarded Ad Preview...');
+      if (adPreviewDesc) {
+        adPreviewDesc.innerHTML = reason === 'revive'
+          ? L('感謝支持免費獨立遊戲！倒數結束後將立即 <b>💖 滿血原地復活＋3 秒無敵</b>！', 'Thanks for supporting this free indie game! Reviving at full HP + 3s shield in...')
+          : L('感謝支持免費獨立遊戲！倒數結束後將立即領取 <b>✨ 本關星幣雙倍獎勵</b>！', 'Thanks for supporting this free indie game! Claiming 2x Stage Stars in...');
+      }
+      if (adPreviewTimer) adPreviewTimer.textContent = `${left}s`;
+      if (adPreviewCloseBtn) adPreviewCloseBtn.style.display = 'none';
+      adPreviewModal.classList.add('open');
+      adModalTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          closeAdPreviewModal();
+          finish(true);
+        } else if (adPreviewTimer) {
+          adPreviewTimer.textContent = `${left}s`;
+        }
+      }, 1000);
+    }
+  };
+
+  function refreshResultActionBar() {
+    if (!resultActionBar) return;
+    const blocked = mapOpen || workshopOpen || storyDialogActive || endingCutsceneActive;
+    const showBar = !blocked && (state === 'gameover' || state === 'next' || state === 'win');
+    resultActionBar.classList.toggle('show', showBar);
+    if (!showBar) return;
+    if (resReviveBtn) {
+      const canRevive = state === 'gameover' && !revivedThisRun;
+      resReviveBtn.style.display = canRevive ? 'inline-flex' : 'none';
+      resReviveBtn.textContent = timeOutLose
+        ? L('💖 看廣告續命 (+20秒)', '💖 Ad Revive (+20s)')
+        : L('💖 看廣告原地復活', '💖 Ad Revive (Full HP)');
+    }
+    if (resDoubleBtn) {
+      const canDouble = (state === 'next' || state === 'win') && !doubledClearThisRun;
+      const bonus = Math.max(3, levelStars);
+      resDoubleBtn.style.display = canDouble ? 'inline-flex' : 'none';
+      resDoubleBtn.textContent = L(`✨ 看廣告星幣 ×2 (+${bonus}★)`, `✨ Ad 2x Stars (+${bonus}★)`);
+    }
+    if (resShareBtn) {
+      const canShare = (state === 'next' || state === 'win');
+      resShareBtn.style.display = canShare ? 'inline-flex' : 'none';
+      resShareBtn.textContent = L('📤 複製戰績挑戰好友', '📤 Copy Score Challenge');
+    }
+  }
+
+  function revivePlayerViaAd() {
+    if (state !== 'gameover' || revivedThisRun) return;
+    AudioEngine.unlock();
+    AudioEngine.click();
+    window.AdBridge.requestRewarded('revive', () => {
+      revivedThisRun = true;
+      maxHp = getCharMaxHp(charIdx);
+      hp = maxHp;
+      if (timeOutLose) {
+        timeOutLose = false;
+        timeLeft = 20 * 60;
+      }
+      if (y > worldBottom - 20) {
+        x = respawnX;
+        y = respawnY - 12;
+      }
+      vx = 0; vy = -4;
+      invuln = 180; // 3 seconds golden shield!
+      airJumps = 1;
+      state = 'play';
+      AudioEngine.starPower();
+      AudioEngine.syncBgm();
+      burst(x, y - 28, ['#fb7185', '#ffe066', '#7ef7d4', '#ffffff'], 28);
+      rings.push({ x, y: y - 24, r: 10, maxR: 90, col: '#ffe066', life: 24, max: 24 });
+      addPopup(x, y - 78, L('💖 滿血復活＋3 秒無敵！', '💖 REVIVED! FULL HP + 3s SHIELD!'), '#ffe066');
+      refreshStatUI();
+    });
+  }
+
+  function doubleClearStarsViaAd() {
+    if ((state !== 'next' && state !== 'win') || doubledClearThisRun) return;
+    AudioEngine.unlock();
+    AudioEngine.click();
+    const bonus = Math.max(3, levelStars);
+    window.AdBridge.requestRewarded('doubleStars', () => {
+      doubledClearThisRun = true;
+      progData.starBank += bonus;
+      saveProg();
+      AudioEngine.starPower();
+      showGpToast(L(`✨ 已領取雙倍獎勵 ★ +${bonus} 星幣（目前 ★ ${progData.starBank}）！`, `✨ Claimed +${bonus} Bonus Stars! (Total ★ ${progData.starBank})`));
+      refreshStatUI();
+    });
+  }
+
+  async function shareStageResult() {
+    AudioEngine.unlock();
+    AudioEngine.click();
+    const cfg = LEVELS[level];
+    const d = getDiff();
+    const sec = (levelTicks / 60).toFixed(1);
+    const url = 'https://loin123-rgb.github.io/sky-post/';
+    const shareText = isEn()
+      ? `✉️ I cleared SKY POST DX ${cfg.code} (${d.icon} ${d.id.toUpperCase()}) in ${sec}s with Rank ${lastRank}! Hell A+ ${getHellACount()}/26 · 🏆 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}\nPlay free on phone/PC 👉 ${url}`
+      : `✉️ 我在《浮島郵差 SKY POST DX》以 ${d.icon}${d.name}難度、${sec} 秒達成【${cfg.code} ${cfg.name}】評價 ${lastRank}！（地獄全A進度 ${getHellACount()}/26 · 成就 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}）\n手機電腦免費開玩，敢來挑戰嗎？👉 ${url}`;
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareText;
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (_) {}
+    }
+    showGpToast(copied ? L('📤 戰績已複製！快貼到 Threads / LINE 挑戰朋友！', '📤 Score copied! Share it with friends!') : L('📋 無法自動複製，請手動分享網址', '📋 Could not auto-copy'));
+  }
+
+  if (resReviveBtn) resReviveBtn.onclick = (e) => { e.stopPropagation(); revivePlayerViaAd(); resReviveBtn.blur(); };
+  if (resDoubleBtn) resDoubleBtn.onclick = (e) => { e.stopPropagation(); doubleClearStarsViaAd(); resDoubleBtn.blur(); };
+  if (resShareBtn) resShareBtn.onclick = (e) => { e.stopPropagation(); shareStageResult(); resShareBtn.blur(); };
 
   // === Ending Cutscene Cinema Player (Normal & True Ending MP4) ===
   function updateEndingVideoUI() {
@@ -5163,9 +5464,13 @@
       repNorm.onclick = () => { toggleWorkshop(false); playEndingCutscene('normal'); };
       const repTrue = document.createElement('button');
       repTrue.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;';
-      repTrue.textContent = '🌈 完美結局動畫';
+      repTrue.textContent = L('🌈 完美結局動畫', '🌈 True Ending');
       repTrue.onclick = () => { toggleWorkshop(false); playEndingCutscene('true'); };
-      endRow.append(repNorm, repTrue);
+      const tipSetBtn = document.createElement('button');
+      tipSetBtn.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;';
+      tipSetBtn.textContent = L('☕ 自願贊助作者', '☕ Tip Author');
+      tipSetBtn.onclick = () => { toggleWorkshop(false); openSupportModal(); };
+      endRow.append(repNorm, repTrue, tipSetBtn);
       endBox.appendChild(endRow);
 
       touchCard.append(scaleRow, opRow, toggleRow, pwaBox, endBox);
@@ -6143,6 +6448,8 @@
     SECRET_KEY = null;
     secretReturnState = null;
     cageLockCd = 0;
+    revivedThisRun = false;
+    doubledClearThisRun = false;
     arrows = [];
     drops = [];
     cage = null;
@@ -7495,6 +7802,13 @@
       toggleOneHitMode();
       return true;
     }
+    if (code === 'devmode') {
+      devModeUnlocked = !devModeUnlocked;
+      applyDevModeUI();
+      AudioEngine.checkpoint();
+      addPopup(x, y - 82, devModeUnlocked ? '🛠️ 開發者測試面板已開啟！' : '🔒 已隱藏開發者測試面板', '#7ef7d4');
+      return true;
+    }
     if (code === 'postmaster' || code === 'grandpa') {
       if (!progData.unlockedChars.includes(3)) {
         progData.unlockedChars.push(3);
@@ -8474,6 +8788,7 @@
         AudioEngine.hurt();
         state = 'gameover';
         K.clear();
+        refreshStatUI();
         AudioEngine.syncBgm();
         return;
       }
@@ -13996,7 +14311,7 @@
   updateWeaponButtonsUI();
   applyLanguageUI();
   init(0);
-  openTitleScreen(true);
+  openTitleScreen(false);
   let last = null;
   let acc = 0;
   function frame(now) {
