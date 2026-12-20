@@ -1836,6 +1836,7 @@
             <button id="titleMapBtn">🗺️ 浮島大地圖</button>
             <button id="titlePdBtn">🧥 紙娃娃換裝</button>
             <button id="titleReplayBtn" style="height:36px;font-size:12.5px;padding:0 13px;">🎬 重播片頭</button>
+            <button id="titlePassBtn" style="height:36px;font-size:12.5px;padding:0 13px;background:rgba(126,247,212,0.16);border-color:rgba(126,247,212,0.52);color:#d7fff3;">🎫 今日暢玩 (0/3)</button>
             <button id="titleSupportBtn" style="height:36px;font-size:12.5px;padding:0 13px;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;">☕ 贊助作者</button>
           </div>
           <div id="titleProgNote" class="title-progress-note"></div>
@@ -2050,6 +2051,7 @@
   const titleMapBtn = document.getElementById('titleMapBtn');
   const titlePdBtn = document.getElementById('titlePdBtn');
   const titleReplayBtn = document.getElementById('titleReplayBtn');
+  const titlePassBtn = document.getElementById('titlePassBtn');
   const titleSupportBtn = document.getElementById('titleSupportBtn');
   const titleProgNote = document.getElementById('titleProgNote');
   const storyDialog = document.getElementById('storyDialog');
@@ -3640,6 +3642,7 @@
     if (typeof updateWeaponButtonsUI === 'function') updateWeaponButtonsUI();
     if (typeof refreshStatUI === 'function') refreshStatUI();
     if (typeof refreshAchievementBtn === 'function') refreshAchievementBtn();
+    if (typeof refreshDailyPassUI === 'function') refreshDailyPassUI();
     if (typeof syncTitleProgNote === 'function') syncTitleProgNote();
     if (typeof syncPauseButtonsUI === 'function') syncPauseButtonsUI();
     if (typeof workshopOpen !== 'undefined' && workshopOpen && typeof renderWorkshop === 'function') renderWorkshop();
@@ -3709,6 +3712,7 @@
         openedSpecialChests: Array.isArray(sp.openedSpecialChests) ? sp.openedSpecialChests : [],
         hellRanks: (sp.hellRanks && typeof sp.hellRanks === 'object') ? sp.hellRanks : {},
         achievements: (sp.achievements && typeof sp.achievements === 'object') ? sp.achievements : {},
+        dailyAd: (sp.dailyAd && typeof sp.dailyAd === 'object') ? sp.dailyAd : { date: '', count: 0 },
         seenDialogs: Array.isArray(sp.seenDialogs) ? sp.seenDialogs : [],
         difficulty: DIFF_DEFS[sp.difficulty] ? sp.difficulty : 'normal',
         charLevel: Math.max(1, Number(sp.charLevel) || 1),
@@ -3762,6 +3766,7 @@
     openedSpecialChests: [],
     hellRanks: {},
     achievements: {},
+    dailyAd: { date: '', count: 0 },
     seenDialogs: [],
     difficulty: 'normal',
     charLevel: 1,
@@ -3790,6 +3795,7 @@
         openedSpecialChests: Array.isArray(savedProg.openedSpecialChests) ? savedProg.openedSpecialChests : [],
         hellRanks: (savedProg.hellRanks && typeof savedProg.hellRanks === 'object') ? savedProg.hellRanks : {},
         achievements: (savedProg.achievements && typeof savedProg.achievements === 'object') ? savedProg.achievements : {},
+        dailyAd: (savedProg.dailyAd && typeof savedProg.dailyAd === 'object') ? savedProg.dailyAd : { date: '', count: 0 },
         seenDialogs: Array.isArray(savedProg.seenDialogs) ? savedProg.seenDialogs : [],
         difficulty: DIFF_DEFS[savedProg.difficulty] ? savedProg.difficulty : 'normal',
         charLevel: Math.max(1, Number(savedProg.charLevel) || 1),
@@ -3958,7 +3964,8 @@
   }
 
   function gainXp(amount, px = x, py = y - 48) {
-    const scaledAmt = Math.max(1, Math.round(amount * getDiff().xpMul));
+    const passMul = (typeof hasDailyVipPass === 'function' && hasDailyVipPass()) ? 1.2 : 1;
+    const scaledAmt = Math.max(1, Math.round(amount * getDiff().xpMul * passMul));
     progData.xp = (progData.xp || 0) + scaledAmt;
     let gainedLevels = 0;
     while (progData.xp >= getXpNeeded(progData.charLevel)) {
@@ -4502,10 +4509,81 @@
   // === Free-to-Play · Rewarded Ad Bridge (CrazyGames / Poki / Preview) & Voluntary Tip Jar ===
   // 填入你的贊助網址（如 Ko-fi / Buy Me a Coffee / 綠界 / Portaly），未填時點按鈕會顯示暖心感謝說明頁
   const SUPPORT_URL = '';
+  const DAILY_AD_TARGET = 3;
   let devModeUnlocked = /[?&]dev=1\b/i.test(location.search || '');
   let revivedThisRun = false;
   let doubledClearThisRun = false;
   let adModalTimer = null;
+
+  function getTodayKey() {
+    const now = new Date();
+    const y0 = now.getFullYear();
+    const m0 = String(now.getMonth() + 1).padStart(2, '0');
+    const d0 = String(now.getDate()).padStart(2, '0');
+    return `${y0}-${m0}-${d0}`;
+  }
+
+  function getDailyAdCount() {
+    const today = getTodayKey();
+    if (!progData.dailyAd || progData.dailyAd.date !== today) {
+      progData.dailyAd = { date: today, count: 0 };
+    }
+    return Math.max(0, Math.min(DAILY_AD_TARGET, Number(progData.dailyAd.count) || 0));
+  }
+
+  function hasDailyVipPass() {
+    return getDailyAdCount() >= DAILY_AD_TARGET;
+  }
+
+  function refreshDailyPassUI() {
+    const cnt = getDailyAdCount();
+    const active = cnt >= DAILY_AD_TARGET;
+    if (titlePassBtn) {
+      if (active) {
+        titlePassBtn.textContent = L('👑 今日免廣告暢玩中', '👑 Today VIP Active');
+        titlePassBtn.style.background = 'linear-gradient(180deg, #fde68a, #f59e0b)';
+        titlePassBtn.style.borderColor = 'rgba(255, 248, 220, 0.85)';
+        titlePassBtn.style.color = '#192235';
+      } else {
+        titlePassBtn.textContent = L(`🎫 今日暢玩 (${cnt}/${DAILY_AD_TARGET})`, `🎫 Daily Pass (${cnt}/${DAILY_AD_TARGET})`);
+        titlePassBtn.style.background = 'rgba(126,247,212,0.16)';
+        titlePassBtn.style.borderColor = 'rgba(126,247,212,0.52)';
+        titlePassBtn.style.color = '#d7fff3';
+      }
+    }
+    if (typeof refreshResultActionBar === 'function') refreshResultActionBar();
+  }
+
+  function recordDailyAdWatch() {
+    const today = getTodayKey();
+    const prev = getDailyAdCount();
+    const next = Math.min(DAILY_AD_TARGET, prev + 1);
+    progData.dailyAd = { date: today, count: next };
+    saveProg();
+    refreshDailyPassUI();
+    if (prev < DAILY_AD_TARGET && next >= DAILY_AD_TARGET) {
+      AudioEngine.starPower();
+      showGpToast(L('👑 今日皇家暢玩通行證已解鎖！本日復活＆雙倍星幣全面免廣告＋EXP +20%！', '👑 Today VIP Pass Unlocked! Free Revive, Free 2x Stars & +20% EXP all day!'));
+    } else if (next < DAILY_AD_TARGET) {
+      showGpToast(L(`🎫 今日暢玩進度 ${next}/${DAILY_AD_TARGET}（滿 3 次本日全面免廣告暢玩！）`, `🎫 Daily Pass ${next}/${DAILY_AD_TARGET} (3/3 unlocks ad-free VIP today!)`));
+    }
+  }
+
+  function watchAdForDailyPass() {
+    AudioEngine.unlock();
+    AudioEngine.click();
+    if (hasDailyVipPass()) {
+      showGpToast(L('👑 今日免廣告暢玩生效中！全關卡復活、雙倍星幣皆免費直領＋EXP +20%（午夜 00:00 重置）', '👑 Today VIP Pass active! Free Revive, Free 2x Stars & +20% EXP until midnight!'));
+      return;
+    }
+    window.AdBridge.requestRewarded('dailyPass', () => {
+      progData.starBank += 2;
+      recordDailyAdWatch();
+      syncTitleProgNote();
+      if (workshopOpen) renderWorkshop();
+    });
+  }
+  if (titlePassBtn) titlePassBtn.onclick = () => { watchAdForDailyPass(); titlePassBtn.blur(); };
 
   function applyDevModeUI() {
     if (wsDevGroup) wsDevGroup.classList.toggle('dev-hidden', !devModeUnlocked);
@@ -4575,8 +4653,10 @@
       if (adPreviewTitle) adPreviewTitle.textContent = L('🎬 激勵獎勵準備中⋯', '🎬 Rewarded Ad Preview...');
       if (adPreviewDesc) {
         adPreviewDesc.innerHTML = reason === 'revive'
-          ? L('感謝支持免費獨立遊戲！倒數結束後將立即 <b>💖 滿血原地復活＋3 秒無敵</b>！', 'Thanks for supporting this free indie game! Reviving at full HP + 3s shield in...')
-          : L('感謝支持免費獨立遊戲！倒數結束後將立即領取 <b>✨ 本關星幣雙倍獎勵</b>！', 'Thanks for supporting this free indie game! Claiming 2x Stage Stars in...');
+          ? L('感謝支持免費獨立遊戲！倒數結束後將立即 <b>💖 滿血原地復活＋3 秒無敵</b>（同步累計今日暢玩 3/3）！', 'Thanks for supporting this free indie game! Reviving at full HP + 3s shield (+1 Daily Pass)...')
+          : (reason === 'dailyPass'
+            ? L('感謝支持免費獨立遊戲！本次觀看贈送 <b>★ +2 星幣</b> 並累計 <b>🎫 今日暢玩通行證 +1</b>（滿 3 次本日全面免廣告！）', 'Thanks for supporting! Granting ★ +2 Stars and +1 Daily Pass progress (3/3 = Ad-Free VIP today)!')
+            : L('感謝支持免費獨立遊戲！倒數結束後將立即領取 <b>✨ 本關星幣雙倍獎勵</b>（同步累計今日暢玩 3/3）！', 'Thanks for supporting this free indie game! Claiming 2x Stage Stars (+1 Daily Pass)...'));
       }
       if (adPreviewTimer) adPreviewTimer.textContent = `${left}s`;
       if (adPreviewCloseBtn) adPreviewCloseBtn.style.display = 'none';
@@ -4599,18 +4679,22 @@
     const showBar = !blocked && (state === 'gameover' || state === 'next' || state === 'win');
     resultActionBar.classList.toggle('show', showBar);
     if (!showBar) return;
+    const vip = hasDailyVipPass();
+    const cnt = getDailyAdCount();
     if (resReviveBtn) {
       const canRevive = state === 'gameover' && !revivedThisRun;
       resReviveBtn.style.display = canRevive ? 'inline-flex' : 'none';
-      resReviveBtn.textContent = timeOutLose
-        ? L('💖 看廣告續命 (+20秒)', '💖 Ad Revive (+20s)')
-        : L('💖 看廣告原地復活', '💖 Ad Revive (Full HP)');
+      resReviveBtn.textContent = vip
+        ? (timeOutLose ? L('👑 免費續命 +20秒 (今日暢玩)', '👑 Free +20s (VIP)') : L('👑 免費原地復活 (今日暢玩)', '👑 Free Revive (VIP)'))
+        : (timeOutLose ? L(`💖 看廣告續命 +20秒 (${cnt}/3)`, `💖 Ad +20s (${cnt}/3)`) : L(`💖 看廣告原地復活 (${cnt}/3)`, `💖 Ad Revive (${cnt}/3)`));
     }
     if (resDoubleBtn) {
       const canDouble = (state === 'next' || state === 'win') && !doubledClearThisRun;
       const bonus = Math.max(3, levelStars);
       resDoubleBtn.style.display = canDouble ? 'inline-flex' : 'none';
-      resDoubleBtn.textContent = L(`✨ 看廣告星幣 ×2 (+${bonus}★)`, `✨ Ad 2x Stars (+${bonus}★)`);
+      resDoubleBtn.textContent = vip
+        ? L(`👑 免費領星幣 ×2 (+${bonus}★)`, `👑 Free 2x Stars (+${bonus}★)`)
+        : L(`✨ 看廣告星幣 ×2 (+${bonus}★ · ${cnt}/3)`, `✨ Ad 2x Stars (+${bonus}★ · ${cnt}/3)`);
     }
     if (resShareBtn) {
       const canShare = (state === 'next' || state === 'win');
@@ -4619,33 +4703,51 @@
     }
   }
 
+  function applyReviveNow() {
+    revivedThisRun = true;
+    maxHp = getCharMaxHp(charIdx);
+    hp = maxHp;
+    if (timeOutLose) {
+      timeOutLose = false;
+      timeLeft = 20 * 60;
+    }
+    if (y > worldBottom - 20) {
+      x = respawnX;
+      y = respawnY - 12;
+    }
+    vx = 0; vy = -4;
+    invuln = 180; // 3 seconds golden shield!
+    airJumps = 1;
+    state = 'play';
+    AudioEngine.starPower();
+    AudioEngine.syncBgm();
+    burst(x, y - 28, ['#fb7185', '#ffe066', '#7ef7d4', '#ffffff'], 28);
+    rings.push({ x, y: y - 24, r: 10, maxR: 90, col: '#ffe066', life: 24, max: 24 });
+    addPopup(x, y - 78, L('💖 滿血復活＋3 秒無敵！', '💖 REVIVED! FULL HP + 3s SHIELD!'), '#ffe066');
+    refreshStatUI();
+  }
+
   function revivePlayerViaAd() {
     if (state !== 'gameover' || revivedThisRun) return;
     AudioEngine.unlock();
     AudioEngine.click();
+    if (hasDailyVipPass()) {
+      applyReviveNow();
+      return;
+    }
     window.AdBridge.requestRewarded('revive', () => {
-      revivedThisRun = true;
-      maxHp = getCharMaxHp(charIdx);
-      hp = maxHp;
-      if (timeOutLose) {
-        timeOutLose = false;
-        timeLeft = 20 * 60;
-      }
-      if (y > worldBottom - 20) {
-        x = respawnX;
-        y = respawnY - 12;
-      }
-      vx = 0; vy = -4;
-      invuln = 180; // 3 seconds golden shield!
-      airJumps = 1;
-      state = 'play';
-      AudioEngine.starPower();
-      AudioEngine.syncBgm();
-      burst(x, y - 28, ['#fb7185', '#ffe066', '#7ef7d4', '#ffffff'], 28);
-      rings.push({ x, y: y - 24, r: 10, maxR: 90, col: '#ffe066', life: 24, max: 24 });
-      addPopup(x, y - 78, L('💖 滿血復活＋3 秒無敵！', '💖 REVIVED! FULL HP + 3s SHIELD!'), '#ffe066');
-      refreshStatUI();
+      recordDailyAdWatch();
+      applyReviveNow();
     });
+  }
+
+  function applyDoubleClearStarsNow(bonus) {
+    doubledClearThisRun = true;
+    progData.starBank += bonus;
+    saveProg();
+    AudioEngine.starPower();
+    showGpToast(L(`✨ 已領取雙倍獎勵 ★ +${bonus} 星幣（目前 ★ ${progData.starBank}）！`, `✨ Claimed +${bonus} Bonus Stars! (Total ★ ${progData.starBank})`));
+    refreshStatUI();
   }
 
   function doubleClearStarsViaAd() {
@@ -4653,13 +4755,13 @@
     AudioEngine.unlock();
     AudioEngine.click();
     const bonus = Math.max(3, levelStars);
+    if (hasDailyVipPass()) {
+      applyDoubleClearStarsNow(bonus);
+      return;
+    }
     window.AdBridge.requestRewarded('doubleStars', () => {
-      doubledClearThisRun = true;
-      progData.starBank += bonus;
-      saveProg();
-      AudioEngine.starPower();
-      showGpToast(L(`✨ 已領取雙倍獎勵 ★ +${bonus} 星幣（目前 ★ ${progData.starBank}）！`, `✨ Claimed +${bonus} Bonus Stars! (Total ★ ${progData.starBank})`));
-      refreshStatUI();
+      recordDailyAdWatch();
+      applyDoubleClearStarsNow(bonus);
     });
   }
 
@@ -5470,7 +5572,15 @@
       tipSetBtn.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;';
       tipSetBtn.textContent = L('☕ 自願贊助作者', '☕ Tip Author');
       tipSetBtn.onclick = () => { toggleWorkshop(false); openSupportModal(); };
-      endRow.append(repNorm, repTrue, tipSetBtn);
+      const passSetBtn = document.createElement('button');
+      passSetBtn.style.cssText = hasDailyVipPass()
+        ? 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;'
+        : 'height:29px;font-size:11.5px;flex:1;background:rgba(126,247,212,0.18);border-color:rgba(126,247,212,0.5);color:#d7fff3;';
+      passSetBtn.textContent = hasDailyVipPass()
+        ? L('👑 今日免廣告暢玩中 (EXP+20%)', '👑 Today VIP Active (+20% EXP)')
+        : L(`🎫 今日暢玩 (${getDailyAdCount()}/3 · +2★)`, `🎫 Daily Pass (${getDailyAdCount()}/3 · +2★)`);
+      passSetBtn.onclick = () => watchAdForDailyPass();
+      endRow.append(repNorm, repTrue, passSetBtn, tipSetBtn);
       endBox.appendChild(endRow);
 
       touchCard.append(scaleRow, opRow, toggleRow, pwaBox, endBox);
@@ -6386,6 +6496,7 @@
       openedSpecialChests: [],
       hellRanks: {},
       achievements: {},
+      dailyAd: { date: '', count: 0 },
       seenDialogs: [],
       difficulty: 'normal',
       charLevel: 1,
