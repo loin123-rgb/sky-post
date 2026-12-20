@@ -3986,17 +3986,21 @@
       const want = Boolean(active);
       if (want === cgGameplayActive) return;
       cgGameplayActive = want;
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
-        try {
-          if (want) window.CrazyGames.SDK.game.gameplayStart();
-          else window.CrazyGames.SDK.game.gameplayStop();
-        } catch (_) {}
-      }
+      if (!cgInited) return;
+      try {
+        const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game;
+        if (g) {
+          if (want) g.gameplayStart();
+          else g.gameplayStop();
+        }
+      } catch (_) {}
     },
     happytime() {
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game) {
-        try { window.CrazyGames.SDK.game.happytime(); } catch (_) {}
-      }
+      if (!cgInited) return;
+      try {
+        const g = window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.game;
+        if (g) g.happytime();
+      } catch (_) {}
     }
   };
   if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
@@ -4761,24 +4765,27 @@
         if (granted && typeof onRewarded === 'function') onRewarded();
       };
       // 1. CrazyGames SDK v3 (with mandatory audio mute/restore during ad playback!)
-      if (window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.ad && window.CrazyGames.SDK.environment !== 'disabled') {
+      if (cgInited) {
         try {
-          window.CrazyGames.SDK.ad.requestAd('rewarded', {
-            adStarted: () => {
-              if (window.CGBridge) window.CGBridge.setGameplay(false);
-              try { AudioEngine.setAdMute(true); } catch (_) {}
-            },
-            adFinished: () => {
-              try { AudioEngine.setAdMute(false); } catch (_) {}
-              finish(true);
-            },
-            adError: () => {
-              try { AudioEngine.setAdMute(false); } catch (_) {}
-              showGpToast(L('目前暫無可用獎勵廣告，請稍後再試或免費繼續！', 'Rewarded ad unavailable right now — try again or continue free!'));
-              finish(false);
-            }
-          });
-          return;
+          const sdk = window.CrazyGames && window.CrazyGames.SDK;
+          if (sdk && sdk.environment !== 'disabled' && sdk.ad) {
+            sdk.ad.requestAd('rewarded', {
+              adStarted: () => {
+                if (window.CGBridge) window.CGBridge.setGameplay(false);
+                try { AudioEngine.setAdMute(true); } catch (_) {}
+              },
+              adFinished: () => {
+                try { AudioEngine.setAdMute(false); } catch (_) {}
+                finish(true);
+              },
+              adError: () => {
+                try { AudioEngine.setAdMute(false); } catch (_) {}
+                showGpToast(L('目前暫無可用獎勵廣告，請稍後再試或免費繼續！', 'Rewarded ad unavailable right now — try again or continue free!'));
+                finish(false);
+              }
+            });
+            return;
+          }
         } catch (_) {}
       }
       // 2. Poki SDK
