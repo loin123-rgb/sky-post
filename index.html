@@ -1810,7 +1810,7 @@
   <div class="canvas-wrap">
     <canvas width="960" height="500" id="game"></canvas>
     <div id="introStage" class="intro-stage" role="region" aria-label="開場動畫與標題主畫面">
-      <video id="introVideo" src="assets/intro.mp4" poster="assets/intro_keyframe_16x9.jpg" playsinline preload="auto"></video>
+      <video id="introVideo" src="assets/intro.mp4" poster="assets/intro_keyframe_16x9.jpg" playsinline preload="none"></video>
       <img class="intro-endframe" src="assets/intro_endframe.jpg" alt="浮島郵差主畫面">
       <div id="introPlayGate" class="intro-play-gate">
         <button id="introPlayBtn" class="intro-play-btn">✦ 點擊畫面開始 · PRESS SPACE ✦</button>
@@ -1948,7 +1948,7 @@
       <button id="downBtn" aria-label="下壓重擊／進入秘境">⬇ 下壓／秘境</button>
       <div id="dpadThumb" class="dpad-thumb"></div>
     </div>
-    <div class="hint-bar">
+    <div id="hintBar" class="hint-bar">
       <span><kbd class="key-cap">←</kbd><kbd class="key-cap">→</kbd> 移動</span>
       <span><kbd class="key-cap">Space</kbd> 跳躍（🦊二段跳 / 🧣滑翔）</span>
       <span><kbd class="key-cap">↓</kbd> 下壓重擊</span>
@@ -2405,12 +2405,12 @@
   };
 
   const WORLDS = [
-    { id: 1, icon: '🌿', name: '晨光草原', tag: '1-1 ~ 1-5 · Boss 👑 史萊姆王', bossCode: '1-6', accent: '#7ef7a0' },
-    { id: 2, icon: '🍑', name: '蜜桃峽谷', tag: '2-1 ~ 2-5 · Boss 🐝 蜜桃蜂后', bossCode: '2-6', accent: '#ffb38a' },
-    { id: 3, icon: '🌲', name: '月光森林', tag: '3-1 ~ 3-4 · Boss 🐺 月夜狼王', bossCode: '3-5', accent: '#7dd3fc' },
-    { id: 4, icon: '🌬️', name: '雲海風車', tag: '4-1 ~ 4-5 · Boss ⚙️ 風車巨像', bossCode: '4-6', accent: '#bae6fd' },
-    { id: 5, icon: '✨', name: '星空塔',   tag: '5-1 ~ 5-3 · 通關前 4 大區域解鎖', bossCode: '5-3', accent: '#fde047', isFinalWorld: true },
-    { id: 6, icon: '🌈', name: '彩虹雲頂', tag: '6-1 隱藏真結局 · 地獄全關 A 以上解鎖', bossCode: '6-1', accent: '#f9a8d4', isSecretWorld: true }
+    { id: 1, icon: '🌿', name: '晨光草原', en: 'Morning Meadow', tag: '1-1 ~ 1-5 · Boss 👑 史萊姆王', bossCode: '1-6', accent: '#7ef7a0' },
+    { id: 2, icon: '🍑', name: '蜜桃峽谷', en: 'Peach Canyon',   tag: '2-1 ~ 2-5 · Boss 🐝 蜜桃蜂后', bossCode: '2-6', accent: '#ffb38a' },
+    { id: 3, icon: '🌲', name: '月光森林', en: 'Moonlit Forest', tag: '3-1 ~ 3-4 · Boss 🐺 月夜狼王', bossCode: '3-5', accent: '#7dd3fc' },
+    { id: 4, icon: '🌬️', name: '雲海風車', en: 'Windmill Isles', tag: '4-1 ~ 4-5 · Boss ⚙️ 風車巨像', bossCode: '4-6', accent: '#bae6fd' },
+    { id: 5, icon: '✨', name: '星空塔',   en: 'Star Tower',     tag: '5-1 ~ 5-3 · 通關前 4 大區域解鎖', bossCode: '5-3', accent: '#fde047', isFinalWorld: true },
+    { id: 6, icon: '🌈', name: '彩虹雲頂', en: 'Rainbow Cloudtop', tag: '6-1 隱藏真結局 · 地獄全關 A 以上解鎖', bossCode: '6-1', accent: '#f9a8d4', isSecretWorld: true }
   ];
 
   // 26 Hand-crafted Stages: 4 Worlds (1-1~1-6, 2-1~2-6, 3-1~3-5, 4-1~4-6) + Final Star Tower (5-1~5-3)
@@ -3573,11 +3573,14 @@
 
   // === Persistent Touch / UI Preferences, Bilingual i18n (ZH / EN), PWA & Save Code ===
   const PREFS_KEY = 'sky_post_dx_prefs_v1';
-  const defaultAutoLang = /^zh\b/i.test((navigator && navigator.language) || 'zh') ? 'zh' : 'en';
+  const cgEarlyHost = /crazygames\./i.test(location.hostname || '') || /crazygames\./i.test(document.referrer || '');
+  const defaultAutoLang = cgEarlyHost ? 'en' : (/^zh\b/i.test((navigator && navigator.language) || 'zh') ? 'zh' : 'en');
   let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: defaultAutoLang };
+  let hasSavedLangPref = false;
   try {
     const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
     if (savedPrefs && typeof savedPrefs === 'object') {
+      hasSavedLangPref = (savedPrefs.lang === 'en' || savedPrefs.lang === 'zh');
       uiPrefs = {
         padScale: Math.max(0.8, Math.min(1.3, Number(savedPrefs.padScale) || 1.0)),
         padOpacity: Math.max(0.35, Math.min(1.0, Number(savedPrefs.padOpacity) || 0.85)),
@@ -3635,6 +3638,16 @@
     const crestSm = document.querySelector('.title-crest small');
     if (crestH1) crestH1.textContent = en ? 'SKY POST DX' : '浮 島 郵 差';
     if (crestSm) crestSm.textContent = en ? '✦ FLOATING ISLAND ACTION ADVENTURE ✦' : '✦ SKY POST DX · 奇幻浮島大冒險 ✦';
+    const hintBarEl = document.getElementById('hintBar');
+    if (hintBarEl) {
+      hintBarEl.innerHTML = en
+        ? '<span><kbd class="key-cap">←</kbd><kbd class="key-cap">→</kbd> Move</span><span><kbd class="key-cap">Space</kbd> Jump (🦊2xJump / 🧣Glide)</span><span><kbd class="key-cap">↓</kbd> Ground Pound</span><span><kbd class="key-cap">A</kbd> Shoot / Charge</span><span><kbd class="key-cap">Shift</kbd> 🏹Dash</span>'
+        : '<span><kbd class="key-cap">←</kbd><kbd class="key-cap">→</kbd> 移動</span><span><kbd class="key-cap">Space</kbd> 跳躍（🦊二段跳 / 🧣滑翔）</span><span><kbd class="key-cap">↓</kbd> 下壓重擊</span><span><kbd class="key-cap">A</kbd> 攻擊／蓄力</span><span><kbd class="key-cap">Shift</kbd> 🏹衝刺</span>';
+    }
+    const sHint = document.getElementById('storyHint');
+    if (sHint) sHint.textContent = en ? 'Click / Space to Continue ▸' : '點擊／Space 繼續 ▸';
+    const bTitle = document.querySelector('.brand-title b');
+    if (bTitle) bTitle.textContent = en ? 'SKY POST' : '浮島郵差';
     const diffNames = en
       ? { easy: '🌱 Easy', normal: '⚖️ Normal', hard: '🔥 Hard', hell: '💀 Hell' }
       : { easy: '🌱 容易', normal: '⚖️ 標準', hard: '🔥 困難', hell: '💀 地獄' };
@@ -3899,7 +3912,13 @@
         cgInited = true;
         const env = window.CrazyGames.SDK.environment;
         if (env === 'crazygames' || env === 'local') {
-          if (env === 'crazygames') cgHosted = true;
+          if (env === 'crazygames') {
+            cgHosted = true;
+            if (!hasSavedLangPref && uiPrefs.lang !== 'en') {
+              uiPrefs.lang = 'en';
+              applyLanguageUI();
+            }
+          }
           try { window.CrazyGames.SDK.game.loadingStop(); } catch (_) {}
         }
         if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
@@ -4696,6 +4715,7 @@
             },
             adError: () => {
               try { AudioEngine.setAdMute(false); } catch (_) {}
+              showGpToast(L('目前暫無可用獎勵廣告，請稍後再試或免費繼續！', 'Rewarded ad unavailable right now — try again or continue free!'));
               finish(false);
             }
           });
@@ -8201,40 +8221,76 @@
     refreshStatUI();
   }
 
+  function localizeSign(txt) {
+    if (!isEn() || !txt) return txt;
+    if (txt.includes('發光水晶機關')) return '🎯 Shoot the glowing crystal switch to unseal the Royal Chest!';
+    if (txt.includes('隱藏地刺偷襲')) return '🔺 Ambush floor spikes ahead! Shift Dash or hop on Anchor Bricks →';
+    if (txt.includes('立體大峽谷')) return '🏔️ Deep Sky Canyon! Hold Jump to glide down with Ruby ↘';
+    if (txt.includes('第二段大峽谷')) return '🧣 Second Canyon! Glide down to grab the star arc ↘';
+    if (txt.includes('巨型香菇連跳')) return '🍄 Bounce on giant mushrooms to climb back to the goal ↗';
+    if (txt.includes('強逆風') || txt.includes('逆風')) return '🌬️ Strong Wind Gusts! Use Shift Dash or time your jumps!';
+    if (txt.includes('加急快遞') || txt.includes('沙漏')) return '⚡ Express Delivery! Grab Hourglasses (+6s) & sprint to the Mailbox!';
+    if (txt.includes('崩落') || txt.includes('裂開')) return '⚠️ Crumbling bridges! Keep moving and double jump!';
+    if (txt.includes('秘境') || txt.includes('傳送門')) return '🌀 Hidden Secret Realm! Press ↓ at the portal to enter!';
+    if (txt.includes('下壓') || txt.includes('壓力開關')) return '🔴 Press ↓ in mid-air to Ground Pound the switch!';
+    return txt;
+  }
+
   function maybeTriggerStageDialog(cfg) {
     if (!cfg || state !== 'play' || isIntroOverlayActive()) return;
     if (cfg.code === '1-1') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"A dimensional rift seized Sky Post Central, scattering our friends across the floating islands..."' },
+        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"Let\'s rescue everyone and reclaim our Post Office! Move with ←→, Double Jump with Space, and hold A for a Mega Charge Shot!"' }
+      ] : [
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「異次元裂縫佔領了天空郵政總局，夥伴們也都失散在浮島各處⋯⋯」' },
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「我一定會救回大家、把郵局奪回來！先往晨光草原出發，長按 A 可以聚氣發射超高傷飛信！」' }
       ], 'stage_1_1');
     } else if (cfg.code === '6-1') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '🌈', speaker: 'Secret True Ending · Rainbow Cloudtop', text: '"You conquered Hell Mode with Rank A+ on all 26 stages! The Rainbow Gate above the clouds is open!"' },
+        { avatar: '👴', speaker: 'Grandpa Postmaster', text: '"Pip! Robin! Ruby! I\'m waiting by the Royal Mailbox at the top of the rainbow—bring home the final delivery!"' }
+      ] : [
         { avatar: '🌈', speaker: '隱藏真結局 · 彩虹雲頂祕境', text: '「恭喜克服 💀 地獄全關 A 以上試煉！雲海最高處的彩虹之門為傳奇郵差敞開了！」' },
         { avatar: '👴', speaker: '老郵政局長（遠方呼喊）', text: '「派普！羅賓！露比！老夫就在彩虹雲頂的皇家郵筒旁等著你們，快來完成最後一趟送信吧！」' }
       ], 'stage_6_1');
     } else if (cfg.bossRush) {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '✨', speaker: 'Star Tower · Final Summit', text: '"All four regional seals are broken! Defeat the 4-Boss Rush to restore Sky Post Central!"' },
+        { avatar: '🦊', speaker: 'Sky Post Squad', text: '"Swap heroes with 1/2/3/C and Boss Weapons with E to exploit elemental weaknesses!"' }
+      ] : [
         { avatar: '✨', speaker: '星空塔 · 頂層決戰', text: '「四大區域的封印已全數解開！突破四位頭目的連戰試煉，就能讓天空郵政總局重現光芒！」' },
         { avatar: '🦊', speaker: '浮島郵差小隊', text: '「活用 1/2/3 切換夥伴與 E 切換弱點 Boss 武器，一口氣奪回我們的郵局吧！」' }
       ], 'boss_rush');
     } else if (cfg.bossKind === 'slimeKing') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '👑', speaker: 'Slime King', text: '"Glub glub! This magic postal glue is delicious! Try surviving my Royal Stomp!"' },
+        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"Strike when he lands using Charge Shots (hold A) or Ground Pound (↓ in air) to claim his Boss Weapon!"' }
+      ] : [
         { avatar: '👑', speaker: '郵件大盜 · 史萊姆王', text: '「咕嚕嚕！總局的魔法膠水真香甜～想搶回浮島郵局，先接下本王的彈跳震波吧！」' },
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「趁牠跳落地後的破綻用蓄力砲或空中下壓 (↓) 重擊！打倒牠就能奪取專屬武器！」' }
       ], 'boss_slimeKing');
     } else if (cfg.bossKind === 'beeQueen') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '🐝', speaker: 'Peach Bee Queen', text: '"Bzzz! Who dares trespass in Peach Canyon? Swarm guards, attack!"' },
+        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"Use the Slime Wave (Q) from Slime King for 2x weakness damage and slow!"' }
+      ] : [
         { avatar: '🐝', speaker: '峽谷女王 · 蜜桃蜂后', text: '「嗡嗡——誰敢闖進蜜桃大峽谷！護衛蜂群，給這位小郵差一點顏色瞧瞧！」' },
         { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「她飛在空中很靈活！試試用史萊姆王奪來的 🟣 王者紫晶波 (Q)，能造成 2 倍弱點克制與遲緩！」' }
       ], 'boss_beeQueen');
     } else if (cfg.bossKind === 'wolfKing') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '🐺', speaker: 'Moonlight Wolf King', text: '"AWOOO! Under the Blood Moon, none shall leave this forest!"' },
+        { avatar: '🏹', speaker: 'Robin the Hunter', text: '"Hold Q with Slime Wave to fire a Purifying Blast and dispel his Blood-Moon Berserk!"' }
+      ] : [
         { avatar: '🐺', speaker: '森林霸主 · 月夜狼王', text: '「嗷嗚——血月降臨！在黑氣吞噬森林前，沒有人能走出這片月夜古林！」' },
         { avatar: '🏹', speaker: '森林獵人 · 羅賓', text: '「小心牠的血月狂暴！長按 Q 發射淨化版 🟣 史萊姆黏液波，就能一口氣沖散狂暴 Buff！」' }
       ], 'boss_wolfKing');
     } else if (cfg.bossKind === 'windGolem') {
-      openStoryDialog([
+      openStoryDialog(isEn() ? [
+        { avatar: '⚙️', speaker: 'Windmill Golem', text: '"RUMBLE—Gale chains engaged! All intruders will be blown off the sky isles!"' },
+        { avatar: '🧣', speaker: 'Ruby', text: '"Use Moon Claw (Q) from Wolf King—its piercing blade deals 2x weakness damage!"' }
+      ] : [
         { avatar: '⚙️', speaker: '雲海守衛 · 風車巨像', text: '「轟隆隆——暴風鎖鏈啟動！凡進入風車塔者，皆將被狂風吹落雲海！」' },
         { avatar: '🧣', speaker: '小紅帽 · 露比', text: '「巨像的裝甲好厚重！快用狼王奪來的 🌙 銀月狼爪斬 (Q)，穿透光刃能打出 2 倍弱點傷害！」' }
       ], 'boss_windGolem');
@@ -10479,7 +10535,11 @@
       if (isRainbowEnd) {
         const showTrueDialog = () => {
           if (typeof openStoryDialog === 'function') {
-            openStoryDialog([
+            openStoryDialog(isEn() ? [
+              { avatar: '👴', speaker: 'Grandpa Postmaster', text: '"Splendid work! You drove back the rift and proved your courage in the 💀 Hell Trials!"' },
+              { avatar: '🌈', speaker: 'Grandpa Postmaster · Royal Award', text: '"I dub Pip, Robin & Ruby Legendary Golden Postmen—and I\'m joining your squad! Press 7 or click [👴 Chief] anytime!"' },
+              { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"Thank you, Chief! As long as someone awaits a letter, SKY POST will keep soaring across the rainbow!"' }
+            ] : [
               { avatar: '👴', speaker: '老郵政局長', text: '「太了不起了！你們不僅驅逐了異次元軍團，更在 💀 地獄試煉中證明了無與倫比的勇氣！」' },
               { avatar: '🌈', speaker: '老郵政局長 · 傳奇授勳', text: '「我正式任命派普、羅賓與露比為『傳奇黃金浮島郵差』——老夫也親自重披披風加入你們！按 7 或點上方【👴 老局長】就能一起出任務！」' },
               { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「太好了局長爺爺！只要還有人期待著信件與祝福，浮島郵差就會乘著彩虹繼續飛向天空！」' }
@@ -10490,7 +10550,12 @@
       } else if (isStarEnd) {
         const showNormalDialog = () => {
           if (typeof openStoryDialog === 'function') {
-            openStoryDialog([
+            openStoryDialog(isEn() ? [
+              { avatar: '👑', speaker: 'Sky Post Central Reclaimed!', text: '"The sky rift vacuumed away the dark mist and monsters as sunlight returned—yet the open post office hall is empty, with no sign of Grandpa Postmaster!"' },
+              { avatar: '🦊', speaker: 'Pip the Fox Postman', text: isRainbowCloudtopUnlocked()
+                ? '"🌈 Rainbow Cloudtop is now open atop the World Map! Let\'s rescue Grandpa Postmaster!"'
+                : `"Grandpa must be waiting above the clouds! Clear all 26 stages with Rank A+ in 💀 Hell Mode (${getHellACount()}/26) to unlock [🌈 Rainbow Cloudtop]!"` }
+            ] : [
               { avatar: '👑', speaker: '天空郵政總局 · 重光宣言', text: '「天空裂縫將紫霧與魔物全數吸回天際，金光重新灑滿浮島大地！郵局大門敞開——但大廳裡卻沒有看到老郵政局長的身影！」' },
               { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: isRainbowCloudtopUnlocked()
                 ? '「🌈 彩虹雲頂祕境已經在地圖最上方打開了！快去救回老郵政局長、迎接真正的團圓吧！」'
@@ -11696,7 +11761,8 @@
       c.stroke();
       c.textAlign = 'center';
       const titleBadge = cleared ? ' 👑' : (!unlocked ? ' 🔒' : '');
-      label(`${wMeta.icon} 區域 ${wMeta.id} · ${wMeta.name}${titleBadge}`, isl.labelX, isl.labelY + 2 + bobOf(isl.id), 12.2, unlocked ? '#fff7e6' : '#a8bdd8', true);
+      const wName = isEn() ? (wMeta.en || wMeta.name) : wMeta.name;
+      label(isEn() ? `${wMeta.icon} W${wMeta.id} · ${wName}${titleBadge}` : `${wMeta.icon} 區域 ${wMeta.id} · ${wName}${titleBadge}`, isl.labelX, isl.labelY + 2 + bobOf(isl.id), 12.2, unlocked ? '#fff7e6' : '#a8bdd8', true);
       c.textAlign = 'left';
 
       // Misty veil over locked worlds so lock state is immediately clear visually
@@ -11704,10 +11770,10 @@
         oval('rgba(20, 32, 62, 0.38)', isl.cx, by - 2, isl.rx * 0.9, isl.ry * 0.88);
         c.textAlign = 'center';
         const lockNote = isl.id === 6
-          ? `🔒 地獄全關 A+ 解鎖 (${getHellACount()}/26)`
+          ? L(`🔒 地獄全關 A+ 解鎖 (${getHellACount()}/26)`, `🔒 Hell A+ All 26 (${getHellACount()}/26)`)
           : (isl.id === 5
-            ? `🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`
-            : '🔒 擊敗 1-6 史萊姆王開啟');
+            ? L(`🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`, `🔒 Clear 4 Worlds (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`)
+            : L('🔒 擊敗 1-6 史萊姆王開啟', '🔒 Beat 1-6 Slime King'));
         const badgeY = isl.id === 6 ? by + 18 : (isl.id === 5 ? by + 34 : by + 24);
         const bw = isl.id === 6 ? 196 : 176;
         box('rgba(10, 18, 36, 0.9)', isl.cx - bw * 0.5, badgeY, bw, 22, 11);
@@ -11835,15 +11901,15 @@
     c.roundRect(16, 10, 928, 38, 14);
     c.stroke();
 
-    label('🗺️ 浮島世界大地圖', 32, 34, 15.5, '#fff7e6', true);
-    label(`🌍 ${clearedWorlds}/4 大區域制霸`, 216, 34, 13.5, clearedWorlds === 4 ? '#7ef7d4' : '#ffe066', true);
-    label(`🎫 金色郵票 ${getTotalStamps()}/${maxStamps}`, 356, 34, 13, '#ffd166', true);
+    label(L('🗺️ 浮島世界大地圖', '🗺️ SKY WORLD MAP'), 32, 34, 15.5, '#fff7e6', true);
+    label(L(`🌍 ${clearedWorlds}/4 大區域制霸`, `🌍 ${clearedWorlds}/4 Worlds`), 216, 34, 13.5, clearedWorlds === 4 ? '#7ef7d4' : '#ffe066', true);
+    label(L(`🎫 金色郵票 ${getTotalStamps()}/${maxStamps}`, `🎫 Stamps ${getTotalStamps()}/${maxStamps}`), 356, 34, 13, '#ffd166', true);
     const scOwned = (progData.openedSpecialChests || []).length;
     const scMax = getTotalSpecialChestsCount();
-    label(`👑 特殊寶箱 ${scOwned}/${scMax}`, 496, 34, 13, '#7ef7d4', true);
+    label(L(`👑 特殊寶箱 ${scOwned}/${scMax}`, `👑 Chests ${scOwned}/${scMax}`), 496, 34, 13, '#7ef7d4', true);
     label(`★ ${progData.starBank}`, 632, 34, 13, '#ffe066', true);
     c.textAlign = 'right';
-    label('方向鍵／點擊選關 · Space / Enter 出發 · G 返回', 930, 33, 12, '#9eb5d4');
+    label(L('方向鍵／點擊選關 · Space / Enter 出發 · G 返回', 'Arrows / Click · Space / Enter Play · G Back'), 930, 33, 12, '#9eb5d4');
     c.textAlign = 'left';
 
     if (mapBannerText) {
@@ -11880,7 +11946,9 @@
     c.textAlign = 'left';
 
     // Stage Title + Region + Status
-    const stageHeadline = `${selWorld.icon} ${selWorld.name} · ${selCfg.name}${selCfg.bossArena ? ' (頭目戰)' : ''}`;
+    const stageHeadline = isEn()
+      ? `${selWorld.icon} ${selWorld.en || selWorld.name} · Stage ${selCfg.code}${selCfg.bossArena ? ' (BOSS)' : ''}`
+      : `${selWorld.icon} ${selWorld.name} · ${selCfg.name}${selCfg.bossArena ? ' (頭目戰)' : ''}`;
     label(stageHeadline, 92, 456, 15.5, '#fff7e6', true);
 
     let subLine = '';
@@ -11893,12 +11961,12 @@
       subCol = '#ffd166';
     } else {
       const stampPart = selCfg.isRainbowFinale
-        ? '🌈 隱藏真結局祕境 · 解救老郵政局長！'
-        : (selCfg.stamps ? `🎫 郵票 ${selStCnt}/3` : (selCfg.bossRush ? '⚔️ 四大頭目連戰' : '👑 區域關底 Boss (寬幅 1440px 競技場)'));
+        ? L('🌈 隱藏真結局祕境 · 解救老郵政局長！', '🌈 Secret True Ending · Rescue Grandpa Postmaster!')
+        : (selCfg.stamps ? L(`🎫 郵票 ${selStCnt}/3`, `🎫 Stamps ${selStCnt}/3`) : (selCfg.bossRush ? L('⚔️ 四大頭目連戰', '⚔️ 4-Boss Rush') : L('👑 區域關底 Boss (寬幅 1440px 競技場)', '👑 World Boss Arena')));
       const hellR = (progData.hellRanks && progData.hellRanks[mapSelectedIdx]) || '';
-      const hellPart = (mapSelectedIdx < MAIN_STAGE_COUNT && hellR) ? ` · 💀地獄 ${hellR}` : '';
-      const recPart = selRec ? ` · 最佳 ${selRec.rank} (${selRec.sec}s)` : (selCleared ? ' · 已通關' : ' · 尚未通關');
-      const rescuePart = (selCfg.rescue && !isCharUnlocked(selCfg.rescue.charIdx)) ? ` · 🔓 可解救夥伴！` : '';
+      const hellPart = (mapSelectedIdx < MAIN_STAGE_COUNT && hellR) ? L(` · 💀地獄 ${hellR}`, ` · 💀Hell ${hellR}`) : '';
+      const recPart = selRec ? L(` · 最佳 ${selRec.rank} (${selRec.sec}s)`, ` · Best ${selRec.rank} (${selRec.sec}s)`) : (selCleared ? L(' · 已通關', ' · Cleared') : L(' · 尚未通關', ' · Ready'));
+      const rescuePart = (selCfg.rescue && !isCharUnlocked(selCfg.rescue.charIdx)) ? L(` · 🔓 可解救夥伴！`, ` · 🔓 Rescue Ally!`) : '';
       subLine = `${stampPart}${recPart}${hellPart}${rescuePart}`;
     }
     label(subLine, 92, 477, 12.5, subCol);
@@ -12830,9 +12898,10 @@
     for (const sg of SIGNS) {
       if (sg.x < cam - 180 || sg.x > cam + visW + 180) continue;
       const fy = sg.y + Math.sin(t * 0.07 + sg.x * 0.02) * 3;
+      const sgTxt = localizeSign(sg.text);
       c.save();
       c.font = '800 12px "Segoe UI", "PingFang TC", sans-serif';
-      const tw = Math.max(118, c.measureText(sg.text).width + 22);
+      const tw = Math.max(118, c.measureText(sgTxt).width + 22);
       box('rgba(14, 24, 46, 0.82)', sg.x - tw * 0.5, fy - 24, tw, 24, 9);
       c.strokeStyle = sg.col;
       c.lineWidth = 1.4;
@@ -12840,7 +12909,7 @@
       c.roundRect(sg.x - tw * 0.5, fy - 24, tw, 24, 9);
       c.stroke();
       c.textAlign = 'center';
-      label(sg.text, sg.x, fy - 8, 12, sg.col, true);
+      label(sgTxt, sg.x, fy - 8, 12, sg.col, true);
       c.restore();
     }
 
