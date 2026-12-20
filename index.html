@@ -2240,6 +2240,8 @@
       setAdMute(muted) {
         if (muted) {
           if (activeAudio) { try { activeAudio.pause(); } catch (_) {} }
+          if (introVideo) { try { introVideo.muted = true; } catch (_) {} }
+          if (endingVideo) { try { endingVideo.muted = true; } catch (_) {} }
           if (ctx && ctx.state === 'running') { try { ctx.suspend(); } catch (_) {} }
         } else {
           if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (_) {} }
@@ -3752,7 +3754,9 @@
       ensureStatsObj();
       syncClearedBossWeapons();
       saveProg();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bestData)); } catch (_) {}
+      const bestRaw = JSON.stringify(bestData);
+      try { localStorage.setItem(STORAGE_KEY, bestRaw); } catch (_) {}
+      if (window.CGBridge) window.CGBridge.saveData(STORAGE_KEY, bestRaw);
       if (!isCharUnlocked(charIdx)) charIdx = 0;
       maxHp = getCharMaxHp(charIdx);
       hp = Math.min(maxHp, Math.max(1, hp));
@@ -3919,10 +3923,61 @@
               applyLanguageUI();
             }
           }
+          // 1. Official CrazyGames SDK Mute Audio Listener
+          try {
+            const g = window.CrazyGames.SDK.game;
+            if (g && g.settings && g.settings.muteAudio) AudioEngine.setAdMute(true);
+            if (g && typeof g.addSettingsChangeListener === 'function') {
+              g.addSettingsChangeListener((newSettings) => {
+                if (newSettings && typeof newSettings.muteAudio === 'boolean') {
+                  AudioEngine.setAdMute(newSettings.muteAudio);
+                }
+              });
+            }
+          } catch (_) {}
+          // 2. Official CrazyGames SDK Data Module (Cloud Save Sync!)
+          try {
+            const dMod = window.CrazyGames.SDK.data;
+            if (dMod && typeof dMod.getItem === 'function') {
+              const cloudProgRaw = dMod.getItem(PROG_KEY);
+              const cloudBestRaw = dMod.getItem(STORAGE_KEY);
+              if (cloudBestRaw) {
+                const cb = JSON.parse(cloudBestRaw);
+                if (cb && typeof cb === 'object') {
+                  bestData = Object.assign({}, bestData, cb);
+                  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bestData)); } catch (_) {}
+                }
+              }
+              if (cloudProgRaw) {
+                const cp = JSON.parse(cloudProgRaw);
+                if (cp && Array.isArray(cp.unlockedChars) && (cp.clearedLevels || []).length >= (progData.clearedLevels || []).length) {
+                  progData = Object.assign({}, progData, cp);
+                  ensureStatsObj();
+                  syncClearedBossWeapons();
+                  evaluateAchievements(true);
+                  refreshCharButtons();
+                  refreshLevelSelectOptions();
+                  refreshDifficultyUI();
+                  refreshDailyPassUI();
+                  refreshStatUI();
+                }
+              }
+            }
+          } catch (_) {}
           try { window.CrazyGames.SDK.game.loadingStop(); } catch (_) {}
         }
         if (cgHosted && titleSupportBtn) titleSupportBtn.style.display = 'none';
       } catch (_) {}
+    },
+    saveData(key, valStr) {
+      if (cgInited && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.data) {
+        try { window.CrazyGames.SDK.data.setItem(key, valStr); } catch (_) {}
+      }
+    },
+    removeData(key) {
+      if (cgInited && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.data) {
+        try { window.CrazyGames.SDK.data.removeItem(key); } catch (_) {}
+      }
     },
     isHosted() {
       return Boolean(cgHosted);
@@ -4314,7 +4369,9 @@
   }
 
   function saveProg() {
-    try { localStorage.setItem(PROG_KEY, JSON.stringify(progData)); } catch (_) {}
+    const raw = JSON.stringify(progData);
+    try { localStorage.setItem(PROG_KEY, raw); } catch (_) {}
+    if (window.CGBridge) window.CGBridge.saveData(PROG_KEY, raw);
     evaluateAchievements(false);
   }
 
@@ -4336,7 +4393,9 @@
     const scoreVal = stars * 1000 - Math.round(sec * 10);
     if (!prev || scoreVal > prev.scoreVal) {
       bestData[lvl] = { stars, maxStars, sec: Number(sec.toFixed(1)), rank, scoreVal };
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bestData)); } catch (_) {}
+      const bestRaw = JSON.stringify(bestData);
+      try { localStorage.setItem(STORAGE_KEY, bestRaw); } catch (_) {}
+      if (window.CGBridge) window.CGBridge.saveData(STORAGE_KEY, bestRaw);
     }
   }
 
