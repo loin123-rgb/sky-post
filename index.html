@@ -1719,7 +1719,7 @@
       <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
       <button id="introBtn" title="重播童話開場動畫與主標題畫面">🎬 片頭</button>
       <button id="statsBtn" title="升級屬性配點：生命值／攻擊力／閃避 (P)">📊 屬性</button>
-      <button id="paperDollBtn" title="楓之谷風紙娃娃換裝系統 (V)">🧥 換裝</button>
+      <button id="paperDollBtn" title="手繪紙娃娃換裝系統 (V)">🧥 換裝</button>
       <button id="weaponBtn" title="安裝／切換 Boss 武器 (U)">⚔️ 武器</button>
       <button id="workshopBtn" title="角色徽章工坊 (B)">🏅 徽章</button>
       <button id="achBtn" title="Steam 成就進度列表 (T)">🏆 成就</button>
@@ -1866,7 +1866,7 @@
     <div class="pad-act">
       <button id="qSkill" title="施放已安裝的 Boss 武器（長按蓄力，按 E 切換，按 U 安裝武器）">⚔️ 武器 (Q)</button>
       <button id="swapCharBtn" title="快速切換已解救夥伴 (C)">🔄 切角</button>
-      <button id="dash" title="洛克人衝刺 (Shift / D / X)">⚡ 衝刺</button>
+      <button id="dash" title="疾風無敵衝刺 (Shift / D / X)">⚡ 衝刺</button>
       <button id="skill" title="短按攻擊／長按聚氣放開蓄力砲 (A / K)">✉ 飛信 (A)</button>
       <button id="jump" title="跳躍 / 二段跳 (Space / W / ↑)">跳躍 ↑</button>
     </div>
@@ -3321,7 +3321,7 @@
     },
     normal: {
       id: 'normal', icon: '⚖️', name: '標準', col: '#ffe066', bg: 'rgba(24, 42, 76, 0.84)',
-      desc: '經典平衡難度 · 原汁原味瑪利歐 × 洛克人節奏',
+      desc: '經典平衡難度 · 原汁原味奇幻浮島動作節奏',
       hpBonus: 0, invulnMul: 1.0, enemySpd: 1.0, enemyExtra: 0, eliteRate: 0,
       bossHpMul: 1.0, bossSpdMul: 1.0, bossCdMul: 1.0, bossRagePct: 0.50,
       trapMul: 1.0, spikeWarnMul: 1.0, windMul: 1.0, timeMul: 1.0, relayMul: 1.0,
@@ -3406,7 +3406,7 @@
   const PAPERDOLL_ITEMS = [
     // Back Wings / Capes / Backpack (Hand-Painted MapleStory Cutout PNGs!)
     { id: 'cape_default',    slot: 'cape', name: '🧣 原始裝扮',       cost: 0, free: true, desc: '角色原本的經典俐落造型' },
-    { id: 'cape_angelWings', slot: 'cape', name: '🪽 聖光天使羽翼',   cost: 0, free: true, sprite: 'pd_angelWings',   desc: '手繪楓谷風金邊純白羽翼，隨呼吸與跳躍輕盈鼓動！' },
+    { id: 'cape_angelWings', slot: 'cape', name: '🪽 聖光天使羽翼',   cost: 0, free: true, sprite: 'pd_angelWings',   desc: '手繪童話金邊純白羽翼，隨呼吸與跳躍輕盈鼓動！' },
     { id: 'cape_royal',      slot: 'cape', name: '🟥 皇家金邊大披風', cost: 3,             sprite: 'pd_royalCape',    desc: '手繪緋紅絲絨鑲金大披風，高階冒險家必備戰袍！' },
     { id: 'cape_aurora',     slot: 'cape', name: '🦋 幻彩極光蝶翼',   cost: 4, bossKind: 'wolfKing',  sprite: 'pd_auroraWings',  desc: '擊敗 3-5 月夜狼王免費獲贈（或 ★4 解鎖）手繪流光蝶翼' },
     { id: 'cape_windmill',   slot: 'cape', name: '⚙️ 雲海風車推進翼', cost: 4, bossKind: 'windGolem', sprite: 'pd_windmillPack', desc: '擊敗 4-6 風車巨像免費獲贈（或 ★4 解鎖）手繪蒸氣風車背包' },
@@ -3417,7 +3417,7 @@
     { id: 'hat_halo',        slot: 'hat',  name: '😇 聖光天使環',     cost: 4,             desc: '頭頂柔和發光的黃金聖潔光環，搭配羽翼絕配！' },
     // Ambient Floating Auras
     { id: 'aura_none',       slot: 'aura', name: '✨ 關閉光環',       cost: 0, free: true, desc: '保持清爽無周身漂浮粒子' },
-    { id: 'aura_maple',      slot: 'aura', name: '🍁 楓谷橘紅楓葉',   cost: 0, free: true, desc: '經典柔光楓葉隨角色身側旋舞飄落' },
+    { id: 'aura_maple',      slot: 'aura', name: '🍁 秋霜橘紅楓葉',   cost: 0, free: true, desc: '經典柔光楓葉隨角色身側旋舞飄落' },
     { id: 'aura_sakura',     slot: 'aura', name: '🌸 蜜桃櫻瓣飄雪',   cost: 3,             desc: '柔粉發光櫻花花瓣圍繞身畔輕舞' },
     { id: 'aura_stars',      slot: 'aura', name: '⭐ 星穹流光微塵',   cost: 4,             desc: '金色星光與青藍星塵交織閃爍' },
     // Character Rim Glow Aura
@@ -5009,7 +5009,7 @@
           : (wsMode === 'stats'
             ? L('📊 升級屬性配點（生命值 · 攻擊力 · 閃避）', '📊 RPG Stats (HP · ATK · Evade)')
             : (wsMode === 'paperdoll'
-              ? L('🧥 楓之谷風紙娃娃換裝間', '🧥 Paper-Doll Wardrobe')
+              ? L('🧥 手繪紙娃娃換裝間', '🧥 Paper-Doll Wardrobe')
               : (wsMode === 'weapons' ? L('⚔️ Boss 武器安裝庫', '⚔️ Boss Weapon Armory') : L('🏅 角色獨立徽章工坊', '🏅 Character Badge Workshop')))));
     }
     if (wsModeBadge && wsModeWeapon && wsModePaperDoll && wsModeStats) {
@@ -13539,7 +13539,7 @@
       c.beginPath();
       c.roundRect(24, 152 + floatY, 344, 88, 16);
       c.stroke();
-      label(`瑪利歐 × 洛克人郵差出動 →`, 42, 180 + floatY, 15.5, '#fff7e6');
+      label(L('浮島郵差出動 →', 'SKY POST LAUNCH →'), 42, 180 + floatY, 15.5, '#fff7e6');
       label('🦊專屬二段跳｜🏹專屬衝刺｜🧣一段跳＋滑翔', 42, 204 + floatY, 13, '#7ef7d4');
       label('長按 A 聚氣蓄力｜踩第一層磚可頂開高處寶箱！', 42, 226 + floatY, 12.5, '#ffd982');
     }

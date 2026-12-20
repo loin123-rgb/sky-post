@@ -1,7 +1,7 @@
 {
   "name": "浮島郵差 · SKY POST DX",
   "short_name": "浮島郵差",
-  "description": "結合超級瑪利歐跳躍探索與洛克人蓄力奪技的奇幻繪本風 2D 動作平台遊戲（5 大世界 26 關）",
+  "description": "奇幻繪本風 2D 動作平台冒險遊戲：橫越 6 大浮空世界、蓄力射擊、頭目奪技、紙娃娃換裝與雙結局動畫！",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
