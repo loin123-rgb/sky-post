@@ -1,26 +1,29 @@
-{
-  "name": "浮島郵差 · SKY POST DX",
-  "short_name": "浮島郵差",
-  "description": "奇幻繪本風 2D 動作平台冒險遊戲：橫越 6 大浮空世界、蓄力射擊、頭目奪技、紙娃娃換裝與雙結局動畫！",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#090f1f",
-  "theme_color": "#090f1f",
-  "categories": ["games", "entertainment"],
-  "icons": [
-    {
-      "src": "assets/icon-app.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "assets/sprites/hero_fox.png",
-      "sizes": "256x256",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+﻿{
+    "name":  "SKY POST DX — Floating Island Platformer",
+    "short_name":  "SKY POST DX",
+    "description":  "奇幻繪本風 2D 動作平台冒險遊戲：橫越 6 大浮空世界、蓄力射擊、頭目奪技、紙娃娃換裝與雙結局動畫！",
+    "start_url":  "./index.html",
+    "scope":  "./",
+    "display":  "standalone",
+    "orientation":  "any",
+    "background_color":  "#090f1f",
+    "theme_color":  "#090f1f",
+    "categories":  [
+                       "games",
+                       "entertainment"
+                   ],
+    "icons":  [
+                  {
+                      "src":  "assets/icon-app.svg",
+                      "sizes":  "any",
+                      "type":  "image/svg+xml",
+                      "purpose":  "any maskable"
+                  },
+                  {
+                      "src":  "assets/sprites/hero_fox.png",
+                      "sizes":  "256x256",
+                      "type":  "image/png",
+                      "purpose":  "any"
+                  }
+              ]
 }

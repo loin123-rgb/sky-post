@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090f1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="浮島郵差">
+<meta name="apple-mobile-web-app-title" content="SKY POST DX">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/svg+xml" href="assets/icon-app.svg">
 <link rel="apple-touch-icon" href="assets/sprites/hero_fox.png">
 <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
-<title>浮島郵差 · SKY POST DX</title>
+<title>SKY POST DX — Floating Island Platformer</title>
 <style>
   :root {
     --bg-deep: #090f1f;
@@ -54,44 +54,39 @@
   }
 
   main {
-    width: min(99vw, calc((100dvh - 96px) * 1.92));
+    width: min(99vw, calc((100dvh - 58px) * 1.92));
     background: var(--panel-bg);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--panel-border);
-    border-radius: 18px;
-    padding: 8px 12px 10px;
+    border-radius: 14px;
+    padding: 6px 10px 8px;
     box-shadow:
       0 26px 64px rgba(3, 7, 18, 0.68),
       inset 0 1px 0 rgba(255, 255, 255, 0.13);
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
   }
 
-  main:fullscreen, main:-webkit-full-screen {
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    border-radius: 0;
-    border: none;
-    padding: 8px 14px 10px;
-    justify-content: center;
-    background: linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 100%);
-  }
-
-  main:fullscreen .canvas-wrap, main:-webkit-full-screen .canvas-wrap {
-    width: min(98vw, calc((100dvh - 102px) * 1.92));
-    margin: 0 auto;
+  .hud-secondary {
+    display: none !important;
   }
 
   header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     padding: 0 2px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+
+  @media (max-width: 900px) {
+    .brand-title small { display: none; }
+    .brand-title b { font-size: 13px; }
+    .char-btn { padding: 0 7px !important; font-size: 12px !important; height: 30px !important; }
+    .controls-top button, .controls-top select { height: 30px !important; font-size: 12px !important; padding: 0 8px !important; }
   }
 
   .brand {
@@ -1763,94 +1758,90 @@
     <div class="brand">
       <div class="brand-badge">✉</div>
       <div class="brand-title">
-        <b>浮島郵差</b>
-        <small>SKY POST DX</small>
+        <b>SKY POST</b>
+        <small>DX</small>
       </div>
     </div>
 
-    <div class="char-switcher" role="group" aria-label="選擇主角">
-      <button class="char-btn selected" data-char="0" title="專屬二段跳｜長按 A：超高傷害巨型飛信 (按 1)">🦊 狐狸</button>
-      <button class="char-btn" data-char="1" title="專屬衝刺＋平A最快｜長按 A：三向分裂箭 ×3 (按 2)">🏹 獵人</button>
-      <button class="char-btn" data-char="2" title="一段跳＋空中滑翔｜長按 A：拋物線蘋果＋隨機增攻/補血/毒藥 (按 3)">🧣 小紅帽</button>
-      <button class="char-btn" data-char="3" title="隱藏傳奇角色（通關 6-1 彩虹雲頂解鎖）：二段跳＋金光衝刺＋皇家滑翔＋五向彩虹金印 (按 7)">👴 老局長</button>
+    <div class="char-switcher" role="group" aria-label="Select Hero">
+      <button class="char-btn selected" data-char="0" title="Double Jump | Hold A: Mega Letter Shot (Key 1)">🦊 Fox</button>
+      <button class="char-btn" data-char="1" title="Dash + Fast Shot | Hold A: Triple Arrow (Key 2)">🏹 Hunter</button>
+      <button class="char-btn" data-char="2" title="Glide | Hold A: Magic Apple (Key 3)">🧣 Ruby</button>
+      <button class="char-btn" data-char="3" title="Secret Legend (Clear 6-1 to unlock): Double Jump + Dash + Glide (Key 7)">👴 Chief</button>
     </div>
 
     <div class="mobile-bar-actions">
-      <button id="mMapBtn" aria-label="浮島地圖" title="浮島世界地圖">🗺️</button>
-      <button id="mPauseBtn" aria-label="暫停" title="暫停遊戲">❚❚</button>
-      <button id="mMenuBtn" aria-label="更多功能選單" title="展開選單">☰ 選單</button>
+      <button id="mMapBtn" aria-label="World Map" title="World Map">🗺️</button>
+      <button id="mPauseBtn" aria-label="Pause" title="Pause">❚❚</button>
+      <button id="mMenuBtn" aria-label="Menu" title="Menu">☰ Menu</button>
     </div>
 
     <div id="controlsTop" class="controls-top">
-      <select id="levelSelect" class="level-select" aria-label="選擇關卡"></select>
-      <select id="diffSelect" class="diff-select" aria-label="選擇難度" title="切換關卡難度：容易 / 標準 / 困難 / 地獄">
-        <option value="easy">🌱 容易</option>
-        <option value="normal" selected>⚖️ 標準</option>
-        <option value="hard">🔥 困難</option>
-        <option value="hell">💀 地獄</option>
+      <select id="levelSelect" class="level-select" aria-label="Select Stage"></select>
+      <select id="diffSelect" class="diff-select hud-secondary" aria-label="Difficulty">
+        <option value="easy">🌱 Easy</option>
+        <option value="normal" selected>⚖️ Normal</option>
+        <option value="hard">🔥 Hard</option>
+        <option value="hell">💀 Hell</option>
       </select>
-      <button id="mapBtn" title="浮島世界地圖 (G)">🗺️ 地圖</button>
-      <button id="introBtn" title="重播童話開場動畫與主標題畫面">🎬 片頭</button>
-      <button id="statsBtn" title="升級屬性配點：生命值／攻擊力／閃避 (P)">📊 屬性</button>
-      <button id="paperDollBtn" title="手繪紙娃娃換裝系統 (V)">🧥 換裝</button>
-      <button id="weaponBtn" title="安裝／切換 Boss 武器 (U)">⚔️ 武器</button>
-      <button id="workshopBtn" title="角色徽章工坊 (B)">🏅 徽章</button>
-      <button id="achBtn" title="Steam 成就進度列表 (T)">🏆 成就</button>
-      <button id="settingsBtn" title="觸控微調・PWA安裝・跨裝置存檔碼 (O)">⚙️ 設定</button>
-      <button id="langBtn" title="切換繁體中文 / English">🌐 EN</button>
-      <button id="viewBtn" title="切換廣角大視野／標準視野 (Z)">🔭 廣角</button>
-      <button id="fsBtn" title="切換全螢幕大畫面 (F)">⛶ 全螢幕</button>
-      <button id="soundBtn" title="切換音效與音樂 (M)">🔊 音效</button>
-      <button id="resetBtn" title="重新開始本關 (R)">↻ 重玩</button>
-      <button id="pauseBtn" title="暫停遊戲 (Esc)">❚❚ 暫停</button>
+      <button id="mapBtn" title="World Map (G)">🗺️ Map</button>
+      <button id="introBtn" class="hud-secondary" title="Replay Intro">🎬 Intro</button>
+      <button id="statsBtn" class="hud-secondary" title="Stats (P)">📊 Stats</button>
+      <button id="paperDollBtn" class="hud-secondary" title="Outfit (V)">🧥 Outfit</button>
+      <button id="weaponBtn" class="hud-secondary" title="Weapons (U)">⚔️ Weapons</button>
+      <button id="workshopBtn" class="hud-secondary" title="Badges (B)">🏅 Badges</button>
+      <button id="achBtn" class="hud-secondary" title="Trophies (T)">🏆 Trophies</button>
+      <button id="settingsBtn" title="Menu & Settings (O)">☰ Menu</button>
+      <button id="langBtn" class="hud-secondary" title="Switch Language">🌐 繁中</button>
+      <button id="viewBtn" class="hud-secondary" title="Toggle Camera View (Z)">🔭 Wide</button>
+      <button id="soundBtn" title="Toggle Audio (M)">🔊 Sound</button>
+      <button id="resetBtn" title="Restart Stage (R)">↻ Retry</button>
+      <button id="pauseBtn" title="Pause Game (Esc)">❚❚ Pause</button>
     </div>
   </header>
   <div id="mobileMenuBackdrop" class="mobile-menu-backdrop"></div>
 
   <div class="canvas-wrap">
     <canvas width="960" height="500" id="game"></canvas>
-    <div id="introStage" class="intro-stage" role="region" aria-label="開場動畫與標題主畫面">
+    <div id="introStage" class="intro-stage" role="region" aria-label="Title Screen">
       <video id="introVideo" src="assets/intro.mp4" poster="assets/intro_keyframe_16x9.jpg" playsinline preload="none"></video>
-      <img class="intro-endframe" src="assets/intro_endframe.jpg" alt="浮島郵差主畫面">
+      <img class="intro-endframe" src="assets/intro_endframe.jpg" alt="SKY POST DX">
       <div id="introPlayGate" class="intro-play-gate">
-        <button id="introPlayBtn" class="intro-play-btn">✦ 點擊畫面開始 · PRESS SPACE ✦</button>
+        <button id="introPlayBtn" class="intro-play-btn">✦ CLICK TO START · PRESS SPACE ✦</button>
       </div>
       <div class="intro-top-bar">
-        <button id="introMuteBtn" class="intro-pill">🔊 開啟影片原音</button>
-        <button id="introSkipBtn" class="intro-pill">⏭ 跳過片頭</button>
+        <button id="introMuteBtn" class="intro-pill">🔊 Sound On</button>
+        <button id="introSkipBtn" class="intro-pill">⏭ Skip Intro</button>
       </div>
       <div id="introCaption" class="intro-caption"></div>
       <div class="title-overlay">
         <div class="title-crest">
-          <h1>浮 島 郵 差</h1>
-          <small>✦ SKY POST DX · 奇幻浮島大冒險 ✦</small>
+          <h1>SKY POST DX</h1>
+          <small>✦ FLOATING ISLAND ACTION PLATFORMER ✦</small>
         </div>
         <div class="title-actions">
-          <div id="titleDiffStrip" class="diff-strip" role="group" aria-label="選擇遊戲難度">
-            <button type="button" class="diff-pill" data-diff="easy">🌱 容易</button>
-            <button type="button" class="diff-pill active-normal" data-diff="normal">⚖️ 標準</button>
-            <button type="button" class="diff-pill" data-diff="hard">🔥 困難</button>
-            <button type="button" class="diff-pill" data-diff="hell">💀 地獄</button>
+          <div id="titleDiffStrip" class="diff-strip" role="group" aria-label="Select Difficulty">
+            <button type="button" class="diff-pill" data-diff="easy">🌱 Easy</button>
+            <button type="button" class="diff-pill active-normal" data-diff="normal">⚖️ Normal</button>
+            <button type="button" class="diff-pill" data-diff="hard">🔥 Hard</button>
+            <button type="button" class="diff-pill" data-diff="hell">💀 Hell</button>
           </div>
           <div class="title-btn-row">
-            <button id="titleStartBtn" class="title-btn-primary">▶ 開始冒險</button>
-            <button id="titleMapBtn">🗺️ 浮島大地圖</button>
-            <button id="titlePdBtn">🧥 紙娃娃換裝</button>
-            <button id="titleReplayBtn" style="height:36px;font-size:12.5px;padding:0 13px;">🎬 重播片頭</button>
-            <button id="titlePassBtn" style="height:36px;font-size:12.5px;padding:0 13px;background:rgba(126,247,212,0.16);border-color:rgba(126,247,212,0.52);color:#d7fff3;">🎫 今日暢玩 (0/3)</button>
-            <button id="titleSupportBtn" style="height:36px;font-size:12.5px;padding:0 13px;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;">☕ 贊助作者</button>
+            <button id="titleStartBtn" class="title-btn-primary">▶ PLAY</button>
+            <button id="titleMapBtn">🗺️ Levels</button>
+            <button id="titlePdBtn">🧥 Outfit</button>
           </div>
           <div id="titleProgNote" class="title-progress-note"></div>
         </div>
       </div>
     </div>
-    <div id="endingOverlay" class="ending-overlay" role="dialog" aria-label="結局動畫播放">
+    <div id="endingOverlay" class="ending-overlay" role="dialog" aria-label="Ending Cutscene">
       <video id="endingVideo" playsinline preload="metadata"></video>
       <div class="ending-top-bar">
-        <span id="endingTag" class="ending-badge">🎬 結局動畫</span>
+        <span id="endingTag" class="ending-badge">🎬 Ending</span>
         <div style="display:flex;gap:8px;align-items:center;">
-          <button id="endingMuteBtn" class="intro-pill">🔇 靜音</button>
-          <button id="endingSkipBtn" class="intro-pill">⏭ 跳過／繼續</button>
+          <button id="endingMuteBtn" class="intro-pill">🔇 Mute</button>
+          <button id="endingSkipBtn" class="intro-pill">⏭ Skip / Continue</button>
         </div>
       </div>
       <div id="endingCaption" class="ending-caption"></div>
@@ -2098,33 +2089,20 @@
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
-  document.addEventListener('fullscreenchange', () => {
-    if (fsBtn) fsBtn.textContent = document.fullscreenElement ? '🗗 退出全螢幕' : '⛶ 全螢幕';
-    setTimeout(resizeCanvas, 60);
-  });
-
   function toggleWideView() {
     wideView = !wideView;
-    if (viewBtn) viewBtn.textContent = wideView ? '🔭 廣角' : '🔍 標準';
+    if (viewBtn) viewBtn.textContent = wideView ? L('🔭 標準', '🔭 Normal') : L('🔭 廣角', '🔭 Wide');
     AudioEngine.click();
     if (!mapOpen && state === 'play') {
-      addPopup(x, y - 68, wideView ? '🔭 廣角大視野 ON（1200×625）' : '🔍 標準近距視野（960×500）', '#7ef7d4');
+      addPopup(x, y - 68, wideView ? L('🔭 廣角大視野 ON', '🔭 Wide Camera ON') : L('🔍 標準近距視野', '🔍 Normal Camera'), '#7ef7d4');
     }
   }
 
   function toggleFullscreen() {
-    AudioEngine.unlock();
-    AudioEngine.click();
-    if (!document.fullscreenElement) {
-      const target = mainEl || document.documentElement;
-      if (target.requestFullscreen) target.requestFullscreen().catch(() => {});
-    } else if (document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
+    // Disabled for CrazyGames compliance (platform provides native fullscreen wrapper)
   }
 
   if (viewBtn) viewBtn.onclick = () => { AudioEngine.unlock(); toggleWideView(); viewBtn.blur(); };
-  if (fsBtn) fsBtn.onclick = () => { toggleFullscreen(); fsBtn.blur(); };
 
   // === Hybrid Audio Engine (Original Custom MP3 BGM Soundtrack + Crisp Procedural SFX!) ===
   const AudioEngine = (() => {
@@ -2423,52 +2401,61 @@
       world: 1, sub: 1, code: '1-1', name: '微風草坡', pal: PALS.morning, theme: 'morning',
       platforms: [
         { x: 0,    y: 375, w: 380, type: 'solid' },
-        { x: 470,  y: 335, w: 220, type: 'solid', star: [110, -64] },
-        { x: 780,  y: 295, w: 235, type: 'solid', star: [118, -64], slime: 0.6 },
-        { x: 1105, y: 345, w: 245, type: 'solid', star: [105, -64], mushroom: 190 },
-        { x: 1435, y: 225, w: 245, type: 'solid', star: [130, -64], checkpoint: true },
-        { x: 1775, y: 280, w: 235, type: 'solid', star: [118, -64], slime: 0.52 },
-        { x: 2100, y: 330, w: 340, type: 'solid', star: [100, -62], goal: true }
+        { x: 460,  y: 335, w: 220, type: 'solid', star: [110, -64] },
+        { x: 760,  y: 295, w: 235, type: 'solid', star: [118, -64], slime: 0.6 },
+        { x: 1085, y: 345, w: 245, type: 'solid', star: [105, -64], mushroom: 190 },
+        { x: 1120, y: 185, w: 155, type: 'cloud', star: [78, -58] },
+        { x: 1415, y: 225, w: 245, type: 'solid', star: [130, -64], checkpoint: true },
+        { x: 1745, y: 270, w: 165, type: 'moveX', range: 70, speed: 0.032, star: [82, -62] },
+        { x: 2050, y: 315, w: 360, type: 'solid', star: [100, -62], slime: 0.32, goal: true }
       ],
       blocks: [
         { x: 175, y: 240, kind: 'brick' },
         { x: 213, y: 240, kind: 'q', reward: 'stars' },
         { x: 251, y: 240, kind: 'brick' },
         { x: 213, y: 112, kind: 'q', reward: 'starman' },
-        { x: 1855, y: 150, kind: 'q', reward: 'heart' }
+        { x: 1500, y: 105, kind: 'q', reward: 'heart' }
       ],
-      stamps: [{ x: 232, y: 66 }, { x: 1295, y: 155 }, { x: 1995, y: 195 }]
+      signs: [
+        { x: 140, y: 375, text: '← → MOVE · SPACE DOUBLE JUMP', col: '#7ef7d4' },
+        { x: 825, y: 295, text: 'STOMP SLIME OR PRESS [A] TO SHOOT', col: '#ffe066' },
+        { x: 1215, y: 345, text: 'BOUNCE MUSHROOM → RIDE FLOATING ISLAND 📮', col: '#ffcf63' }
+      ],
+      stamps: [{ x: 232, y: 66 }, { x: 1195, y: 120 }, { x: 1835, y: 168 }]
     },
     {
       world: 1, sub: 2, code: '1-2', name: '蒲公英丘陵', pal: PALS.morning, theme: 'morning',
       platforms: [
-        // 高坡開局（無起點磚頭）→ 丘陵起伏＋雲端/地面分歧
+        // 高坡開局（無起點磚頭）→ 丘陵起伏＋雲端/地面分歧＋升降浮台
         { x: 0,    y: 255, w: 255, type: 'solid' },
-        { x: 350,  y: 315, w: 195, type: 'cloud', star: [98, -62] },
-        { x: 635,  y: 365, w: 250, type: 'solid', star: [110, -64], slime: 0.55, mushroom: 195 },
-        { x: 955,  y: 195, w: 205, type: 'cloud', star: [102, -62] },
-        { x: 1250, y: 175, w: 215, type: 'solid', star: [108, -62] },
-        { x: 980,  y: 365, w: 245, type: 'solid', star: [122, -64], slime: 0.58 },
-        { x: 1315, y: 325, w: 200, type: 'solid', star: [100, -64] },
-        { x: 1595, y: 270, w: 245, type: 'solid', star: [135, -64], checkpoint: true },
-        { x: 1930, y: 230, w: 185, type: 'cloud', star: [92, -62] },
-        { x: 2210, y: 295, w: 350, type: 'solid', star: [100, -64], goal: true }
+        { x: 345,  y: 315, w: 195, type: 'cloud', star: [98, -62] },
+        { x: 630,  y: 365, w: 250, type: 'solid', star: [110, -64], slime: 0.55, mushroom: 195 },
+        { x: 950,  y: 195, w: 205, type: 'cloud', star: [102, -62] },
+        { x: 1245, y: 175, w: 215, type: 'solid', star: [108, -62] },
+        { x: 975,  y: 365, w: 245, type: 'solid', star: [122, -64], slime: 0.58 },
+        { x: 1310, y: 310, w: 175, type: 'moveY', range: 52, speed: 0.036, star: [88, -62] },
+        { x: 1585, y: 270, w: 245, type: 'solid', star: [135, -64], checkpoint: true },
+        { x: 1920, y: 230, w: 185, type: 'cloud', star: [92, -62] },
+        { x: 2200, y: 295, w: 350, type: 'solid', star: [100, -64], goal: true }
       ],
       blocks: [
         { x: 1055, y: 235, kind: 'brick' },
         { x: 1093, y: 235, kind: 'q', reward: 'stars' },
         { x: 1685, y: 140, kind: 'q', reward: 'heart' }
       ],
+      signs: [
+        { x: 120, y: 255, text: 'HIGH CLOUD ROUTE OR LOWER VALLEY!', col: '#7ef7d4' }
+      ],
       stamps: [{ x: 448, y: 195 }, { x: 1358, y: 102 }, { x: 2022, y: 135 }]
     },
     {
       world: 1, sub: 3, code: '1-3', name: '蘑菇彈跳谷', pal: PALS.morning, theme: 'morning',
       platforms: [
-        // 低谷起點＋彈跳蘑菇起飛
+        // 低谷起點＋彈跳蘑菇起飛＋橫向浮島
         { x: 0,    y: 395, w: 235, type: 'solid', mushroom: 180 },
         { x: 315,  y: 230, w: 210, type: 'solid', star: [105, -62], bat: [105, -95] },
         { x: 615,  y: 345, w: 240, type: 'solid', star: [100, -64], slime: 0.5, mushroom: 185 },
-        { x: 930,  y: 185, w: 210, type: 'solid', star: [105, -62] },
+        { x: 930,  y: 185, w: 195, type: 'moveX', range: 55, speed: 0.035, star: [98, -62] },
         { x: 1230, y: 265, w: 245, type: 'solid', star: [135, -64], checkpoint: true },
         { x: 1565, y: 365, w: 240, type: 'solid', star: [100, -64], slime: 0.6, mushroom: 185 },
         { x: 1880, y: 205, w: 190, type: 'cloud', star: [95, -62], bat: [95, -95] },
@@ -2478,6 +2465,9 @@
         { x: 675,  y: 215, kind: 'brick' },
         { x: 713,  y: 215, kind: 'q', reward: 'stars' },
         { x: 1320, y: 135, kind: 'q', reward: 'starman' }
+      ],
+      signs: [
+        { x: 115, y: 395, text: 'BOUNCE HIGH ON RED MUSHROOMS!', col: '#ffe066' }
       ],
       stamps: [{ x: 420, y: 120 }, { x: 1035, y: 102 }, { x: 1975, y: 105 }]
     },
@@ -3574,10 +3564,9 @@
     return BOSS_WEAPON_DEFS.find(w => w.id === id) || null;
   }
 
-  // === Persistent Touch / UI Preferences, Bilingual i18n (ZH / EN), PWA & Save Code ===
-  const PREFS_KEY = 'sky_post_dx_prefs_v1';
-  const cgEarlyHost = /crazygames\./i.test(location.hostname || '') || /crazygames\./i.test(document.referrer || '');
-  const defaultAutoLang = cgEarlyHost ? 'en' : (/^zh\b/i.test((navigator && navigator.language) || 'zh') ? 'zh' : 'en');
+  // === Persistent Touch / UI Preferences, Bilingual i18n (EN Default / ZH Optional) & Save Code ===
+  const PREFS_KEY = 'sky_post_dx_prefs_v2';
+  const defaultAutoLang = 'en';
   let uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: defaultAutoLang };
   let hasSavedLangPref = false;
   try {
@@ -3614,17 +3603,14 @@
     setTxt('introBtn', '🎬 片頭', '🎬 Intro');
     setTxt('paperDollBtn', '🧥 換裝', '🧥 Outfit');
     setTxt('workshopBtn', '🏅 徽章', '🏅 Badges');
-    setTxt('settingsBtn', '⚙️ 設定', '⚙️ Settings');
+    setTxt('settingsBtn', '☰ 選單', '☰ Menu');
     setTxt('langBtn', '🌐 EN', '🌐 繁中');
     setTxt('viewBtn', wideView ? '🔭 標準' : '🔭 廣角', wideView ? '🔭 Normal' : '🔭 Wide');
-    setTxt('fsBtn', '⛶ 全螢幕', '⛶ Full');
     setTxt('resetBtn', '↻ 重玩', '↻ Retry');
     setTxt('mMenuBtn', '☰ 選單', '☰ Menu');
-    setTxt('titleStartBtn', '▶ 開始冒險', '▶ Start Adventure');
-    setTxt('titleMapBtn', '🗺️ 浮島大地圖', '🗺️ World Map');
-    setTxt('titlePdBtn', '🧥 紙娃娃換裝', '🧥 Wardrobe');
-    setTxt('titleReplayBtn', '🎬 重播片頭', '🎬 Replay Intro');
-    setTxt('titleSupportBtn', '☕ 贊助作者', '☕ Tip Author');
+    setTxt('titleStartBtn', '▶ 開始冒險', '▶ PLAY');
+    setTxt('titleMapBtn', '🗺️ 浮島地圖', '🗺️ Levels');
+    setTxt('titlePdBtn', '🧥 換裝', '🧥 Outfit');
     setTxt('introSkipBtn', '⏭ 跳過片頭', '⏭ Skip Intro');
     setTxt('endingSkipBtn', '⏭ 跳過／繼續', '⏭ Skip / Continue');
     setTxt('wsModeStats', '📊 屬性', '📊 Stats');
@@ -4330,7 +4316,7 @@
     if (!achToast || achToastTimer || achToastQueue.length === 0) return;
     const def = achToastQueue.shift();
     if (achToastIcon) achToastIcon.textContent = def.icon;
-    if (achToastKicker) achToastKicker.textContent = L('🏆 成就解鎖 · STEAM READY', '🏆 ACHIEVEMENT UNLOCKED');
+    if (achToastKicker) achToastKicker.textContent = L('🏆 成就解鎖', '🏆 ACHIEVEMENT UNLOCKED');
     if (achToastTitle) achToastTitle.textContent = isEn() ? def.en : def.zh;
     if (achToastDesc) achToastDesc.textContent = isEn() ? def.enDesc : def.zhDesc;
     achToast.classList.add('show');
@@ -4646,8 +4632,8 @@
   if (titlePdBtn) titlePdBtn.onclick = () => { AudioEngine.unlock(); AudioEngine.click(); toggleWorkshop(true, 'paperdoll'); titlePdBtn.blur(); };
   if (titleReplayBtn) titleReplayBtn.onclick = () => { AudioEngine.unlock(); openTitleScreen(true, true); titleReplayBtn.blur(); };
 
-  // === Free-to-Play · Rewarded Ad Bridge (CrazyGames / Poki / Preview) & Voluntary Tip Jar ===
-  // 填入你的贊助網址（如 Ko-fi / Buy Me a Coffee / 綠界 / Portaly），未填時點按鈕會顯示暖心感謝說明頁
+  // === Basic Launch Compliance Flag: Rewarded Ads stay disabled during Basic Launch ===
+  const CG_ADS_ENABLED = false;
   const SUPPORT_URL = '';
   const DAILY_AD_TARGET = 3;
   let devModeUnlocked = /[?&]dev=1\b/i.test(location.search || '');
@@ -4841,25 +4827,26 @@
     if (!showBar) return;
     const vip = hasDailyVipPass();
     const cnt = getDailyAdCount();
+    const adsReady = CG_ADS_ENABLED && cgInited && window.CrazyGames && window.CrazyGames.SDK && window.CrazyGames.SDK.environment === 'crazygames';
     if (resReviveBtn) {
-      const canRevive = state === 'gameover' && !revivedThisRun;
+      const canRevive = adsReady && state === 'gameover' && !revivedThisRun;
       resReviveBtn.style.display = canRevive ? 'inline-flex' : 'none';
       resReviveBtn.textContent = vip
-        ? (timeOutLose ? L('👑 免費續命 +20秒 (今日暢玩)', '👑 Free +20s (VIP)') : L('👑 免費原地復活 (今日暢玩)', '👑 Free Revive (VIP)'))
-        : (timeOutLose ? L(`💖 看廣告續命 +20秒 (${cnt}/3)`, `💖 Ad +20s (${cnt}/3)`) : L(`💖 看廣告原地復活 (${cnt}/3)`, `💖 Ad Revive (${cnt}/3)`));
+        ? (timeOutLose ? L('👑 免費續命 +20秒', '👑 Free +20s') : L('👑 免費原地復活', '👑 Free Revive'))
+        : (timeOutLose ? L(`💖 看廣告續命 +20秒 (${cnt}/3)`, `💖 Watch Ad +20s (${cnt}/3)`) : L(`💖 看廣告原地復活 (${cnt}/3)`, `💖 Watch Ad Revive (${cnt}/3)`));
     }
     if (resDoubleBtn) {
-      const canDouble = (state === 'next' || state === 'win') && !doubledClearThisRun;
+      const canDouble = adsReady && (state === 'next' || state === 'win') && !doubledClearThisRun;
       const bonus = Math.max(3, levelStars);
       resDoubleBtn.style.display = canDouble ? 'inline-flex' : 'none';
       resDoubleBtn.textContent = vip
         ? L(`👑 免費領星幣 ×2 (+${bonus}★)`, `👑 Free 2x Stars (+${bonus}★)`)
-        : L(`✨ 看廣告星幣 ×2 (+${bonus}★ · ${cnt}/3)`, `✨ Ad 2x Stars (+${bonus}★ · ${cnt}/3)`);
+        : L(`✨ 看廣告星幣 ×2 (+${bonus}★ · ${cnt}/3)`, `✨ Watch Ad 2x Stars (+${bonus}★)`);
     }
     if (resShareBtn) {
       const canShare = (state === 'next' || state === 'win');
       resShareBtn.style.display = canShare ? 'inline-flex' : 'none';
-      resShareBtn.textContent = L('📤 複製戰績挑戰好友', '📤 Copy Score Challenge');
+      resShareBtn.textContent = L('📤 複製戰績', '📤 Copy Score');
     }
   }
 
@@ -4931,10 +4918,9 @@
     const cfg = LEVELS[level];
     const d = getDiff();
     const sec = (levelTicks / 60).toFixed(1);
-    const url = (window.CGBridge && window.CGBridge.isHosted()) ? 'CrazyGames - SKY POST DX' : 'https://loin123-rgb.github.io/sky-post/';
     const shareText = isEn()
-      ? `✉️ I cleared SKY POST DX ${cfg.code} (${d.icon} ${d.id.toUpperCase()}) in ${sec}s with Rank ${lastRank}! Hell A+ ${getHellACount()}/26 · 🏆 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}\nPlay free on phone/PC 👉 ${url}`
-      : `✉️ 我在《浮島郵差 SKY POST DX》以 ${d.icon}${d.name}難度、${sec} 秒達成【${cfg.code} ${cfg.name}】評價 ${lastRank}！（地獄全A進度 ${getHellACount()}/26 · 成就 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}）\n手機電腦免費開玩，敢來挑戰嗎？👉 ${url}`;
+      ? `✉️ I cleared SKY POST DX ${cfg.code} (${d.icon} ${d.id.toUpperCase()}) in ${sec}s with Rank ${lastRank}! 🏆 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}`
+      : `✉️ 我在《浮島郵差 SKY POST DX》以 ${d.icon}${d.name}難度、${sec} 秒達成【${cfg.code} ${cfg.name}】評價 ${lastRank}！成就 ${getUnlockedAchievementCount()}/${ACHIEVEMENT_DEFS.length}`;
     let copied = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5566,7 +5552,7 @@
     wsBank.textContent = L(`★ ${progData.starBank} 星幣`, `★ ${progData.starBank} Stars`);
     if (wsTitle) {
       wsTitle.textContent = wsMode === 'achievements'
-        ? L('🏆 Steam 成就進度（15 項傳奇獎盃）', '🏆 Steam Achievements (15 Trophies)')
+        ? L('🏆 成就進度（15 項獎盃）', '🏆 Trophies (15 Achievements)')
         : (wsMode === 'settings'
           ? L('⚙️ 語言・觸控微調・結局劇院與跨裝置存檔', '⚙️ Language · Controls · Cinema & Save Code')
           : (wsMode === 'stats'
@@ -5602,7 +5588,7 @@
       const doneCnt = getUnlockedAchievementCount();
       const totalCnt = ACHIEVEMENT_DEFS.length;
       const pct = Math.round((doneCnt / totalCnt) * 100);
-      wsTabs.innerHTML = `<div style="display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:800;color:#ffe066;">🏆 ${L('已解鎖', 'Unlocked')} ${doneCnt}/${totalCnt} (${pct}%)</span><div style="flex:1;min-width:140px;height:9px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#fbbf24,#7ef7d4);"></div></div><span style="font-size:11px;color:#9eb5d4;">${L('Steamworks 成就介面就緒 · 進度自動存入存檔碼', 'Steamworks-ready · Synced in SKYPOST1 save code')}</span></div>`;
+      wsTabs.innerHTML = `<div style="display:flex;align-items:center;gap:10px;width:100%;flex-wrap:wrap;"><span style="font-size:12.5px;font-weight:800;color:#ffe066;">🏆 ${L('已解鎖', 'Unlocked')} ${doneCnt}/${totalCnt} (${pct}%)</span><div style="flex:1;min-width:140px;height:9px;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:${pct}%;height:100%;background:linear-gradient(90deg,#fbbf24,#7ef7d4);"></div></div><span style="font-size:12px;color:#9eb5d4;">${L('進度自動保存', 'Progress auto-saved')}</span></div>`;
       wsGrid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(230px, 1fr))';
       const unlockedMap = progData.achievements || {};
       ACHIEVEMENT_DEFS.forEach(def => {
@@ -5693,36 +5679,36 @@
       langToggleBtn.onclick = () => toggleLanguage();
       toggleRow.append(handBtn, hapBtn, langToggleBtn, rstBtn);
 
-      // PWA Install Box
+      // Quick Gameplay Options (Difficulty & Camera)
       const pwaBox = document.createElement('div');
       pwaBox.style.cssText = 'margin-top:4px;padding:8px 10px;border-radius:11px;background:rgba(56,189,248,0.12);border:1px solid rgba(125,211,252,0.32);display:flex;flex-direction:column;gap:6px;';
-      if (isStandalonePwa()) {
-        pwaBox.innerHTML = `<span style="font-size:12px;font-weight:800;color:#7ef7d4;">✅ 已啟用 PWA 全螢幕 App 模式（支援離線快取遊玩）</span>`;
-      } else if (deferredInstallPrompt) {
-        const instBtn = document.createElement('button');
-        instBtn.style.cssText = 'height:32px;font-size:12.5px;background:linear-gradient(180deg,#ffe07d,#f59e0b);color:#192235;';
-        instBtn.textContent = '📲 安裝到手機主畫面（無網址列真全螢幕＋離線玩）';
-        instBtn.onclick = async () => {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          try { await deferredInstallPrompt.userChoice; } catch (_) {}
-          deferredInstallPrompt = null;
-          renderWorkshop();
-        };
-        pwaBox.appendChild(instBtn);
-      } else {
-        pwaBox.innerHTML = `<span style="font-size:11.5px;color:#dbeafe;line-height:1.4;"><b>📲 加入主畫面享無網址列全螢幕：</b><br>iOS Safari 點下方「分享 → 加入主畫面」；Android Chrome 點右上角「⋮ → 加到主畫面 / 安裝應用程式」。</span>`;
-      }
+      pwaBox.innerHTML = `<span style="font-size:12px;font-weight:800;color:#7ef7d4;">${L('🎮 難度與視野設定', '🎮 Difficulty & Camera')}</span>`;
+      const optRow = document.createElement('div');
+      optRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
+      ['easy', 'normal', 'hard', 'hell'].forEach(df => {
+        const db = document.createElement('button');
+        const active = (typeof diffMode !== 'undefined' && diffMode === df);
+        db.style.cssText = `height:30px;font-size:12px;padding:0 10px;${active ? 'background:linear-gradient(180deg,#ffd16e,#f59e0b);color:#192235;font-weight:900;' : ''}`;
+        db.textContent = df === 'easy' ? L('🌱 容易', '🌱 Easy') : df === 'normal' ? L('⚖️ 標準', '⚖️ Normal') : df === 'hard' ? L('🔥 困難', '🔥 Hard') : L('💀 地獄', '💀 Hell');
+        db.onclick = () => { if (typeof setDifficulty === 'function') setDifficulty(df); renderWorkshop(); };
+        optRow.appendChild(db);
+      });
+      const camBtn = document.createElement('button');
+      camBtn.style.cssText = 'height:30px;font-size:12px;padding:0 10px;';
+      camBtn.textContent = wideView ? L('🔭 廣角視野：開', '🔭 Wide View: ON') : L('🔍 標準視野', '🔍 Normal View');
+      camBtn.onclick = () => { toggleWideView(); renderWorkshop(); };
+      optRow.appendChild(camBtn);
+      pwaBox.appendChild(optRow);
 
       // Ending Cinema Replay Box
       const endBox = document.createElement('div');
       endBox.style.cssText = 'margin-top:4px;padding:8px 10px;border-radius:11px;background:rgba(255,214,92,0.1);border:1px solid rgba(255,214,92,0.3);display:flex;flex-direction:column;gap:6px;';
-      endBox.innerHTML = `<span style="font-size:11.5px;font-weight:800;color:#ffe066;">🎬 結局動畫劇院</span>`;
+      endBox.innerHTML = `<span style="font-size:12px;font-weight:800;color:#ffe066;">${L('🎬 動畫劇院', '🎬 Cutscene Theater')}</span>`;
       const endRow = document.createElement('div');
       endRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
       const repNorm = document.createElement('button');
-      repNorm.style.cssText = 'height:29px;font-size:11.5px;flex:1;';
-      repNorm.textContent = '🎬 普通結局動畫';
+      repNorm.style.cssText = 'height:30px;font-size:12px;flex:1;';
+      repNorm.textContent = L('🎬 普通結局動畫', '🎬 Normal Ending');
       repNorm.onclick = () => { toggleWorkshop(false); playEndingCutscene('normal'); };
       const repTrue = document.createElement('button');
       repTrue.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;';
@@ -8309,13 +8295,8 @@
   function maybeTriggerStageDialog(cfg) {
     if (!cfg || state !== 'play' || isIntroOverlayActive()) return;
     if (cfg.code === '1-1') {
-      openStoryDialog(isEn() ? [
-        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"A dimensional rift seized Sky Post Central, scattering our friends across the floating islands..."' },
-        { avatar: '🦊', speaker: 'Pip the Fox Postman', text: '"Let\'s rescue everyone and reclaim our Post Office! Move with ←→, Double Jump with Space, and hold A for a Mega Charge Shot!"' }
-      ] : [
-        { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「異次元裂縫佔領了天空郵政總局，夥伴們也都失散在浮島各處⋯⋯」' },
-        { avatar: '🦊', speaker: '小狐狸郵差 · 派普', text: '「我一定會救回大家、把郵局奪回來！先往晨光草原出發，長按 A 可以聚氣發射超高傷飛信！」' }
-      ], 'stage_1_1');
+      // Instant play on 1-1: in-world signposts guide movement/jumping/shooting without a blocking dialog!
+      return;
     } else if (cfg.code === '6-1') {
       openStoryDialog(isEn() ? [
         { avatar: '🌈', speaker: 'Secret True Ending · Rainbow Cloudtop', text: '"You conquered Hell Mode with Rank A+ on all 26 stages! The Rainbow Gate above the clouds is open!"' },
@@ -8613,8 +8594,6 @@
       return;
     }
     if (e.code === 'KeyF' && !e.repeat) {
-      if (cheatConsumed) return;
-      toggleFullscreen();
       return;
     }
     if (endingCutsceneActive) {
@@ -11711,34 +11690,41 @@
       if (!unlocked) c.globalAlpha = 0.72;
 
       // Soft sky shadow beneath floating island
-      oval('rgba(10, 18, 40, 0.28)', isl.cx, by + isl.ry + 28, isl.rx * 0.68, 12);
+      oval('rgba(10, 18, 40, 0.34)', isl.cx, by + isl.ry + 30, isl.rx * 0.72, 13);
 
-      // Rocky faceted underside cone
-      poly(
-        isl.rockDark,
-        isl.cx - isl.rx * 0.88, by + 6,
-        isl.cx - isl.rx * 0.45, by + isl.ry + 18,
-        isl.cx, by + isl.ry + 32,
-        isl.cx + isl.rx * 0.48, by + isl.ry + 16,
-        isl.cx + isl.rx * 0.88, by + 6
-      );
-      poly(
-        isl.rockCol,
-        isl.cx - isl.rx * 0.82, by + 5,
-        isl.cx - isl.rx * 0.34, by + isl.ry + 10,
-        isl.cx - 8, by + isl.ry + 24,
-        isl.cx + isl.rx * 0.32, by + isl.ry + 8,
-        isl.cx + isl.rx * 0.72, by + 5
-      );
+      // Sculpted organic curved floating island underside
+      c.beginPath();
+      c.moveTo(isl.cx - isl.rx * 0.9, by + 4);
+      c.lineTo(isl.cx + isl.rx * 0.9, by + 4);
+      c.quadraticCurveTo(isl.cx + isl.rx * 0.68, by + isl.ry + 18, isl.cx, by + isl.ry + 34);
+      c.quadraticCurveTo(isl.cx - isl.rx * 0.68, by + isl.ry + 18, isl.cx - isl.rx * 0.9, by + 4);
+      c.closePath();
+      c.fillStyle = isl.rockDark;
+      c.fill();
+      c.lineWidth = 1.8;
+      c.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(isl.cx - isl.rx * 0.82, by + 4);
+      c.lineTo(isl.cx + isl.rx * 0.66, by + 4);
+      c.quadraticCurveTo(isl.cx + isl.rx * 0.38, by + isl.ry + 12, isl.cx - 8, by + isl.ry + 25);
+      c.quadraticCurveTo(isl.cx - isl.rx * 0.54, by + isl.ry + 12, isl.cx - isl.rx * 0.82, by + 4);
+      c.closePath();
+      c.fillStyle = isl.rockCol;
+      c.fill();
+
       // Floating crystal tip & trailing pebbles under each island
-      poly('#7ef7d4', isl.cx - 7, by + isl.ry + 24, isl.cx, by + isl.ry + 40, isl.cx + 7, by + isl.ry + 24);
-      oval(isl.rockDark, isl.cx - isl.rx * 0.55, by + isl.ry + 20 + Math.sin(mapT * 0.05 + isl.id) * 3, 6, 4);
-      oval(isl.rockCol,  isl.cx + isl.rx * 0.52, by + isl.ry + 18 + Math.cos(mapT * 0.05 + isl.id) * 3, 5, 3.5);
+      const tipGlow = 0.75 + Math.sin(mapT * 0.08 + isl.id) * 0.2;
+      oval(`rgba(126, 247, 212, ${tipGlow * 0.28})`, isl.cx, by + isl.ry + 32, 16, 8);
+      poly('#7ef7d4', isl.cx - 7, by + isl.ry + 24, isl.cx, by + isl.ry + 41, isl.cx + 7, by + isl.ry + 24);
+      oval(isl.rockDark, isl.cx - isl.rx * 0.55, by + isl.ry + 20 + Math.sin(mapT * 0.05 + isl.id) * 3, 6.5, 4.2);
+      oval(isl.rockCol,  isl.cx + isl.rx * 0.52, by + isl.ry + 18 + Math.cos(mapT * 0.05 + isl.id) * 3, 5.5, 3.8);
 
-      // Lush grassy / rocky island top deck
+      // Lush grassy / rocky island top deck with soft rim glow
       styledOval(isl.rimCol, '#1d243b', isl.cx, by + 4, isl.rx, isl.ry, 2.2);
       oval(isl.topCol, isl.cx, by - 1, isl.rx - 5, isl.ry - 5);
-      oval('rgba(255, 255, 240, 0.16)', isl.cx - isl.rx * 0.2, by - isl.ry * 0.3, isl.rx * 0.55, isl.ry * 0.35);
+      oval('rgba(255, 255, 240, 0.22)', isl.cx - isl.rx * 0.2, by - isl.ry * 0.32, isl.rx * 0.56, isl.ry * 0.34);
 
       // Biome-specific miniature landmarks!
       if (isl.id === 1) {
@@ -11822,17 +11808,17 @@
       }
 
       // World Title Pill floating above each island
-      const tagW = isl.id === 5 ? 168 : 182;
-      box(cleared ? 'rgba(16, 68, 56, 0.9)' : 'rgba(14, 24, 46, 0.88)', isl.labelX - tagW / 2, isl.labelY - 14 + bobOf(isl.id), tagW, 24, 12);
-      c.strokeStyle = cleared ? '#7ef7d4' : (unlocked ? wMeta.accent : 'rgba(180,200,230,0.28)');
-      c.lineWidth = 1.4;
+      const tagW = isl.id === 5 ? 176 : 194;
+      box(cleared ? 'rgba(16, 68, 56, 0.94)' : 'rgba(14, 24, 46, 0.92)', isl.labelX - tagW / 2, isl.labelY - 15 + bobOf(isl.id), tagW, 26, 13);
+      c.strokeStyle = cleared ? '#7ef7d4' : (unlocked ? wMeta.accent : 'rgba(180,200,230,0.3)');
+      c.lineWidth = 1.6;
       c.beginPath();
-      c.roundRect(isl.labelX - tagW / 2, isl.labelY - 14 + bobOf(isl.id), tagW, 24, 12);
+      c.roundRect(isl.labelX - tagW / 2, isl.labelY - 15 + bobOf(isl.id), tagW, 26, 13);
       c.stroke();
       c.textAlign = 'center';
       const titleBadge = cleared ? ' 👑' : (!unlocked ? ' 🔒' : '');
       const wName = isEn() ? (wMeta.en || wMeta.name) : wMeta.name;
-      label(isEn() ? `${wMeta.icon} W${wMeta.id} · ${wName}${titleBadge}` : `${wMeta.icon} 區域 ${wMeta.id} · ${wName}${titleBadge}`, isl.labelX, isl.labelY + 2 + bobOf(isl.id), 12.2, unlocked ? '#fff7e6' : '#a8bdd8', true);
+      label(isEn() ? `${wMeta.icon} W${wMeta.id} · ${wName}${titleBadge}` : `${wMeta.icon} 區域 ${wMeta.id} · ${wName}${titleBadge}`, isl.labelX, isl.labelY + 2 + bobOf(isl.id), 13, unlocked ? '#fff7e6' : '#a8bdd8', true);
       c.textAlign = 'left';
 
       // Misty veil over locked worlds so lock state is immediately clear visually
@@ -11845,9 +11831,9 @@
             ? L(`🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`, `🔒 Clear 4 Worlds (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`)
             : L('🔒 擊敗 1-6 史萊姆王開啟', '🔒 Beat 1-6 Slime King'));
         const badgeY = isl.id === 6 ? by + 18 : (isl.id === 5 ? by + 34 : by + 24);
-        const bw = isl.id === 6 ? 196 : 176;
-        box('rgba(10, 18, 36, 0.9)', isl.cx - bw * 0.5, badgeY, bw, 22, 11);
-        label(lockNote, isl.cx, badgeY + 15, 11, '#ffd166', true);
+        const bw = isl.id === 6 ? 204 : 186;
+        box('rgba(10, 18, 36, 0.92)', isl.cx - bw * 0.5, badgeY, bw, 24, 12);
+        label(lockNote, isl.cx, badgeY + 16, 12, '#ffd166', true);
         c.textAlign = 'left';
       }
       c.restore();
@@ -11882,12 +11868,16 @@
       const cleared = isLevelCleared(idx);
       const isSel = idx === mapSelectedIdx;
       const isHov = idx === mapHoverIdx;
-      const rad = lv.bossArena ? 16 : 12.5;
+      const rad = lv.bossArena ? 17.5 : 14;
+      const isNextPlayable = unlocked && !cleared;
 
-      // Selection / hover halo
-      if (isSel || isHov) {
-        const pulse = 1 + Math.sin(mapT * 0.16) * 0.12;
-        oval(isSel ? 'rgba(255, 224, 102, 0.42)' : 'rgba(126, 247, 212, 0.34)', p.x, ny, (rad + 9) * pulse, (rad + 7) * pulse);
+      // Selection / hover / next-playable pulsing halo
+      if (isSel || isHov || isNextPlayable) {
+        const pulse = 1 + Math.sin(mapT * 0.16 + idx) * 0.12;
+        const haloCol = isSel
+          ? 'rgba(255, 224, 102, 0.48)'
+          : (isHov ? 'rgba(126, 247, 212, 0.42)' : 'rgba(255, 196, 61, 0.26)');
+        oval(haloCol, p.x, ny, (rad + 8) * pulse, (rad + 6.5) * pulse);
       }
 
       // Node stone disc
@@ -11896,36 +11886,38 @@
         : (lv.bossArena
             ? (cleared ? '#7c3aed' : '#a855f7')
             : (cleared ? '#10b981' : '#f59e0b'));
-      styledOval(fillCol, isSel ? '#fff7cc' : '#1b2234', p.x, ny, rad, rad * 0.86, isSel ? 2.8 : 2);
+      styledOval(fillCol, isSel ? '#fff7cc' : '#1b2234', p.x, ny, rad, rad * 0.86, isSel ? 3 : 2);
       if (unlocked) {
-        oval('rgba(255, 255, 255, 0.28)', p.x - rad * 0.25, ny - rad * 0.28, rad * 0.42, rad * 0.26);
+        oval('rgba(255, 255, 255, 0.32)', p.x - rad * 0.25, ny - rad * 0.28, rad * 0.44, rad * 0.26);
       }
 
       // Icon / Stage Code inside or under node
       c.textAlign = 'center';
       if (lv.bossArena) {
         const bIco = lv.bossRush ? '⚔️' : (bossIcons[lv.bossKind] || '👑');
-        label(unlocked ? bIco : '🔒', p.x, ny + 5, 13, '#fff7e6', true);
+        label(unlocked ? bIco : '🔒', p.x, ny + 5.5, 14, '#fff7e6', true);
       } else if (!unlocked) {
-        label('·', p.x, ny + 5, 15, '#94a3b8');
+        label('·', p.x, ny + 5, 16, '#94a3b8');
       } else if (cleared) {
-        label('✓', p.x, ny + 5, 12.5, '#ffffff', true);
+        label('✓', p.x, ny + 5.5, 13.5, '#ffffff', true);
       } else {
-        label(String(lv.sub), p.x, ny + 4.5, 11.5, '#1b2234');
+        label(String(lv.sub), p.x, ny + 5, 13, '#1b2234');
       }
 
       // Tiny rescue icon badge if companion is still waiting in this stage!
       if (lv.rescue && !isCharUnlocked(lv.rescue.charIdx) && unlocked) {
-        label(lv.rescue.charIdx === 1 ? '🏹' : '🧣', p.x + 12, ny - 11, 11.5, '#ffe066', true);
+        label(lv.rescue.charIdx === 1 ? '🏹' : '🧣', p.x + 13, ny - 12, 12.5, '#ffe066', true);
       } else if (idx < MAIN_STAGE_COUNT && progData.hellRanks && rankVal(progData.hellRanks[idx]) >= 2) {
         // Show crisp crimson-gold Hell Rank A/S seal on World Map node!
-        label(`💀${progData.hellRanks[idx]}`, p.x + 13, ny - 10, 9.2, '#fda4af', true);
+        label(`💀${progData.hellRanks[idx]}`, p.x + 14, ny - 11, 11, '#fda4af', true);
       }
 
-      // Stage code tag below node (clear and crisp)
+      // Stage code pill below node (high contrast on 800x450)
       const showTag = unlocked || isSel || isHov || lv.bossArena;
       if (showTag) {
-        label(lv.code, p.x, ny + rad + 11, 10.5, isSel ? '#ffe066' : (unlocked ? '#fff7e6' : '#94a3b8'), true);
+        const tagY = ny + rad + 2;
+        box(isSel ? 'rgba(245, 158, 11, 0.92)' : 'rgba(12, 22, 42, 0.82)', p.x - 16, tagY, 32, 15, 6);
+        label(lv.code, p.x, tagY + 11.5, 11.5, isSel ? '#1b2234' : (unlocked ? '#fff7e6' : '#94a3b8'), !isSel);
       }
       c.textAlign = 'left';
     });
@@ -11961,25 +11953,25 @@
       c.restore();
     }
 
-    // 7. Top Floating Status Bar & Boss-Clear Celebration Ribbon
+    // 7. Top Floating Status Bar (Clean, Airy & Readable at 800x450)
     const clearedWorlds = [1, 2, 3, 4].filter(isWorldCleared).length;
     const maxStamps = LEVELS.filter(l => l.stamps).length * 3;
-    box('rgba(13, 22, 44, 0.86)', 16, 10, 928, 38, 14);
-    c.strokeStyle = 'rgba(255, 228, 168, 0.24)';
-    c.lineWidth = 1.2;
+    box('rgba(13, 22, 44, 0.9)', 16, 10, 928, 40, 14);
+    c.strokeStyle = 'rgba(255, 228, 168, 0.28)';
+    c.lineWidth = 1.4;
     c.beginPath();
-    c.roundRect(16, 10, 928, 38, 14);
+    c.roundRect(16, 10, 928, 40, 14);
     c.stroke();
 
-    label(L('🗺️ 浮島世界大地圖', '🗺️ SKY WORLD MAP'), 32, 34, 15.5, '#fff7e6', true);
-    label(L(`🌍 ${clearedWorlds}/4 大區域制霸`, `🌍 ${clearedWorlds}/4 Worlds`), 216, 34, 13.5, clearedWorlds === 4 ? '#7ef7d4' : '#ffe066', true);
-    label(L(`🎫 金色郵票 ${getTotalStamps()}/${maxStamps}`, `🎫 Stamps ${getTotalStamps()}/${maxStamps}`), 356, 34, 13, '#ffd166', true);
+    label(L('🗺️ 浮島世界大地圖', '🗺️ SKY WORLD MAP'), 32, 35, 16, '#fff7e6', true);
+    label(L(`🌍 ${clearedWorlds}/4 區域`, `🌍 ${clearedWorlds}/4 Worlds`), 236, 35, 14, clearedWorlds === 4 ? '#7ef7d4' : '#ffe066', true);
+    label(L(`🎫 郵票 ${getTotalStamps()}/${maxStamps}`, `🎫 ${getTotalStamps()}/${maxStamps}`), 382, 35, 14, '#ffd166', true);
     const scOwned = (progData.openedSpecialChests || []).length;
     const scMax = getTotalSpecialChestsCount();
-    label(L(`👑 特殊寶箱 ${scOwned}/${scMax}`, `👑 Chests ${scOwned}/${scMax}`), 496, 34, 13, '#7ef7d4', true);
-    label(`★ ${progData.starBank}`, 632, 34, 13, '#ffe066', true);
+    label(L(`👑 寶箱 ${scOwned}/${scMax}`, `👑 ${scOwned}/${scMax}`), 506, 35, 14, '#7ef7d4', true);
+    label(`★ ${progData.starBank}`, 616, 35, 14, '#ffe066', true);
     c.textAlign = 'right';
-    label(L('方向鍵／點擊選關 · Space / Enter 出發 · G 返回', 'Arrows / Click · Space / Enter Play · G Back'), 930, 33, 12, '#9eb5d4');
+    label(L('點擊／方向鍵選關 · Space 出發', 'Click / Arrows · Space Play'), 928, 34, 13, '#cbd5e1');
     c.textAlign = 'left';
 
     if (mapBannerText) {
@@ -12041,7 +12033,7 @@
     }
     label(subLine, 92, 477, 12.5, subCol);
 
-    // Clickable "▶ 出發任務" button
+    // Clickable "▶ PLAY STAGE" button
     const btnGrad = c.createLinearGradient(682, 441, 682, 479);
     if (selUnlocked) {
       btnGrad.addColorStop(0, '#ffe078');
@@ -12052,11 +12044,11 @@
     }
     styledBox(btnGrad, '#1b2234', 682, 441, 158, 38, 12, 1.8);
     c.textAlign = 'center';
-    label(selUnlocked ? '▶ 出發任務' : '🔒 未解鎖', 761, 465, 14.5, selUnlocked ? '#1b2234' : '#cbd5e1');
+    label(selUnlocked ? L('▶ 出發任務', '▶ PLAY STAGE') : L('🔒 未解鎖', '🔒 LOCKED'), 761, 465, 14.5, selUnlocked ? '#1b2234' : '#cbd5e1');
 
-    // Clickable "✕ 返回" button
+    // Clickable "✕ BACK" button
     styledBox('#273b66', '#101a33', 848, 441, 86, 38, 12, 1.6);
-    label('✕ 返回', 891, 465, 13.5, '#fff7e6');
+    label(L('✕ 返回', '✕ BACK'), 891, 465, 13.5, '#fff7e6');
     c.textAlign = 'left';
   }
 
@@ -12290,15 +12282,19 @@
           continue;
         }
         const jx = p.cloudState === 'shaking' ? (Math.random() - 0.5) * 6 : 0;
-        const jy = p.cloudState === 'shaking' ? (Math.random() - 0.5) * 3 : 0;
-        const alpha = p.cloudState === 'shaking' ? 0.82 : 0.96;
+        const jy = p.cloudState === 'shaking' ? (Math.random() - 0.5) * 3 : Math.sin(t * 0.05 + p.x * 0.02) * 1.6;
+        const alpha = p.cloudState === 'shaking' ? 0.82 : 0.97;
         c.save();
         c.globalAlpha = alpha;
         c.translate(jx, jy);
-        box('#b8d6f0', p.x + 4, p.y + 8, p.w - 8, 22, 12);
-        box('#ffffff', p.x, p.y - 2, p.w, 24, 14);
-        for (let cx = p.x + 24; cx < p.x + p.w - 18; cx += 34) {
-          oval('#ffffff', cx, p.y - 1, 20, 13);
+        // Fluffy layered storybook cloud platform
+        box('#9cc3e8', p.x + 5, p.y + 10, p.w - 10, 20, 12);
+        box('#d9eeff', p.x + 2, p.y + 3, p.w - 4, 21, 13);
+        box('#ffffff', p.x, p.y - 2, p.w, 20, 12);
+        for (let cx = p.x + 20; cx < p.x + p.w - 14; cx += 28) {
+          const rBump = 15 + ((cx * 7) % 6);
+          oval('#ffffff', cx, p.y - 2, rBump, 11);
+          oval('rgba(255, 255, 235, 0.7)', cx - 3, p.y - 6, rBump * 0.55, 4.5);
         }
         c.restore();
         continue;
@@ -12382,42 +12378,105 @@
           poly(grassEdge, p.x + i, p.y + 14, p.x + i + 8, p.y + 26, p.x + i + 16, p.y + 14);
         }
       } else {
-        // Pine Trees on Solid Sky Islands
+        // Storybook Pine Trees & Lush Soft Bushes on Solid Sky Islands
         if (p.type === 'solid') {
           for (let i = 0; i < 2; i++) {
-            const u = z - 36 - i * 38;
-            const m = b - 34;
-            const th = 50 + ((p.w + i * 35) % 60);
-            box('#5e3d4c', u - 4, m - th * 0.45, 8, th * 0.45, 2);
+            const u = z - 36 - i * 44;
+            const m = b - 30;
+            const th = 50 + ((p.w + i * 35) % 56);
+            box('#5e3d4c', u - 4, m - th * 0.45, 8, th * 0.48, 3);
+            box('rgba(255, 215, 185, 0.22)', u - 3, m - th * 0.44, 3, th * 0.44, 1.5);
             for (let n = 0; n < 3; n++) {
-              const q = m - th + n * th * 0.2;
+              const q = m - th + n * th * 0.21;
               poly(nearCol, u, q, u - 26 + n * 2, q + th * 0.48, u + 26 - n * 2, q + th * 0.48);
-              poly('rgba(15, 28, 48, 0.24)', u, q, u, q + th * 0.48, u + 26 - n * 2, q + th * 0.48);
+              poly('rgba(15, 28, 48, 0.22)', u, q, u, q + th * 0.48, u + 26 - n * 2, q + th * 0.48);
+              poly('rgba(255, 252, 215, 0.16)', u, q + 2, u - 22 + n * 2, q + th * 0.45, u - 4, q + th * 0.45);
             }
+          }
+          // Soft rounded foreground bushes along the back rim
+          for (let bx = a + 48; bx < z - 60; bx += 112) {
+            const br = 14 + ((bx * 13) % 8);
+            oval(grassEdge, bx, b - 28, br + 3, br * 0.62);
+            oval(grassCol, bx - 2, b - 31, br, br * 0.52);
+            oval('rgba(255, 255, 215, 0.28)', bx - 5, b - 34, br * 0.48, br * 0.24);
           }
         }
 
-        // Moving island crystal underglow
-        const rockDepth = p.type === 'solid' ? 136 : 56;
-        poly(rockMain, a, b, z, b, z - 22, b + rockDepth * 0.65, a + p.w * 0.46, b + rockDepth, a + 22, b + rockDepth * 0.68);
-        poly(rockDark, z, b, z + 26, b - 32, z + 6, b + rockDepth * 0.48, z - 22, b + rockDepth * 0.65);
-        poly('rgba(255, 195, 165, 0.16)', a, b, a + p.w * 0.45, b + 20, a + 22, b + rockDepth * 0.68);
+        // Layered Organic Floating Sky Island Rock Belly
+        const rockDepth = p.type === 'solid' ? 128 : 54;
+        const midX = a + p.w * 0.48;
+        c.save();
+        // Main sculpted rock body with soft storybook outline
+        c.beginPath();
+        c.moveTo(a + 2, b + 4);
+        c.lineTo(z - 2, b + 4);
+        c.quadraticCurveTo(z - 6, b + rockDepth * 0.48, z - 24, b + rockDepth * 0.68);
+        c.quadraticCurveTo(midX + p.w * 0.16, b + rockDepth * 0.94, midX, b + rockDepth);
+        c.quadraticCurveTo(midX - p.w * 0.22, b + rockDepth * 0.92, a + 22, b + rockDepth * 0.68);
+        c.quadraticCurveTo(a + 4, b + rockDepth * 0.46, a + 2, b + 4);
+        c.closePath();
+        c.fillStyle = rockMain;
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = 'rgba(20, 14, 28, 0.36)';
+        c.stroke();
 
-        if (p.type === 'moveX' || p.type === 'moveY') {
-          const glow = 0.55 + Math.sin(t * 0.1) * 0.25;
-          oval(`rgba(110, 231, 207, ${glow * 0.35})`, a + p.w * 0.5, b + rockDepth + 2, 34, 10);
-          poly('#7ef7d4', a + p.w * 0.5, b + rockDepth + 14, a + p.w * 0.5 - 10, b + rockDepth - 4, a + p.w * 0.5 + 10, b + rockDepth - 4);
+        // Shaded right cliff face & sunlit left strata
+        poly(rockDark, z - 2, b + 4, z + 22, b - 26, z + 6, b + rockDepth * 0.48, z - 22, b + rockDepth * 0.68);
+        poly('rgba(255, 210, 175, 0.17)', a + 4, b + 6, a + p.w * 0.46, b + 22, a + 24, b + rockDepth * 0.66);
+
+        // Embedded cliff strata stones & recessed rock pockets
+        for (let sx = a + 34; sx < z - 36; sx += 58) {
+          const sy = b + 28 + ((sx * 19) % Math.max(18, Math.floor(rockDepth * 0.38)));
+          const sr = 10 + ((sx * 7) % 8);
+          oval('rgba(18, 12, 24, 0.18)', sx + 2, sy + 2, sr, sr * 0.56);
+          oval('rgba(255, 225, 195, 0.14)', sx, sy, sr * 0.88, sr * 0.48);
         }
 
-        // Grass top
-        poly(grassEdge, a, b, z, b, z, b + 16, a + 14, b + 16, a, b + 10);
-        poly('rgba(20, 55, 52, 0.52)', z, b, z + 26, b - 32, z + 26, b - 16, z, b + 16);
-        poly(grassCol, a, b, a + 26, b - 32, z + 26, b - 32, z, b);
-        box('rgba(255, 250, 195, 0.55)', a + 2, b - 3, p.w - 4, 3.5, 2);
+        // Swaying hanging vines & roots on solid islands
+        if (p.type === 'solid') {
+          c.strokeStyle = grassEdge;
+          c.lineWidth = 2.4;
+          for (let vx = a + 26; vx < z - 24; vx += 88) {
+            const vLen = 22 + ((vx * 11) % 28);
+            const sway = Math.sin(t * 0.05 + vx * 0.04) * 4;
+            c.beginPath();
+            c.moveTo(vx, b + 12);
+            c.quadraticCurveTo(vx + sway * 0.5, b + 12 + vLen * 0.5, vx + sway, b + 12 + vLen);
+            c.stroke();
+            oval(grassCol, vx + sway, b + 12 + vLen, 3.6, 2.4);
+          }
+          // Gentle floating pebbles bobbing beneath the island tip
+          const bob1 = Math.sin(t * 0.055 + p.x * 0.02) * 4;
+          const bob2 = Math.cos(t * 0.048 + p.x * 0.03) * 3.5;
+          oval(rockDark, midX - 18, b + rockDepth + 14 + bob1, 7, 4.5);
+          oval(rockMain, midX + 16, b + rockDepth + 20 + bob2, 5.5, 3.5);
+          oval(rockDark, midX + 2, b + rockDepth + 30 - bob1 * 0.7, 3.8, 2.6);
+        }
+        c.restore();
 
-        for (let i = 16; i < p.w - 12; i += 30) {
+        // Moving island crystal underglow
+        if (p.type === 'moveX' || p.type === 'moveY') {
+          const glow = 0.55 + Math.sin(t * 0.1) * 0.25;
+          oval(`rgba(110, 231, 207, ${glow * 0.38})`, a + p.w * 0.5, b + rockDepth + 2, 36, 11);
+          poly('#7ef7d4', a + p.w * 0.5, b + rockDepth + 15, a + p.w * 0.5 - 10, b + rockDepth - 3, a + p.w * 0.5 + 10, b + rockDepth - 3);
+        }
+
+        // Plush Rounded Overhanging Grass Cap (Storybook Scalloped Turf!)
+        // Back-to-front 2.5D top meadow surface
+        poly('rgba(16, 48, 42, 0.45)', z, b + 2, z + 24, b - 28, z + 24, b - 14, z, b + 15);
+        poly(grassCol, a + 2, b, a + 24, b - 29, z + 24, b - 29, z - 2, b);
+        // Thick rounded front turf lip with underside shadow
+        box(grassEdge, a - 2, b - 2, p.w + 4, 15, 7);
+        box(grassCol, a - 1, b - 5, p.w + 2, 10, 5);
+        // Sunlit tender-green top rim highlight
+        box('rgba(255, 253, 205, 0.58)', a + 6, b - 4, p.w - 12, 3.5, 2);
+        // Organic rounded scalloped grass drapes (replaces sharp triangles)
+        for (let i = 14; i < p.w - 12; i += 24) {
           const u = a + i;
-          poly(grassEdge, u, b + 10, u + 8, b + 25, u + 17, b + 10);
+          const drapeH = 7 + ((i * 7) % 6);
+          oval(grassEdge, u + 6, b + 11, 11, drapeH);
+          oval(grassCol, u + 5, b + 8, 8.5, drapeH * 0.62);
         }
       }
 
@@ -14621,7 +14680,10 @@
         }
       });
       c.textAlign = 'center';
-      label(`Lv.${progData.charLevel} 冒險進度 · 已通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣（按 Space / Enter 立即出發）`, W * 0.5, H - 14, 11.5, '#d7fff3', true);
+      label(L(
+        `Lv.${progData.charLevel} 冒險進度 · 已通關 ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣（按 Space / Enter 立即出發）`,
+        `Lv.${progData.charLevel} · Cleared ${progData.clearedLevels.length}/26 · ★ ${progData.starBank} Stars (Press Space / Enter to Play)`
+      ), W * 0.5, H - 14, 12.5, '#d7fff3', true);
       c.textAlign = 'left';
       c.restore();
     }
