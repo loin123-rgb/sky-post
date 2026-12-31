@@ -2417,9 +2417,9 @@
         { x: 1500, y: 105, kind: 'q', reward: 'heart' }
       ],
       signs: [
-        { x: 140, y: 375, text: '← → MOVE · SPACE DOUBLE JUMP', col: '#7ef7d4' },
-        { x: 825, y: 295, text: 'STOMP SLIME OR PRESS [A] TO SHOOT', col: '#ffe066' },
-        { x: 1215, y: 345, text: 'BOUNCE MUSHROOM → RIDE FLOATING ISLAND 📮', col: '#ffcf63' }
+        { x: 145, y: 210, text: '← → MOVE · SPACE DOUBLE JUMP', col: '#7ef7d4' },
+        { x: 875, y: 175, text: 'STOMP SLIME OR PRESS [A] TO SHOOT', col: '#ffe066' },
+        { x: 1210, y: 245, text: 'BOUNCE MUSHROOM → REACH MAILBOX 📮', col: '#ffcf63' }
       ],
       stamps: [{ x: 232, y: 66 }, { x: 1195, y: 120 }, { x: 1835, y: 168 }]
     },
@@ -11924,6 +11924,9 @@
   }
 
   // === Main Render ===
+  const morningSkyBgImg = new Image();
+  morningSkyBgImg.src = 'assets/bg_morning_sky.jpg';
+
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (mapOpen) {
@@ -11939,11 +11942,17 @@
     const isNight = cfg.theme === 'moon' || cfg.theme === 'aurora' || cfg.theme === 'forest';
     const isForest = cfg.theme === 'forest';
 
-    // Sky gradient
-    const skyGrad = c.createLinearGradient(0, 0, 0, 480);
-    skyGrad.addColorStop(0, skyTop);
-    skyGrad.addColorStop(1, skyBot);
-    box(skyGrad, 0, 0, W, H);
+    // Sky Backdrop: Hand-Painted Ghibli Sky for World 1 Morning Meadow, rich gradient for other worlds
+    const usePaintedMorning = (cfg.theme === 'morning' && morningSkyBgImg.complete && morningSkyBgImg.naturalWidth > 0);
+    if (usePaintedMorning) {
+      const skyShift = -Math.min(W * 0.16, Math.max(0, cam * 0.045));
+      c.drawImage(morningSkyBgImg, skyShift, 0, W * 1.18, H);
+    } else {
+      const skyGrad = c.createLinearGradient(0, 0, 0, 480);
+      skyGrad.addColorStop(0, skyTop);
+      skyGrad.addColorStop(1, skyBot);
+      box(skyGrad, 0, 0, W, H);
+    }
 
     // Night stars & Aurora
     if (isNight) {
@@ -11994,32 +12003,34 @@
       c.restore();
     }
 
-    // Sun or Moon (Turns into a glowing Crimson Blood Moon during Wolf King's Blood-Moon Berserk!)
-    const isBloodMoon = boss && !boss.dead && boss.kind === 'wolfKing'
-      && (boss.dispelledTimer || 0) <= 0
-      && ((boss.berserkTimer || 0) > 0 || boss.hp <= boss.maxHp / 2);
-    const pulse = Math.sin(t * 0.025) * 4;
-    oval(isBloodMoon ? 'rgba(255, 45, 85, 0.16)' : 'rgba(255, 250, 224, 0.08)', 760, 108, 128 + pulse, 128 + pulse);
-    oval(isBloodMoon ? 'rgba(255, 65, 100, 0.28)' : 'rgba(255, 250, 224, 0.16)', 760, 108, 86 + pulse * 0.6, 86 + pulse * 0.6);
-    oval(isBloodMoon ? '#ff4769' : sunCol, 760, 108, 50, 50);
-    if (isNight) {
-      oval('rgba(170, 165, 220, 0.25)', 745, 98, 11, 9);
-      oval('rgba(170, 165, 220, 0.2)', 774, 118, 8, 7);
-    }
+    if (!usePaintedMorning) {
+      // Sun or Moon (Turns into a glowing Crimson Blood Moon during Wolf King's Blood-Moon Berserk!)
+      const isBloodMoon = boss && !boss.dead && boss.kind === 'wolfKing'
+        && (boss.dispelledTimer || 0) <= 0
+        && ((boss.berserkTimer || 0) > 0 || boss.hp <= boss.maxHp / 2);
+      const pulse = Math.sin(t * 0.025) * 4;
+      oval(isBloodMoon ? 'rgba(255, 45, 85, 0.16)' : 'rgba(255, 250, 224, 0.08)', 760, 108, 128 + pulse, 128 + pulse);
+      oval(isBloodMoon ? 'rgba(255, 65, 100, 0.28)' : 'rgba(255, 250, 224, 0.16)', 760, 108, 86 + pulse * 0.6, 86 + pulse * 0.6);
+      oval(isBloodMoon ? '#ff4769' : sunCol, 760, 108, 50, 50);
+      if (isNight) {
+        oval('rgba(170, 165, 220, 0.25)', 745, 98, 11, 9);
+        oval('rgba(170, 165, 220, 0.2)', 774, 118, 8, 7);
+      }
 
-    // Parallax Clouds (Horizontal + Vertical 2D Parallax!)
-    const pyCloud = Math.max(-75, Math.min(75, -camY * 0.10));
-    for (let i = 0; i < 12; i++) {
-      const cx = ((i * 290 - cam * 0.08 + t * 0.15 + 4800) % 1260) - 150;
-      const cy = 62 + (i * 47) % 145 + pyCloud;
-      const sc = 0.85 + (i % 3) * 0.2;
-      c.fillStyle = isNight ? 'rgba(205, 190, 255, 0.18)' : 'rgba(255, 255, 255, 0.54)';
-      c.beginPath();
-      c.ellipse(cx, cy, 56 * sc, 14 * sc, 0, 0, Math.PI * 2);
-      c.ellipse(cx - 22 * sc, cy - 6 * sc, 28 * sc, 16 * sc, 0, 0, Math.PI * 2);
-      c.ellipse(cx + 12 * sc, cy - 10 * sc, 34 * sc, 20 * sc, 0, 0, Math.PI * 2);
-      c.ellipse(cx + 34 * sc, cy - 4 * sc, 22 * sc, 13 * sc, 0, 0, Math.PI * 2);
-      c.fill();
+      // Parallax Clouds (Horizontal + Vertical 2D Parallax!)
+      const pyCloud = Math.max(-75, Math.min(75, -camY * 0.10));
+      for (let i = 0; i < 12; i++) {
+        const cx = ((i * 290 - cam * 0.08 + t * 0.15 + 4800) % 1260) - 150;
+        const cy = 62 + (i * 47) % 145 + pyCloud;
+        const sc = 0.85 + (i % 3) * 0.2;
+        c.fillStyle = isNight ? 'rgba(205, 190, 255, 0.18)' : 'rgba(255, 255, 255, 0.54)';
+        c.beginPath();
+        c.ellipse(cx, cy, 56 * sc, 14 * sc, 0, 0, Math.PI * 2);
+        c.ellipse(cx - 22 * sc, cy - 6 * sc, 28 * sc, 16 * sc, 0, 0, Math.PI * 2);
+        c.ellipse(cx + 12 * sc, cy - 10 * sc, 34 * sc, 20 * sc, 0, 0, Math.PI * 2);
+        c.ellipse(cx + 34 * sc, cy - 4 * sc, 22 * sc, 13 * sc, 0, 0, Math.PI * 2);
+        c.fill();
+      }
     }
 
     // Distant Birds (Morning) or Spinning Windmills (Wind)
@@ -12038,8 +12049,8 @@
       }
     }
 
-    // Parallax Hills (Shifts smoothly with vertical elevation camY!)
-    for (let j = 0; j < 2; j++) {
+    // Parallax Hills (Skipped when Painted Morning Sky Backdrop is active so distant painted islands shine cleanly!)
+    if (!usePaintedMorning) for (let j = 0; j < 2; j++) {
       const pyHill = Math.max(-110, Math.min(130, -camY * (j === 0 ? 0.14 : 0.24)));
       const baseH = (j === 0 ? 235 : 325) + pyHill;
       const amp = j === 0 ? 58 : 44;
@@ -12542,7 +12553,7 @@
           oval('#ff5964', 0, 0, 5.5, 5.5);
           oval('#ffffff', -1.8, -1.8, 2, 2);
           c.textAlign = 'center';
-          label('🎯 射擊機關', 0, -28, 11, '#7ef7d4', true);
+          label(L('🎯 射擊機關', '🎯 Shoot'), 0, -28, 12, '#7ef7d4', true);
           c.textAlign = 'left';
         }
         c.restore();
@@ -12564,7 +12575,7 @@
         c.restore();
         if (!g.triggered) {
           c.textAlign = 'center';
-          label(g.hits > 0 ? '🌟 再打 1 次！' : '🌟 擊打轉輪 (0/2)', g.x, g.y - 66, 11, '#ffe066', true);
+          label(g.hits > 0 ? L('🌟 再打 1 次！', '🌟 Hit Again!') : L('🌟 擊打轉輪 (0/2)', '🌟 Hit Wheel (0/2)'), g.x, g.y - 66, 12, '#ffe066', true);
           c.textAlign = 'left';
         }
       } else if (g.kind === 'timedSwitch') {
@@ -12574,7 +12585,7 @@
         styledBox(g.triggered ? '#5eead4' : '#38bdf8', '#0c4a6e', g.x - 16, g.y - 16 + sink, 32, Math.max(5, 10 - sink * 0.6), [6, 6, 2, 2], 1.6);
         if (!g.triggered && g.activeTimer <= 0) {
           c.textAlign = 'center';
-          label('⏱️ 踩踏／射擊限時開關', g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 11, '#67e8f9', true);
+          label(L('⏱️ 踩踏／射擊開關', '⏱️ Hit Switch'), g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 12, '#67e8f9', true);
           c.textAlign = 'left';
         }
         if (g.activeTimer > 0 && !g.triggered) {
@@ -12603,7 +12614,7 @@
           styledPoly('#67e8f9', '#0e7490', 1.8, 0, -14, 11, 0, 0, 14, -11, 0);
           oval('#ffffff', -2, -3, 2.5, 2.5);
           c.textAlign = 'center';
-          label(`⏱ ${(g.activeTimer / 60).toFixed(1)}s 碰觸／射擊！`, 0, -29, 11.2, pct < 0.35 ? '#ff858d' : '#7ef7d4', true);
+          label(L(`⏱ ${(g.activeTimer / 60).toFixed(1)}s 碰觸／射擊！`, `⏱ ${(g.activeTimer / 60).toFixed(1)}s Touch/Shoot!`), 0, -29, 12, pct < 0.35 ? '#ff858d' : '#7ef7d4', true);
           c.textAlign = 'left';
           c.restore();
         }
@@ -12659,11 +12670,11 @@
           c.stroke();
           styledOval('#7c3aed', '#f5f3ff', 0, -22, 9, 9, 1.6);
           c.textAlign = 'center';
-          label('🔒 機關特殊寶箱', 0, -48, 11.2, '#e9d5ff', true);
+          label(L('🔒 機關寶箱', '🔒 Sealed Chest'), 0, -48, 12, '#e9d5ff', true);
           c.textAlign = 'left';
         } else {
           c.textAlign = 'center';
-          label('👑 特殊寶箱已解封！', 0, -49 + Math.sin(t * 0.14) * 3, 11.8, '#7ef7d4', true);
+          label(L('👑 寶箱已解封！', '👑 Chest Unlocked!'), 0, -49 + Math.sin(t * 0.14) * 3, 12, '#7ef7d4', true);
           c.textAlign = 'left';
         }
       }
@@ -14099,18 +14110,7 @@
       label('⚔️ 秒殺 ON', cheatBadgeX + 10, 83, 11.5, '#e9d5ff', true);
     }
 
-    // First-level onboarding bubble
-    if (x < 190 && level === 0 && state === 'play') {
-      const floatY = Math.sin(t * 0.06) * 3;
-      box('rgba(16, 28, 52, 0.88)', 24, 152 + floatY, 344, 88, 16);
-      c.strokeStyle = 'rgba(255, 216, 128, 0.35)';
-      c.beginPath();
-      c.roundRect(24, 152 + floatY, 344, 88, 16);
-      c.stroke();
-      label(L('浮島郵差出動 →', 'SKY POST LAUNCH →'), 42, 180 + floatY, 15.5, '#fff7e6');
-      label('🦊專屬二段跳｜🏹專屬衝刺｜🧣一段跳＋滑翔', 42, 204 + floatY, 13, '#7ef7d4');
-      label('長按 A 聚氣蓄力｜踩第一層磚可頂開高處寶箱！', 42, 226 + floatY, 12.5, '#ffd982');
-    }
+    // First-level onboarding bubble removed (clean in-world signposts guide 1-1 without clutter!)
 
     // Bottom MapleStory-Style Lv + Live RPG Attributes + EXP Bar!
     if (state === 'play') {
