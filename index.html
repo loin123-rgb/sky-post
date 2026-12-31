@@ -3651,6 +3651,7 @@
       });
     }
     if (typeof refreshCharButtons === 'function') refreshCharButtons();
+    if (typeof refreshLevelSelectOptions === 'function') refreshLevelSelectOptions();
     if (typeof updateSkillButtonLabel === 'function') updateSkillButtonLabel();
     if (typeof updateWeaponButtonsUI === 'function') updateWeaponButtonsUI();
     if (typeof refreshStatUI === 'function') refreshStatUI();
@@ -3683,10 +3684,16 @@
     showGpToast('📲 浮島郵差 App 安裝成功！');
     if (workshopOpen && wsMode === 'settings') renderWorkshop();
   });
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+  // Auto-clean legacy Service Worker & caches so live updates & painted art always load immediately
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => r.unregister().catch(() => {}));
+    }).catch(() => {});
+  }
+  if ('caches' in window) {
+    caches.keys().then(keys => {
+      keys.filter(k => /^sky-post-dx-/i.test(k)).forEach(k => caches.delete(k).catch(() => {}));
+    }).catch(() => {});
   }
 
   function exportSaveCode() {
@@ -4234,26 +4241,26 @@
 
   function getLevelLockReason(idx) {
     const cfg = LEVELS[idx];
-    if (!cfg) return '🔒 尚未解鎖';
+    if (!cfg) return L('🔒 尚未解鎖', '🔒 Locked');
     if (cfg.world >= 2 && cfg.world <= 4 && !isWorldCleared(1)) {
-      return '🔒 需先擊敗 1-6 史萊姆王開啟大地圖';
+      return L('🔒 需先擊敗 1-6 史萊姆王開啟大地圖', '🔒 Defeat 1-6 Slime King to unlock');
     }
     if (cfg.world === 5 && !isWorldUnlocked(5)) {
       const done = [1, 2, 3, 4].filter(isWorldCleared).length;
-      return `🔒 需通關前 4 大區域（${done}/4）才能進入星空塔`;
+      return L(`🔒 需通關前 4 大區域（${done}/4）才能進入星空塔`, `🔒 Clear Worlds 1–4 (${done}/4) to enter Star Tower`);
     }
     if (cfg.world === 6 && !isWorldUnlocked(6)) {
-      return `🔒 需於 💀 地獄難度達成前 26 關全評等 A 以上（目前 ${getHellACount()}/${MAIN_STAGE_COUNT}）`;
+      return L(`🔒 需於 💀 地獄難度達成前 26 關全評等 A 以上（目前 ${getHellACount()}/${MAIN_STAGE_COUNT}）`, `🔒 Earn Rank A+ on all 26 Hell stages (${getHellACount()}/${MAIN_STAGE_COUNT})`);
     }
     const wIds = getWorldIndices(cfg.world);
     const pos = wIds.indexOf(idx);
     if (pos > 0) {
       const prev = LEVELS[wIds[pos - 1]];
       return cfg.bossArena
-        ? `🔒 需先通過 ${LEVELS[wIds[0]].code}~${prev.code} 全部小關`
-        : `🔒 需先通關 ${prev.code} ${prev.name}`;
+        ? L(`🔒 需先通過 ${LEVELS[wIds[0]].code}~${prev.code} 全部小關`, `🔒 Clear Stages ${LEVELS[wIds[0]].code}–${prev.code} first`)
+        : L(`🔒 需先通關 ${prev.code} ${prev.name}`, `🔒 Clear Stage ${prev.code} first`);
     }
-    return '🔒 尚未解鎖';
+    return L('🔒 尚未解鎖', '🔒 Locked');
   }
 
   function refreshLevelSelectOptions() {
@@ -4261,7 +4268,7 @@
     levelSelect.innerHTML = '';
     WORLDS.forEach(w => {
       const grp = document.createElement('optgroup');
-      grp.label = `${w.icon} 區域 ${w.id} · ${w.name}`;
+      grp.label = isEn() ? `${w.icon} World ${w.id} · ${w.en || w.name}` : `${w.icon} 區域 ${w.id} · ${w.name}`;
       getWorldIndices(w.id).forEach(i => {
         const lv = LEVELS[i];
         const unlocked = isLevelUnlocked(i);
@@ -4269,7 +4276,9 @@
         opt.value = String(i);
         opt.disabled = !unlocked;
         const bossTag = lv.bossRush ? ' ⚔️' : (lv.bossArena ? ' 👑Boss' : '');
-        const labelTxt = `${lv.code} ${lv.name}${bossTag}`;
+        const labelTxt = isEn()
+          ? `Stage ${lv.code}${bossTag}`
+          : `${lv.code} ${lv.name}${bossTag}`;
         opt.textContent = unlocked ? labelTxt : `🔒 ${labelTxt}`;
         grp.appendChild(opt);
       });
@@ -11606,7 +11615,7 @@
 
   // === Visual Floating-Island World Map Renderer (960x500 Hand-Painted Storybook Overworld) ===
   const worldMapBgImg = new Image();
-  worldMapBgImg.src = 'assets/world_map_bg.jpg';
+  worldMapBgImg.src = 'assets/world_map_bg.jpg?v=7';
 
   function drawWorldMap() {
     // 1. Hand-Painted Storybook Sky World Map Backdrop (with instant gradient fallback)
@@ -11925,7 +11934,7 @@
 
   // === Main Render ===
   const morningSkyBgImg = new Image();
-  morningSkyBgImg.src = 'assets/bg_morning_sky.jpg';
+  morningSkyBgImg.src = 'assets/bg_morning_sky.jpg?v=7';
 
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
