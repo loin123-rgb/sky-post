@@ -11604,38 +11604,41 @@
     c.restore();
   }
 
-  // === Visual Floating-Island World Map Renderer (960x500 Picture-Book Overworld) ===
+  // === Visual Floating-Island World Map Renderer (960x500 Hand-Painted Storybook Overworld) ===
+  const worldMapBgImg = new Image();
+  worldMapBgImg.src = 'assets/world_map_bg.jpg';
+
   function drawWorldMap() {
-    // 1. Enchanted Twilight-to-Sunset Sky Backdrop
-    const bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#132147');
-    bg.addColorStop(0.45, '#2b5e9c');
-    bg.addColorStop(0.82, '#73a6d4');
-    bg.addColorStop(1, '#f5d29c');
-    box(bg, 0, 0, W, H);
-
-    // Subtle Starfield & Aurora behind Star Tower
-    for (let i = 0; i < 48; i++) {
-      const sx = (i * 197 + 31) % W;
-      const sy = 14 + (i * 79) % 210;
-      const tw = 0.25 + 0.65 * Math.abs(Math.sin(mapT * 0.03 + i));
-      oval(`rgba(255, 250, 215, ${tw})`, sx, sy, 1.3 + (i % 2), 1.3 + (i % 2));
-    }
-    const aur = c.createRadialGradient(480, 120, 10, 480, 120, 210);
-    aur.addColorStop(0, isWorldUnlocked(5) ? 'rgba(126, 247, 212, 0.34)' : 'rgba(167, 139, 250, 0.22)');
-    aur.addColorStop(1, 'rgba(126, 247, 212, 0)');
-    c.fillStyle = aur;
-    c.fillRect(240, 0, 480, 320);
-
-    // Drifting Sea of Clouds
-    for (const cl of mapClouds) {
-      oval('rgba(255, 250, 240, 0.24)', cl.x, cl.y, cl.r * 1.35, cl.r * 0.52);
-      oval('rgba(255, 255, 255, 0.34)', cl.x - cl.r * 0.5, cl.y + 3, cl.r * 0.78, cl.r * 0.4);
-      oval('rgba(255, 255, 255, 0.3)',  cl.x + cl.r * 0.55, cl.y + 4, cl.r * 0.72, cl.r * 0.36);
+    // 1. Hand-Painted Storybook Sky World Map Backdrop (with instant gradient fallback)
+    if (worldMapBgImg.complete && worldMapBgImg.naturalWidth > 0) {
+      c.drawImage(worldMapBgImg, 0, 0, W, H);
+      // Subtle top/bottom atmospheric vignette so HUD bars stay razor-sharp
+      const topVig = c.createLinearGradient(0, 0, 0, 62);
+      topVig.addColorStop(0, 'rgba(9, 17, 36, 0.42)');
+      topVig.addColorStop(1, 'rgba(9, 17, 36, 0)');
+      box(topVig, 0, 0, W, 62);
+      const botVig = c.createLinearGradient(0, H - 72, 0, H);
+      botVig.addColorStop(0, 'rgba(9, 17, 36, 0)');
+      botVig.addColorStop(1, 'rgba(9, 17, 36, 0.5)');
+      box(botVig, 0, H - 72, W, 72);
+    } else {
+      const bg = c.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1e4b8f');
+      bg.addColorStop(0.55, '#4b8fd1');
+      bg.addColorStop(1, '#c4e2f7');
+      box(bg, 0, 0, W, H);
     }
 
-    // Helper for bobbing island Y offset
-    const bobOf = id => Math.sin(mapT * 0.03 + id * 1.4) * 3.5;
+    // Gentle magical stardust sparkles drifting over the painted cloud sea
+    for (let i = 0; i < 26; i++) {
+      const sx = ((i * 197 + 31 + mapT * 0.14) % (W + 40)) - 20;
+      const sy = 56 + (i * 83) % (H - 130);
+      const tw = 0.25 + 0.65 * Math.abs(Math.sin(mapT * 0.045 + i * 1.3));
+      oval(`rgba(255, 250, 210, ${tw})`, sx, sy, 1.4 + (i % 2) * 0.8, 1.4 + (i % 2) * 0.8);
+    }
+
+    // Anchored to painted islands (zero drift off artwork)
+    const bobOf = () => 0;
 
     // 2. Inter-Island Sky Bridges & Star Tower Energy Beams
     const bridges = [
@@ -11679,163 +11682,29 @@
       c.restore();
     }
 
-    // 3. Paint the 5 Floating Sky Islands (2.5D Picture-Book Craft!)
+    // 3. Clean Floating World Name Ribbons (Zero Flat Vector Pancakes or Cluttered Lock Bars!)
     for (const isl of MAP_ISLANDS) {
       const unlocked = isWorldUnlocked(isl.id);
       const cleared = isWorldCleared(isl.id);
       const wMeta = WORLDS.find(w => w.id === isl.id);
-      const by = isl.cy + bobOf(isl.id);
-
+      if (!wMeta) continue;
       c.save();
-      if (!unlocked) c.globalAlpha = 0.72;
-
-      // Soft sky shadow beneath floating island
-      oval('rgba(10, 18, 40, 0.34)', isl.cx, by + isl.ry + 30, isl.rx * 0.72, 13);
-
-      // Sculpted organic curved floating island underside
+      const tagW = isl.id === 5 ? 166 : 186;
+      const pillX = isl.labelX - tagW / 2;
+      const pillY = isl.labelY - 14;
+      // Soft drop shadow + translucent glass pill
+      box('rgba(8, 15, 32, 0.35)', pillX + 1, pillY + 3, tagW, 25, 13);
+      box(cleared ? 'rgba(13, 84, 68, 0.88)' : (unlocked ? 'rgba(15, 26, 52, 0.86)' : 'rgba(18, 28, 50, 0.72)'), pillX, pillY, tagW, 25, 13);
+      c.strokeStyle = cleared ? '#7ef7d4' : (unlocked ? wMeta.accent : 'rgba(220, 232, 250, 0.32)');
+      c.lineWidth = unlocked ? 1.7 : 1.2;
       c.beginPath();
-      c.moveTo(isl.cx - isl.rx * 0.9, by + 4);
-      c.lineTo(isl.cx + isl.rx * 0.9, by + 4);
-      c.quadraticCurveTo(isl.cx + isl.rx * 0.68, by + isl.ry + 18, isl.cx, by + isl.ry + 34);
-      c.quadraticCurveTo(isl.cx - isl.rx * 0.68, by + isl.ry + 18, isl.cx - isl.rx * 0.9, by + 4);
-      c.closePath();
-      c.fillStyle = isl.rockDark;
-      c.fill();
-      c.lineWidth = 1.8;
-      c.strokeStyle = 'rgba(15, 23, 42, 0.45)';
-      c.stroke();
-
-      c.beginPath();
-      c.moveTo(isl.cx - isl.rx * 0.82, by + 4);
-      c.lineTo(isl.cx + isl.rx * 0.66, by + 4);
-      c.quadraticCurveTo(isl.cx + isl.rx * 0.38, by + isl.ry + 12, isl.cx - 8, by + isl.ry + 25);
-      c.quadraticCurveTo(isl.cx - isl.rx * 0.54, by + isl.ry + 12, isl.cx - isl.rx * 0.82, by + 4);
-      c.closePath();
-      c.fillStyle = isl.rockCol;
-      c.fill();
-
-      // Floating crystal tip & trailing pebbles under each island
-      const tipGlow = 0.75 + Math.sin(mapT * 0.08 + isl.id) * 0.2;
-      oval(`rgba(126, 247, 212, ${tipGlow * 0.28})`, isl.cx, by + isl.ry + 32, 16, 8);
-      poly('#7ef7d4', isl.cx - 7, by + isl.ry + 24, isl.cx, by + isl.ry + 41, isl.cx + 7, by + isl.ry + 24);
-      oval(isl.rockDark, isl.cx - isl.rx * 0.55, by + isl.ry + 20 + Math.sin(mapT * 0.05 + isl.id) * 3, 6.5, 4.2);
-      oval(isl.rockCol,  isl.cx + isl.rx * 0.52, by + isl.ry + 18 + Math.cos(mapT * 0.05 + isl.id) * 3, 5.5, 3.8);
-
-      // Lush grassy / rocky island top deck with soft rim glow
-      styledOval(isl.rimCol, '#1d243b', isl.cx, by + 4, isl.rx, isl.ry, 2.2);
-      oval(isl.topCol, isl.cx, by - 1, isl.rx - 5, isl.ry - 5);
-      oval('rgba(255, 255, 240, 0.22)', isl.cx - isl.rx * 0.2, by - isl.ry * 0.32, isl.rx * 0.56, isl.ry * 0.34);
-
-      // Biome-specific miniature landmarks!
-      if (isl.id === 1) {
-        // 🌿 Morning Meadow: cute trees + red postal hut + Slime crown banner
-        for (const [tx, ty] of [[58, by - 16], [108, by - 26], [268, by - 26]]) {
-          box('#6b3e26', tx - 3, ty, 6, 14, 2);
-          oval('#3ca35a', tx, ty - 6, 14, 12);
-          oval('#86ef6b', tx - 3, ty - 9, 8, 7);
-        }
-        // Mini Red Postal Hut near 1-1
-        styledBox('#fff5dc', '#3b2416', 54, by + 2, 20, 16, 3, 1.5);
-        styledPoly('#e63946', '#3b2416', 1.5, 50, by + 4, 64, by - 10, 78, by + 4);
-      } else if (isl.id === 2) {
-        // 🍑 Peach Canyon: blossom trees + amber cliff rock + honeycomb peak
-        for (const [tx, ty] of [[56, by - 18], [150, by - 26], [250, by - 26]]) {
-          box('#6e3b3b', tx - 2.5, ty, 5, 13, 2);
-          oval('#ff9ebb', tx, ty - 6, 13, 11);
-          oval('#ffe5ec', tx - 3, ty - 9, 7, 6);
-        }
-        styledPoly('#ffca3a', '#593306', 1.6, 310, by - 18, 324, by - 40, 338, by - 18);
-      } else if (isl.id === 3) {
-        // 🌲 Moonlit Forest: crescent moon glow + layered dark pines + fireflies
-        oval('rgba(224, 242, 254, 0.28)', 868, by - 34, 24, 24);
-        oval('#f8fafc', 868, by - 34, 13, 13);
-        oval('#1b3d6b', 874, by - 37, 11, 11);
-        for (const [tx, ty] of [[602, by - 18], [652, by - 28], [776, by - 28], [895, by - 12]]) {
-          poly('#164a37', tx - 12, ty + 8, tx, ty - 18, tx + 12, ty + 8);
-          poly('#246b47', tx - 9, ty - 2, tx, ty - 24, tx + 9, ty - 2);
-        }
-        for (let fi = 0; fi < 5; fi++) {
-          const fx = 620 + fi * 60 + Math.sin(mapT * 0.06 + fi) * 10;
-          const fy = by - 8 + Math.cos(mapT * 0.07 + fi * 2) * 14;
-          oval('rgba(167, 243, 208, 0.85)', fx, fy, 2.6, 2.6);
-        }
-      } else if (isl.id === 4) {
-        // 🌬️ Cloud Windmill: TWO animated spinning windmills!
-        for (const [wx, wy, sc] of [[650, by - 22, 0.9], [862, by - 26, 1.05]]) {
-          styledPoly('#f1f5f9', '#334155', 1.5, wx - 8 * sc, wy + 18 * sc, wx - 4 * sc, wy - 8 * sc, wx + 4 * sc, wy - 8 * sc, wx + 8 * sc, wy + 18 * sc);
-          styledPoly('#e63946', '#334155', 1.4, wx - 7 * sc, wy - 6 * sc, wx, wy - 16 * sc, wx + 7 * sc, wy - 6 * sc);
-          c.save();
-          c.translate(wx, wy - 4 * sc);
-          c.rotate(mapT * 0.055 * sc);
-          for (let b = 0; b < 4; b++) {
-            c.rotate(Math.PI / 2);
-            styledBox('#fff7e6', '#334155', -2.2, -20 * sc, 4.4, 18 * sc, 1.5, 1.1);
-          }
-          oval('#ffd166', 0, 0, 3.2, 3.2);
-          c.restore();
-        }
-      } else if (isl.id === 5) {
-        // ✨ Central Star Tower: soaring observatory spire + orbiting starlight rings!
-        c.save();
-        c.strokeStyle = unlocked ? 'rgba(253, 224, 71, 0.65)' : 'rgba(192, 132, 252, 0.45)';
-        c.lineWidth = 2;
-        c.beginPath();
-        c.ellipse(480, by - 26, 56, 16, Math.sin(mapT * 0.03) * 0.14, 0, Math.PI * 2);
-        c.stroke();
-        c.restore();
-        // Tower body & golden dome
-        styledBox('#312e81', '#1e1b4b', 456, by - 54, 48, 46, 6, 2);
-        styledPoly('#4338ca', '#1e1b4b', 1.8, 462, by - 54, 480, by - 88, 498, by - 54);
-        oval('#fde047', 480, by - 88, 6.5, 6.5);
-        oval('#7ef7d4', 480, by - 38, 7, 10);
-        oval('#ffe066', 468, by - 22, 3.5, 5);
-        oval('#ffe066', 492, by - 22, 3.5, 5);
-      } else if (isl.id === 6) {
-        // 🌈 World 6 Rainbow Cloudtop: Glowing 7-Color Rainbow Arch + Golden Sanctuary Crown!
-        const rbCols = ['#ff5964', '#ff9f43', '#ffe066', '#6ee7b7', '#38bdf8', '#a78bfa'];
-        c.save();
-        rbCols.forEach((rc, ri) => {
-          c.strokeStyle = rc;
-          c.lineWidth = 3.2;
-          c.globalAlpha = unlocked ? 0.85 : 0.42;
-          c.beginPath();
-          c.arc(480, by + 2, 66 - ri * 3.5, Math.PI, 0);
-          c.stroke();
-        });
-        c.restore();
-        oval('#ffffff', 416, by - 4, 15, 9);
-        oval('#ffffff', 544, by - 4, 15, 9);
-      }
-
-      // World Title Pill floating above each island
-      const tagW = isl.id === 5 ? 176 : 194;
-      box(cleared ? 'rgba(16, 68, 56, 0.94)' : 'rgba(14, 24, 46, 0.92)', isl.labelX - tagW / 2, isl.labelY - 15 + bobOf(isl.id), tagW, 26, 13);
-      c.strokeStyle = cleared ? '#7ef7d4' : (unlocked ? wMeta.accent : 'rgba(180,200,230,0.3)');
-      c.lineWidth = 1.6;
-      c.beginPath();
-      c.roundRect(isl.labelX - tagW / 2, isl.labelY - 15 + bobOf(isl.id), tagW, 26, 13);
+      c.roundRect(pillX, pillY, tagW, 25, 13);
       c.stroke();
       c.textAlign = 'center';
       const titleBadge = cleared ? ' 👑' : (!unlocked ? ' 🔒' : '');
       const wName = isEn() ? (wMeta.en || wMeta.name) : wMeta.name;
-      label(isEn() ? `${wMeta.icon} W${wMeta.id} · ${wName}${titleBadge}` : `${wMeta.icon} 區域 ${wMeta.id} · ${wName}${titleBadge}`, isl.labelX, isl.labelY + 2 + bobOf(isl.id), 13, unlocked ? '#fff7e6' : '#a8bdd8', true);
+      label(isEn() ? `${wMeta.icon} W${wMeta.id} · ${wName}${titleBadge}` : `${wMeta.icon} 區域 ${wMeta.id} · ${wName}${titleBadge}`, isl.labelX, pillY + 17, 12.5, unlocked ? '#fff7e6' : '#cbd5e1', true);
       c.textAlign = 'left';
-
-      // Misty veil over locked worlds so lock state is immediately clear visually
-      if (!unlocked) {
-        oval('rgba(20, 32, 62, 0.38)', isl.cx, by - 2, isl.rx * 0.9, isl.ry * 0.88);
-        c.textAlign = 'center';
-        const lockNote = isl.id === 6
-          ? L(`🔒 地獄全關 A+ 解鎖 (${getHellACount()}/26)`, `🔒 Hell A+ All 26 (${getHellACount()}/26)`)
-          : (isl.id === 5
-            ? L(`🔒 通關 4 大區解鎖 (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`, `🔒 Clear 4 Worlds (${[1, 2, 3, 4].filter(isWorldCleared).length}/4)`)
-            : L('🔒 擊敗 1-6 史萊姆王開啟', '🔒 Beat 1-6 Slime King'));
-        const badgeY = isl.id === 6 ? by + 18 : (isl.id === 5 ? by + 34 : by + 24);
-        const bw = isl.id === 6 ? 204 : 186;
-        box('rgba(10, 18, 36, 0.92)', isl.cx - bw * 0.5, badgeY, bw, 24, 12);
-        label(lockNote, isl.cx, badgeY + 16, 12, '#ffd166', true);
-        c.textAlign = 'left';
-      }
       c.restore();
     }
 
@@ -11880,24 +11749,26 @@
         oval(haloCol, p.x, ny, (rad + 8) * pulse, (rad + 6.5) * pulse);
       }
 
-      // Node stone disc
+      // Node enamel jewel disc (soft frosted stone when locked so it never looks like heavy black dots!)
       const fillCol = !unlocked
-        ? '#334155'
+        ? 'rgba(226, 236, 248, 0.72)'
         : (lv.bossArena
             ? (cleared ? '#7c3aed' : '#a855f7')
             : (cleared ? '#10b981' : '#f59e0b'));
-      styledOval(fillCol, isSel ? '#fff7cc' : '#1b2234', p.x, ny, rad, rad * 0.86, isSel ? 3 : 2);
+      const rimCol = isSel ? '#fff7cc' : (unlocked ? '#1b2234' : 'rgba(51, 65, 85, 0.65)');
+      oval('rgba(10, 18, 36, 0.3)', p.x, ny + 4, rad * 0.95, rad * 0.72);
+      styledOval(fillCol, rimCol, p.x, ny, rad, rad * 0.86, isSel ? 3 : 1.8);
       if (unlocked) {
-        oval('rgba(255, 255, 255, 0.32)', p.x - rad * 0.25, ny - rad * 0.28, rad * 0.44, rad * 0.26);
+        oval('rgba(255, 255, 255, 0.36)', p.x - rad * 0.25, ny - rad * 0.28, rad * 0.44, rad * 0.26);
       }
 
       // Icon / Stage Code inside or under node
       c.textAlign = 'center';
       if (lv.bossArena) {
         const bIco = lv.bossRush ? '⚔️' : (bossIcons[lv.bossKind] || '👑');
-        label(unlocked ? bIco : '🔒', p.x, ny + 5.5, 14, '#fff7e6', true);
+        label(unlocked ? bIco : '🔒', p.x, ny + 5.5, 13.5, '#fff7e6', true);
       } else if (!unlocked) {
-        label('·', p.x, ny + 5, 16, '#94a3b8');
+        label('·', p.x, ny + 5, 15, '#475569');
       } else if (cleared) {
         label('✓', p.x, ny + 5.5, 13.5, '#ffffff', true);
       } else {
