@@ -1852,27 +1852,27 @@
       <button id="stampSkillGod" class="stamp-skill-btn" title="集滿 21 枚金色郵票解鎖：30 秒無敵星光 (按 6)">🔒 21🎫 無敵</button>
     </div>
     <div id="levelUpBar" class="lvlup-bar" role="region" aria-label="升級屬性配點">
-      <span id="lvlUpTag" class="lvlup-tag">✨ 升級點數 +1</span>
-      <button id="qStatHp" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">❤️ 生命 +1</button>
-      <button id="qStatAtk" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;">⚔️ 攻擊 +25%</button>
-      <button id="qStatEvade" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;">💨 閃避 +8%</button>
-      <button id="qStatOpen" style="padding:0 8px;">📊 詳細</button>
+      <span id="lvlUpTag" class="lvlup-tag">✨ Stat Points +1</span>
+      <button id="qStatHp" style="background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;">❤️ HP +1</button>
+      <button id="qStatAtk" style="background:linear-gradient(180deg,#fb923c,#ea580c);color:#fff;">⚔️ ATK +25%</button>
+      <button id="qStatEvade" style="background:linear-gradient(180deg,#38bdf8,#0284c7);color:#fff;">💨 Evade +8%</button>
+      <button id="qStatOpen" style="padding:0 8px;">📊 Stats</button>
     </div>
-    <div id="workshopModal" class="workshop-modal" role="dialog" aria-label="郵差徽章工坊">
+    <div id="workshopModal" class="workshop-modal" role="dialog" aria-label="Menu & Workshop">
       <div class="workshop-card">
         <div class="ws-head">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <h3 id="wsTitle">🏅 工坊與換裝</h3>
-            <button id="wsModeStats" style="height:28px;padding:0 9px;font-size:12px;">📊 屬性</button>
-            <button id="wsModePaperDoll" style="height:28px;padding:0 9px;font-size:12px;">🧥 紙娃娃</button>
-            <button id="wsModeWeapon" style="height:28px;padding:0 9px;font-size:12px;">⚔️ 武器安裝</button>
-            <button id="wsModeBadge" style="height:28px;padding:0 9px;font-size:12px;">🏅 角色徽章</button>
-            <button id="wsModeAch" style="height:28px;padding:0 9px;font-size:12px;">🏆 成就</button>
-            <button id="wsModeSettings" style="height:28px;padding:0 9px;font-size:12px;">⚙️ 設定／存檔</button>
+            <h3 id="wsTitle">🏅 Workshop</h3>
+            <button id="wsModeStats" style="height:28px;padding:0 9px;font-size:12px;">📊 Stats</button>
+            <button id="wsModePaperDoll" style="height:28px;padding:0 9px;font-size:12px;">🧥 Outfit</button>
+            <button id="wsModeWeapon" style="height:28px;padding:0 9px;font-size:12px;">⚔️ Weapons</button>
+            <button id="wsModeBadge" style="height:28px;padding:0 9px;font-size:12px;">🏅 Badges</button>
+            <button id="wsModeAch" style="height:28px;padding:0 9px;font-size:12px;">🏆 Trophies</button>
+            <button id="wsModeSettings" style="height:28px;padding:0 9px;font-size:12px;">⚙️ Settings</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <span id="wsBank" class="ws-bank">★ 0 星幣</span>
-            <button id="wsCloseBtn" style="height:30px;padding:0 10px;">✕ 關閉</button>
+            <span id="wsBank" class="ws-bank">★ 0 Stars</span>
+            <button id="wsCloseBtn" style="height:30px;padding:0 10px;">✕ Close</button>
           </div>
         </div>
         <div id="wsTabs" class="ws-tabs"></div>
@@ -1881,17 +1881,17 @@
         <div class="ws-foot">
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <div id="wsDevGroup" class="ws-dev-group dev-hidden">
-              <button id="cheatGodBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="不扣血、墜落無傷復活">💖 鎖血：關</button>
-              <button id="cheatBambooBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="空中懸浮不會掉落，按跳躍／下方向自由升降">🚁 竹蜻蜓：關</button>
-              <button id="cheatChargeBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="短按 A／Q 立刻擊發 Lv.2 滿蓄力砲與淨化波">⚡ 瞬蓄：關</button>
-              <button id="cheatOneHitBtn" style="height:29px;font-size:11.5px;padding:0 9px;" title="任意攻擊直接秒殺小怪與頭目">⚔️ 秒殺：關</button>
-              <button id="wsUnlockAll" style="height:29px;font-size:11.5px;">🧪 解鎖全關+全角+20★+武器</button>
+              <button id="cheatGodBtn" style="height:29px;font-size:11.5px;padding:0 9px;">💖 God: OFF</button>
+              <button id="cheatBambooBtn" style="height:29px;font-size:11.5px;padding:0 9px;">🚁 Fly: OFF</button>
+              <button id="cheatChargeBtn" style="height:29px;font-size:11.5px;padding:0 9px;">⚡ Charge: OFF</button>
+              <button id="cheatOneHitBtn" style="height:29px;font-size:11.5px;padding:0 9px;">⚔️ 1-Hit: OFF</button>
+              <button id="wsUnlockAll" style="height:29px;font-size:11.5px;">🧪 Unlock All</button>
             </div>
-            <button id="wsResetProg" style="height:29px;font-size:11.5px;">↺ 重置存檔</button>
+            <button id="wsResetProg" style="height:30px;font-size:12px;padding:0 10px;">↺ Reset Save</button>
           </div>
           <div style="display:flex;gap:5px;align-items:center;">
-            <input id="cheatInput" type="text" placeholder="密技指令..." style="height:29px;width:116px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,18,34,0.85);color:#fff7e6;font:700 12px inherit;outline:none;">
-            <button id="cheatApplyBtn" style="height:29px;padding:0 10px;font-size:11.5px;">套用</button>
+            <input id="cheatInput" type="text" placeholder="Code..." style="height:30px;width:116px;padding:0 9px;border-radius:9px;border:1px solid rgba(255,255,255,0.2);background:rgba(10,18,34,0.85);color:#fff7e6;font:700 12px inherit;outline:none;">
+            <button id="cheatApplyBtn" style="height:30px;padding:0 10px;font-size:12px;">Apply</button>
           </div>
         </div>
       </div>
@@ -3488,49 +3488,45 @@
 
   // === Badge & Boss Weapon Definitions ===
   const BADGE_DEFS = [
-    { id: 'fastCharge', name: '⚡ 疾速聚氣', cost: 3, desc: '蓄力砲聚氣時間縮短 40%，快速連發滿蓄力砲' },
-    { id: 'extraHeart', name: '❤️ 郵差護心', cost: 4, desc: '此角色最大血量 +1 顆心（3 → 4 顆心）' },
-    { id: 'wingDash',   name: '👟 疾風之靴', cost: 3, desc: '基礎移動速度提升 15%（獵人額外縮短衝刺冷卻 50%）' },
-    { id: 'megaPound',  name: '💥 重擊震波', cost: 4, desc: '空中下壓重擊震波範圍大幅擴張，對 Boss 傷害 +2' }
+    { id: 'fastCharge', name: '⚡ 疾速聚氣', enName: '⚡ Rapid Charge', cost: 3, desc: '蓄力砲聚氣時間縮短 40%，快速連發滿蓄力砲', enDesc: 'Reduces charge time by 40% for rapid full-power shots.' },
+    { id: 'extraHeart', name: '❤️ 郵差護心', enName: '❤️ Extra Heart',  cost: 4, desc: '此角色最大血量 +1 顆心（3 → 4 顆心）', enDesc: '+1 Max Heart for this hero.' },
+    { id: 'wingDash',   name: '👟 疾風之靴', enName: '👟 Gale Boots',   cost: 3, desc: '基礎移動速度提升 15%（獵人額外縮短衝刺冷卻 50%）', enDesc: '+15% movement speed (and -50% Dash cooldown for Robin).' },
+    { id: 'megaPound',  name: '💥 重擊震波', enName: '💥 Quake Stomp',  cost: 4, desc: '空中下壓重擊震波範圍大幅擴張，對 Boss 傷害 +2', enDesc: 'Wider Ground Pound shockwave and +2 damage vs Bosses.' }
   ];
 
   const BOSS_WEAPON_DEFS = [
-    { id: 'slimeWave',   icon: '🟣', name: '王者紫晶波', source: '1-6 👑 史萊姆王', bossKind: 'slimeKing', col: '#e0aaff', desc: '彈跳黏液波・命中遲緩・長按 Q 可消除狂暴 Buff（克 🐝 蜂后 / 🐺 狼王）' },
-    { id: 'honeyBomb',   icon: '🍯', name: '蜂蜜黏彈',   source: '2-6 🐝 蜜桃蜂后', bossKind: 'beeQueen',  col: '#ffd166', desc: '高傷彈跳蜜彈・命中附加遲緩（克 🐺 月夜狼王）' },
-    { id: 'moonClaw',    icon: '🌙', name: '銀月狼爪斬', source: '3-5 🐺 月夜狼王', bossKind: 'wolfKing',  col: '#93c5fd', desc: '高速巨大穿透銀月刃・可碎磚開箱（克 ⚙️ 風車巨像 / 👑 史萊姆王）' },
-    { id: 'windTornado', icon: '🌪️', name: '旋風郵筒砲', source: '4-6 ⚙️ 風車巨像', bossKind: 'windGolem', col: '#7ef7d4', desc: '巨型穿透颶風・長按 Q 具淨化壓制（克 👑 史萊姆王）' }
+    { id: 'slimeWave',   icon: '🟣', name: '王者紫晶波', enName: 'Royal Slime Wave', source: '1-6 👑 史萊姆王', enSource: '1-6 👑 Slime King', bossKind: 'slimeKing', col: '#e0aaff', desc: '彈跳黏液波・命中遲緩・長按 Q 可消除狂暴 Buff（克 🐝 蜂后 / 🐺 狼王）', enDesc: 'Bouncing slime wave that slows foes. Hold Q to dispel Boss Rage (Strong vs Bee Queen / Wolf King).' },
+    { id: 'honeyBomb',   icon: '🍯', name: '蜂蜜黏彈',   enName: 'Honey Bomb',       source: '2-6 🐝 蜜桃蜂后', enSource: '2-6 🐝 Bee Queen',  bossKind: 'beeQueen',  col: '#ffd166', desc: '高傷彈跳蜜彈・命中附加遲緩（克 🐺 月夜狼王）', enDesc: 'High-damage sticky honey bomb that slows targets (Strong vs Wolf King).' },
+    { id: 'moonClaw',    icon: '🌙', name: '銀月狼爪斬', enName: 'Moonlight Slash',  source: '3-5 🐺 月夜狼王', enSource: '3-5 🐺 Wolf King',  bossKind: 'wolfKing',  col: '#93c5fd', desc: '高速巨大穿透銀月刃・可碎磚開箱（克 ⚙️ 風車巨像 / 👑 史萊姆王）', enDesc: 'Piercing lunar crescent that shatters bricks (Strong vs Wind Golem / Slime King).' },
+    { id: 'windTornado', icon: '🌪️', name: '旋風郵筒砲', enName: 'Gale Tornado',     source: '4-6 ⚙️ 風車巨像', enSource: '4-6 ⚙️ Wind Golem', bossKind: 'windGolem', col: '#7ef7d4', desc: '巨型穿透颶風・長按 Q 具淨化壓制（克 👑 史萊姆王）', enDesc: 'Giant piercing whirlwind. Hold Q to purge Boss shields (Strong vs Slime King).' }
   ];
 
-  // === MapleStory-Style Hand-Painted Paper-Doll Cosmetics Catalog (4 Curated High-Craft Slots!) ===
+  // === Hand-Painted Paper-Doll Cosmetics Catalog (4 Curated High-Craft Slots!) ===
   const PAPERDOLL_SLOTS = [
-    { id: 'cape', label: '🪽 翅膀／披風' },
-    { id: 'hat',  label: '👑 頭飾王冠' },
-    { id: 'aura', label: '✨ 漂浮光環' },
-    { id: 'glow', label: '🌟 角色氣場' }
+    { id: 'cape', label: '🪽 翅膀／披風', enLabel: '🪽 Wings & Capes' },
+    { id: 'hat',  label: '👑 頭飾王冠',   enLabel: '👑 Crowns & Hats' },
+    { id: 'aura', label: '✨ 漂浮光環',   enLabel: '✨ Floating Auras' },
+    { id: 'glow', label: '🌟 角色氣場',   enLabel: '🌟 Hero Glow' }
   ];
 
   const PAPERDOLL_ITEMS = [
-    // Back Wings / Capes / Backpack (Hand-Painted MapleStory Cutout PNGs!)
-    { id: 'cape_default',    slot: 'cape', name: '🧣 原始裝扮',       cost: 0, free: true, desc: '角色原本的經典俐落造型' },
-    { id: 'cape_angelWings', slot: 'cape', name: '🪽 聖光天使羽翼',   cost: 0, free: true, sprite: 'pd_angelWings',   desc: '手繪童話金邊純白羽翼，隨呼吸與跳躍輕盈鼓動！' },
-    { id: 'cape_royal',      slot: 'cape', name: '🟥 皇家金邊大披風', cost: 3,             sprite: 'pd_royalCape',    desc: '手繪緋紅絲絨鑲金大披風，高階冒險家必備戰袍！' },
-    { id: 'cape_aurora',     slot: 'cape', name: '🦋 幻彩極光蝶翼',   cost: 4, bossKind: 'wolfKing',  sprite: 'pd_auroraWings',  desc: '擊敗 3-5 月夜狼王免費獲贈（或 ★4 解鎖）手繪流光蝶翼' },
-    { id: 'cape_windmill',   slot: 'cape', name: '⚙️ 雲海風車推進翼', cost: 4, bossKind: 'windGolem', sprite: 'pd_windmillPack', desc: '擊敗 4-6 風車巨像免費獲贈（或 ★4 解鎖）手繪蒸氣風車背包' },
-    // Crowns & Halo (Hand-Painted Boss Crowns + Luminous Halo!)
-    { id: 'hat_default',     slot: 'hat',  name: '🎩 原始帽子',       cost: 0, free: true, desc: '保留角色原本的經典帽子／斗篷' },
-    { id: 'hat_slimeCrown',  slot: 'hat',  name: '👑 紫晶王者皇冠',   cost: 3, bossKind: 'slimeKing', sprite: 'pd_slimeCrown',   desc: '擊敗 1-6 史萊姆王免費獲贈（或 ★3 解鎖）手繪寶石金冠' },
-    { id: 'hat_beeTiara',    slot: 'hat',  name: '🐝 蜜桃蜂后金冠',   cost: 3, bossKind: 'beeQueen',  sprite: 'pd_beeCrown',     desc: '擊敗 2-6 蜜桃蜂后免費獲贈（或 ★3 解鎖）手繪水蜜桃金冠' },
-    { id: 'hat_halo',        slot: 'hat',  name: '😇 聖光天使環',     cost: 4,             desc: '頭頂柔和發光的黃金聖潔光環，搭配羽翼絕配！' },
-    // Ambient Floating Auras
-    { id: 'aura_none',       slot: 'aura', name: '✨ 關閉光環',       cost: 0, free: true, desc: '保持清爽無周身漂浮粒子' },
-    { id: 'aura_maple',      slot: 'aura', name: '🍁 秋霜橘紅楓葉',   cost: 0, free: true, desc: '經典柔光楓葉隨角色身側旋舞飄落' },
-    { id: 'aura_sakura',     slot: 'aura', name: '🌸 蜜桃櫻瓣飄雪',   cost: 3,             desc: '柔粉發光櫻花花瓣圍繞身畔輕舞' },
-    { id: 'aura_stars',      slot: 'aura', name: '⭐ 星穹流光微塵',   cost: 4,             desc: '金色星光與青藍星塵交織閃爍' },
-    // Character Rim Glow Aura
-    { id: 'glow_none',       slot: 'glow', name: '✨ 無角色氣場',     cost: 0, free: true, desc: '關閉外發光角色氣場' },
-    { id: 'glow_golden',     slot: 'glow', name: '🌟 傳說金光氣場',   cost: 3,             desc: '高階冒險家專屬的暖金色周身光暈' },
-    { id: 'glow_moonlight',  slot: 'glow', name: '🌙 銀月青藍氣場',   cost: 3,             desc: '散發清冷銀藍月華的神秘氣場' },
-    { id: 'glow_sakura',     slot: 'glow', name: '💖 夢幻粉櫻氣場',   cost: 3,             desc: '柔暖粉紅光暈包裹全身，甜美耀眼' }
+    { id: 'cape_default',    slot: 'cape', name: '🧣 原始裝扮',       enName: '🧣 Classic Look',     cost: 0, free: true, desc: '角色原本的經典俐落造型', enDesc: 'Original classic adventurer outfit.' },
+    { id: 'cape_angelWings', slot: 'cape', name: '🪽 聖光天使羽翼',   enName: '🪽 Angel Wings',      cost: 0, free: true, sprite: 'pd_angelWings',   desc: '手繪童話金邊純白羽翼，隨呼吸與跳躍輕盈鼓動！', enDesc: 'Hand-painted golden-trimmed white wings that flutter as you jump!' },
+    { id: 'cape_royal',      slot: 'cape', name: '🟥 皇家金邊大披風', enName: '🟥 Royal Cape',       cost: 3,             sprite: 'pd_royalCape',    desc: '手繪緋紅絲絨鑲金大披風，高階冒險家必備戰袍！', enDesc: 'Crimson velvet cape with gold trim for veteran couriers.' },
+    { id: 'cape_aurora',     slot: 'cape', name: '🦋 幻彩極光蝶翼',   enName: '🦋 Aurora Wings',     cost: 4, bossKind: 'wolfKing',  sprite: 'pd_auroraWings',  desc: '擊敗 3-5 月夜狼王免費獲贈（或 ★4 解鎖）手繪流光蝶翼', enDesc: 'Free from 3-5 Wolf King (or unlock for ★4).' },
+    { id: 'cape_windmill',   slot: 'cape', name: '⚙️ 雲海風車推進翼', enName: '⚙️ Windmill Pack',    cost: 4, bossKind: 'windGolem', sprite: 'pd_windmillPack', desc: '擊敗 4-6 風車巨像免費獲贈（或 ★4 解鎖）手繪蒸氣風車背包', enDesc: 'Free from 4-6 Wind Golem (or unlock for ★4).' },
+    { id: 'hat_default',     slot: 'hat',  name: '🎩 原始帽子',       enName: '🎩 Classic Hat',      cost: 0, free: true, desc: '保留角色原本的經典帽子／斗篷', enDesc: 'Keep the hero\'s original hat or hood.' },
+    { id: 'hat_slimeCrown',  slot: 'hat',  name: '👑 紫晶王者皇冠',   enName: '👑 Slime Crown',      cost: 3, bossKind: 'slimeKing', sprite: 'pd_slimeCrown',   desc: '擊敗 1-6 史萊姆王免費獲贈（或 ★3 解鎖）手繪寶石金冠', enDesc: 'Free from 1-6 Slime King (or unlock for ★3).' },
+    { id: 'hat_beeTiara',    slot: 'hat',  name: '🐝 蜜桃蜂后金冠',   enName: '🐝 Bee Queen Tiara',  cost: 3, bossKind: 'beeQueen',  sprite: 'pd_beeCrown',     desc: '擊敗 2-6 蜜桃蜂后免費獲贈（或 ★3 解鎖）手繪水蜜桃金冠', enDesc: 'Free from 2-6 Bee Queen (or unlock for ★3).' },
+    { id: 'hat_halo',        slot: 'hat',  name: '😇 聖光天使環',     enName: '😇 Radiant Halo',     cost: 4,             desc: '頭頂柔和發光的黃金聖潔光環，搭配羽翼絕配！', enDesc: 'A glowing golden halo that pairs with Angel Wings.' },
+    { id: 'aura_none',       slot: 'aura', name: '✨ 關閉光環',       enName: '✨ No Aura',          cost: 0, free: true, desc: '保持清爽無周身漂浮粒子', enDesc: 'Clean look with no floating particles.' },
+    { id: 'aura_maple',      slot: 'aura', name: '🍁 秋霜橘紅楓葉',   enName: '🍁 Autumn Maple',     cost: 0, free: true, desc: '經典柔光楓葉隨角色身側旋舞飄落', enDesc: 'Warm drifting maple leaves swirling around you.' },
+    { id: 'aura_sakura',     slot: 'aura', name: '🌸 蜜桃櫻瓣飄雪',   enName: '🌸 Sakura Petals',    cost: 3,             desc: '柔粉發光櫻花花瓣圍繞身畔輕舞', enDesc: 'Soft pink blossom petals dancing in the breeze.' },
+    { id: 'aura_stars',      slot: 'aura', name: '⭐ 星穹流光微塵',   enName: '⭐ Stardust Trail',   cost: 4,             desc: '金色星光與青藍星塵交織閃爍', enDesc: 'Shimmering golden and cyan starlight dust.' },
+    { id: 'glow_none',       slot: 'glow', name: '✨ 無角色氣場',     enName: '✨ No Glow',          cost: 0, free: true, desc: '關閉外發光角色氣場', enDesc: 'Disable outer hero rim glow.' },
+    { id: 'glow_golden',     slot: 'glow', name: '🌟 傳說金光氣場',   enName: '🌟 Golden Legend',    cost: 3,             desc: '高階冒險家專屬的暖金色周身光暈', enDesc: 'Warm golden halo aura around your hero.' },
+    { id: 'glow_moonlight',  slot: 'glow', name: '🌙 銀月青藍氣場',   enName: '🌙 Moonlight Glow',   cost: 3,             desc: '散發清冷銀藍月華的神秘氣場', enDesc: 'Mystic silver-blue lunar aura.' },
+    { id: 'glow_sakura',     slot: 'glow', name: '💖 夢幻粉櫻氣場',   enName: '💖 Rosy Dream Glow',  cost: 3,             desc: '柔暖粉紅光暈包裹全身，甜美耀眼', enDesc: 'Soft rose-pink radiant aura.' }
   ];
 
   const DEFAULT_OUTFIT = () => ({
@@ -3837,34 +3833,43 @@
       key: 'hp',
       icon: '❤️',
       name: '生命值',
+      enName: 'Max HP',
       max: 3,
       col: '#fb7185',
       grad: 'linear-gradient(90deg, #fb7185, #e11d48)',
       desc: '每點 +1 最大生命值，並立即回復 1 ♥（最高 +3 ♥，保留緊湊刺激動作節奏）',
+      enDesc: '+1 Max Heart per level and heals 1 ♥ immediately (up to +3 ♥).',
       formatVal: (lv) => `${3 + lv + getDiff().hpBonus + (charIdx === 3 ? 1 : 0) + (hasBadge('extraHeart') ? 1 : 0)} ♥`,
-      nextDelta: '+1 最大生命值'
+      nextDelta: '+1 最大生命值',
+      enDelta: '+1 Max HP'
     },
     {
       key: 'atk',
       icon: '⚔️',
       name: '攻擊力',
+      enName: 'Attack',
       max: 8,
       col: '#fb923c',
       grad: 'linear-gradient(90deg, #fbbf24, #ea580c)',
       desc: '每點 +25% 攻擊傷害（一般攻擊／蓄力砲／Q 武器／踩頭全加成！）',
+      enDesc: '+25% damage to all attacks, charge shots, Q weapons & stomps!',
       formatVal: (lv) => `${100 + lv * 25}%`,
-      nextDelta: '+25% 攻擊力'
+      nextDelta: '+25% 攻擊力',
+      enDelta: '+25% ATK'
     },
     {
       key: 'evade',
       icon: '💨',
       name: '閃避',
+      enName: 'Evade',
       max: 7,
       col: '#38bdf8',
       grad: 'linear-gradient(90deg, #5eead4, #0284c7)',
       desc: '基礎 5%，每點 +8% 閃避率！觸發時完全無傷並浮現 MISS! 殘影',
+      enDesc: 'Base 5% + 8% per level chance to dodge hits completely!',
       formatVal: (lv) => `${5 + lv * 8}%`,
-      nextDelta: '+8% 閃避率'
+      nextDelta: '+8% 閃避率',
+      enDelta: '+8% Evade'
     }
   ];
 
@@ -4016,28 +4021,35 @@
     const st = ensureStatsObj();
     const pts = Math.max(0, progData.statPoints || 0);
     if (statsBtn) {
-      statsBtn.textContent = pts > 0 ? `📊 屬性 (+${pts})` : '📊 屬性';
+      statsBtn.textContent = pts > 0 ? L(`📊 屬性 (+${pts})`, `📊 Stats (+${pts})`) : L('📊 屬性', '📊 Stats');
       statsBtn.classList.toggle('stat-btn-hot', pts > 0);
     }
     if (wsModeStats) {
-      wsModeStats.textContent = pts > 0 ? `📊 屬性 (+${pts})` : '📊 屬性';
+      wsModeStats.textContent = pts > 0 ? L(`📊 屬性 (+${pts})`, `📊 Stats (+${pts})`) : L('📊 屬性', '📊 Stats');
     }
+    if (wsResetProg) wsResetProg.textContent = L('↺ 重置存檔', '↺ Reset Save');
+    if (cheatApplyBtn) cheatApplyBtn.textContent = L('套用', 'Apply');
+    if (cheatInput) cheatInput.placeholder = L('密技指令...', 'Code...');
     if (levelUpBar) {
       const canShow = pts > 0 && !workshopOpen && !mapOpen && !storyDialogActive && state === 'play';
       levelUpBar.classList.toggle('show', canShow);
-      if (lvlUpTag) lvlUpTag.textContent = `✨ 升級點數 +${pts}`;
+      if (lvlUpTag) lvlUpTag.textContent = L(`✨ 升級點數 +${pts}`, `✨ Stat Points +${pts}`);
       if (qStatHp) {
+        qStatHp.textContent = L('❤️ 生命 +1', '❤️ HP +1');
         qStatHp.disabled = st.hp >= 3;
         qStatHp.style.opacity = st.hp >= 3 ? '0.45' : '1';
       }
       if (qStatAtk) {
+        qStatAtk.textContent = L('⚔️ 攻擊 +25%', '⚔️ ATK +25%');
         qStatAtk.disabled = st.atk >= 8;
         qStatAtk.style.opacity = st.atk >= 8 ? '0.45' : '1';
       }
       if (qStatEvade) {
+        qStatEvade.textContent = L('💨 閃避 +8%', '💨 Evade +8%');
         qStatEvade.disabled = st.evade >= 7;
         qStatEvade.style.opacity = st.evade >= 7 ? '0.45' : '1';
       }
+      if (qStatOpen) qStatOpen.textContent = L('📊 詳細', '📊 Stats');
     }
   }
 
@@ -5626,13 +5638,13 @@
         wsGrid.appendChild(card);
       });
     } else if (wsMode === 'settings') {
-      wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">📱 調整手機虛擬按鍵尺寸／透明度／左右手配置，並使用<b>存檔碼</b>在電腦與手機間無縫同步進度！</span>`;
+      wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">${L('📱 調整手機虛擬按鍵尺寸／透明度／左右手配置，並使用<b>存檔碼</b>在電腦與手機間無縫同步進度！', '📱 Customize touch controls, difficulty, language, and sync your progress with a <b>Save Code</b>.')}</span>`;
       wsGrid.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
 
-      // Card 1: Mobile Touch Controls + PWA Install
+      // Card 1: Controls, Difficulty & Theater
       const touchCard = document.createElement('div');
       touchCard.className = 'settings-card';
-      touchCard.innerHTML = `<h4><span>📱 手機虛擬手把微調</span><span style="font-size:11px;color:#7ef7d4;">即時生效</span></h4>`;
+      touchCard.innerHTML = `<h4><span>${L('📱 手機虛擬手把微調', '📱 Controls & Preferences')}</span><span style="font-size:11px;color:#7ef7d4;">${L('即時生效', 'Live')}</span></h4>`;
 
       const scaleRow = document.createElement('label');
       scaleRow.className = 'slider-row';
@@ -5647,7 +5659,7 @@
         scaleVal.textContent = `${scaleInput.value}%`;
         applyUiPrefs();
       };
-      scaleRow.append('按鍵大小', scaleInput, scaleVal);
+      scaleRow.append(L('按鍵大小', 'Pad Size'), scaleInput, scaleVal);
 
       const opRow = document.createElement('label');
       opRow.className = 'slider-row';
@@ -5662,28 +5674,28 @@
         opVal.textContent = `${opInput.value}%`;
         applyUiPrefs();
       };
-      opRow.append('透明度', opInput, opVal);
+      opRow.append(L('透明度', 'Opacity'), opInput, opVal);
 
       const toggleRow = document.createElement('div');
       toggleRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
       const handBtn = document.createElement('button');
-      handBtn.style.cssText = 'height:30px;font-size:11.5px;flex:1;';
-      handBtn.textContent = uiPrefs.swapHands ? '🔀 左右手：已互換' : '🎮 左右手：標準';
+      handBtn.style.cssText = 'height:32px;font-size:12px;padding:0 10px;white-space:nowrap;';
+      handBtn.textContent = uiPrefs.swapHands ? L('🔀 左右手：互換', '🔀 Hands: Swapped') : L('🎮 左右手：標準', '🎮 Hands: Normal');
       if (uiPrefs.swapHands) { handBtn.style.background = 'linear-gradient(180deg,#5eead4,#0d9488)'; handBtn.style.color = '#0b1e24'; }
       handBtn.onclick = () => { uiPrefs.swapHands = !uiPrefs.swapHands; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
 
       const hapBtn = document.createElement('button');
-      hapBtn.style.cssText = 'height:30px;font-size:11.5px;flex:1;';
-      hapBtn.textContent = uiPrefs.haptic ? '📳 震動回饋：開' : '📴 震動回饋：關';
+      hapBtn.style.cssText = 'height:32px;font-size:12px;padding:0 10px;white-space:nowrap;';
+      hapBtn.textContent = uiPrefs.haptic ? L('📳 震動：開', '📳 Haptic: ON') : L('📴 震動：關', '📴 Haptic: OFF');
       hapBtn.onclick = () => { uiPrefs.haptic = !uiPrefs.haptic; applyUiPrefs(); if (uiPrefs.haptic) pulseHaptic(12); AudioEngine.click(); renderWorkshop(); };
 
       const rstBtn = document.createElement('button');
-      rstBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 10px;';
+      rstBtn.style.cssText = 'height:32px;font-size:12px;padding:0 10px;white-space:nowrap;';
       rstBtn.textContent = L('↺ 預設', '↺ Reset');
       rstBtn.onclick = () => { uiPrefs = { padScale: 1.0, padOpacity: 0.85, swapHands: false, haptic: true, lang: uiPrefs.lang }; applyUiPrefs(); AudioEngine.click(); renderWorkshop(); };
 
       const langToggleBtn = document.createElement('button');
-      langToggleBtn.style.cssText = 'height:30px;font-size:11.5px;padding:0 10px;background:linear-gradient(180deg,#60a5fa,#2563eb);color:#ffffff;';
+      langToggleBtn.style.cssText = 'height:32px;font-size:12px;padding:0 10px;white-space:nowrap;background:linear-gradient(180deg,#60a5fa,#2563eb);color:#ffffff;';
       langToggleBtn.textContent = isEn() ? '🌐 Language: English' : '🌐 語言：繁體中文';
       langToggleBtn.onclick = () => toggleLanguage();
       toggleRow.append(handBtn, hapBtn, langToggleBtn, rstBtn);
@@ -5697,46 +5709,33 @@
       ['easy', 'normal', 'hard', 'hell'].forEach(df => {
         const db = document.createElement('button');
         const active = (typeof diffMode !== 'undefined' && diffMode === df);
-        db.style.cssText = `height:30px;font-size:12px;padding:0 10px;${active ? 'background:linear-gradient(180deg,#ffd16e,#f59e0b);color:#192235;font-weight:900;' : ''}`;
+        db.style.cssText = `height:30px;font-size:12px;padding:0 10px;white-space:nowrap;${active ? 'background:linear-gradient(180deg,#ffd16e,#f59e0b);color:#192235;font-weight:900;' : ''}`;
         db.textContent = df === 'easy' ? L('🌱 容易', '🌱 Easy') : df === 'normal' ? L('⚖️ 標準', '⚖️ Normal') : df === 'hard' ? L('🔥 困難', '🔥 Hard') : L('💀 地獄', '💀 Hell');
         db.onclick = () => { if (typeof setDifficulty === 'function') setDifficulty(df); renderWorkshop(); };
         optRow.appendChild(db);
       });
       const camBtn = document.createElement('button');
-      camBtn.style.cssText = 'height:30px;font-size:12px;padding:0 10px;';
+      camBtn.style.cssText = 'height:30px;font-size:12px;padding:0 10px;white-space:nowrap;';
       camBtn.textContent = wideView ? L('🔭 廣角視野：開', '🔭 Wide View: ON') : L('🔍 標準視野', '🔍 Normal View');
       camBtn.onclick = () => { toggleWideView(); renderWorkshop(); };
       optRow.appendChild(camBtn);
       pwaBox.appendChild(optRow);
 
-      // Ending Cinema Replay Box
+      // Ending Cinema Replay Box (Clean, Zero Tip Jar / Ad Pass in Basic Launch!)
       const endBox = document.createElement('div');
       endBox.style.cssText = 'margin-top:4px;padding:8px 10px;border-radius:11px;background:rgba(255,214,92,0.1);border:1px solid rgba(255,214,92,0.3);display:flex;flex-direction:column;gap:6px;';
       endBox.innerHTML = `<span style="font-size:12px;font-weight:800;color:#ffe066;">${L('🎬 動畫劇院', '🎬 Cutscene Theater')}</span>`;
       const endRow = document.createElement('div');
       endRow.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;';
       const repNorm = document.createElement('button');
-      repNorm.style.cssText = 'height:30px;font-size:12px;flex:1;';
+      repNorm.style.cssText = 'height:32px;font-size:12px;padding:0 10px;flex:1;white-space:nowrap;';
       repNorm.textContent = L('🎬 普通結局動畫', '🎬 Normal Ending');
       repNorm.onclick = () => { toggleWorkshop(false); playEndingCutscene('normal'); };
       const repTrue = document.createElement('button');
-      repTrue.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;';
+      repTrue.style.cssText = 'height:32px;font-size:12px;padding:0 10px;flex:1;white-space:nowrap;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;';
       repTrue.textContent = L('🌈 完美結局動畫', '🌈 True Ending');
       repTrue.onclick = () => { toggleWorkshop(false); playEndingCutscene('true'); };
-      const tipSetBtn = document.createElement('button');
-      tipSetBtn.style.cssText = 'height:29px;font-size:11.5px;flex:1;background:rgba(255,214,92,0.18);border-color:rgba(255,214,92,0.55);color:#ffe899;';
-      tipSetBtn.textContent = L('☕ 自願贊助作者', '☕ Tip Author');
-      tipSetBtn.onclick = () => { toggleWorkshop(false); openSupportModal(); };
-      const passSetBtn = document.createElement('button');
-      passSetBtn.style.cssText = hasDailyVipPass()
-        ? 'height:29px;font-size:11.5px;flex:1;background:linear-gradient(180deg,#fde68a,#f59e0b);color:#192235;'
-        : 'height:29px;font-size:11.5px;flex:1;background:rgba(126,247,212,0.18);border-color:rgba(126,247,212,0.5);color:#d7fff3;';
-      passSetBtn.textContent = hasDailyVipPass()
-        ? L('👑 今日免廣告暢玩中 (EXP+20%)', '👑 Today VIP Active (+20% EXP)')
-        : L(`🎫 今日暢玩 (${getDailyAdCount()}/3 · +2★)`, `🎫 Daily Pass (${getDailyAdCount()}/3 · +2★)`);
-      passSetBtn.onclick = () => watchAdForDailyPass();
-      endRow.append(repNorm, repTrue, passSetBtn);
-      if (!(window.CGBridge && window.CGBridge.isHosted())) endRow.append(tipSetBtn);
+      endRow.append(repNorm, repTrue);
       endBox.appendChild(endRow);
 
       touchCard.append(scaleRow, opRow, toggleRow, pwaBox, endBox);
@@ -5744,21 +5743,24 @@
       // Card 2: Cross-Device Save Code Export / Import
       const saveCard = document.createElement('div');
       saveCard.className = 'settings-card';
-      saveCard.innerHTML = `<h4><span>☁️ 跨裝置存檔碼（電腦 ↔ 手機）</span></h4>`;
+      saveCard.innerHTML = `<h4><span>${L('☁️ 跨裝置存檔碼（電腦 ↔ 手機）', '☁️ Save Code Backup')}</span></h4>`;
       const codeArea = document.createElement('textarea');
       codeArea.className = 'save-code-box';
-      codeArea.placeholder = '點擊「產生並複製存檔碼」匯出進度，或在此貼上另一台裝置的 SKYPOST1:... 存檔碼後按匯入';
+      codeArea.placeholder = L('點擊「產生並複製存檔碼」匯出進度，或在此貼上另一台裝置的 SKYPOST1:... 存檔碼後按匯入', 'Click "Export & Copy" to save your progress, or paste a SKYPOST1:... code here and click Import.');
       codeArea.addEventListener('keydown', e => e.stopPropagation());
 
       const statusMsg = document.createElement('div');
-      statusMsg.style.cssText = 'font-size:11.5px;font-weight:700;color:#9eb5d4;min-height:18px;';
-      statusMsg.textContent = `目前進度：Lv.${progData.charLevel} · ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣`;
+      statusMsg.style.cssText = 'font-size:12px;font-weight:700;color:#9eb5d4;min-height:18px;';
+      statusMsg.textContent = L(
+        `目前進度：Lv.${progData.charLevel} · ${progData.clearedLevels.length}/26 關 · ★ ${progData.starBank} 星幣`,
+        `Progress: Lv.${progData.charLevel} · ${progData.clearedLevels.length}/26 Stages · ★ ${progData.starBank} Stars`
+      );
 
       const btnRow = document.createElement('div');
       btnRow.style.cssText = 'display:flex;gap:7px;flex-wrap:wrap;';
       const expBtn = document.createElement('button');
-      expBtn.style.cssText = 'height:32px;font-size:12px;flex:1;background:linear-gradient(180deg,#5eead4,#0d9488);color:#0b1e24;';
-      expBtn.textContent = '📋 產生並複製存檔碼';
+      expBtn.style.cssText = 'height:32px;font-size:12px;flex:1;white-space:nowrap;background:linear-gradient(180deg,#5eead4,#0d9488);color:#0b1e24;';
+      expBtn.textContent = L('📋 產生並複製存檔碼', '📋 Export & Copy');
       expBtn.onclick = async () => {
         const code = exportSaveCode();
         codeArea.value = code;
@@ -5776,18 +5778,20 @@
         }
         AudioEngine.checkpoint();
         statusMsg.style.color = '#7ef7d4';
-        statusMsg.textContent = copied ? '✅ 存檔碼已複製到剪貼簿！可貼到手機或電腦匯入' : '✅ 已產生存檔碼，請長按上方文字框複製';
+        statusMsg.textContent = copied
+          ? L('✅ 存檔碼已複製到剪貼簿！可貼到手機或電腦匯入', '✅ Save code copied to clipboard!')
+          : L('✅ 已產生存檔碼，請長按上方文字框複製', '✅ Save code generated — copy from the box above.');
       };
 
       const impBtn = document.createElement('button');
-      impBtn.style.cssText = 'height:32px;font-size:12px;flex:1;background:linear-gradient(180deg,#ffd16e,#f5a638);color:#192235;';
-      impBtn.textContent = '📥 匯入存檔碼';
+      impBtn.style.cssText = 'height:32px;font-size:12px;flex:1;white-space:nowrap;background:linear-gradient(180deg,#ffd16e,#f5a638);color:#192235;';
+      impBtn.textContent = L('📥 匯入存檔碼', '📥 Import Code');
       impBtn.onclick = () => {
         const res = importSaveCode(codeArea.value);
         statusMsg.style.color = res.ok ? '#7ef7d4' : '#ff858d';
         statusMsg.textContent = res.msg;
         if (res.ok) {
-          wsBank.textContent = `★ ${progData.starBank} 星幣`;
+          wsBank.textContent = L(`★ ${progData.starBank} 星幣`, `★ ${progData.starBank} Stars`);
         } else {
           AudioEngine.trapCrack();
         }
@@ -5805,12 +5809,12 @@
 
       const summary = document.createElement('div');
       summary.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;flex-wrap:wrap;';
-      summary.innerHTML = `<span style="font-size:13px;color:#dbeafe;">🏅 <b>Lv.${progData.charLevel}</b>（EXP ${progData.xp}/${needXp}）· 每次升級獲得 <b>+1 屬性點</b></span>`
-        + `<span style="display:inline-flex;align-items:center;gap:8px;"><span style="padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:${pts > 0 ? 'rgba(255,212,71,0.22)' : 'rgba(255,255,255,0.08)'};color:${pts > 0 ? '#ffe066' : '#94a3b8'};border:1px solid ${pts > 0 ? 'rgba(255,212,71,0.55)' : 'rgba(255,255,255,0.14)'};">可用屬性點：${pts} 點</span></span>`;
+      summary.innerHTML = `<span style="font-size:13px;color:#dbeafe;">🏅 <b>Lv.${progData.charLevel}</b> (EXP ${progData.xp}/${needXp}) · ${L('每次升級獲得 <b>+1 屬性點</b>', 'Earn <b>+1 Stat Point</b> per level')}</span>`
+        + `<span style="display:inline-flex;align-items:center;gap:8px;"><span style="padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:${pts > 0 ? 'rgba(255,212,71,0.22)' : 'rgba(255,255,255,0.08)'};color:${pts > 0 ? '#ffe066' : '#94a3b8'};border:1px solid ${pts > 0 ? 'rgba(255,212,71,0.55)' : 'rgba(255,255,255,0.14)'};">${L(`可用屬性點：${pts} 點`, `Available Points: ${pts}`)}</span></span>`;
       if (spent > 0) {
         const respecBtn = document.createElement('button');
-        respecBtn.style.cssText = 'height:27px;padding:0 10px;font-size:11.5px;';
-        respecBtn.textContent = '↺ 免費洗點重配';
+        respecBtn.style.cssText = 'height:28px;padding:0 10px;font-size:12px;';
+        respecBtn.textContent = L('↺ 免費洗點重配', '↺ Free Respec');
         respecBtn.onclick = () => resetStatPoints();
         summary.lastElementChild.appendChild(respecBtn);
       }
@@ -5820,19 +5824,22 @@
       STAT_DEFS.forEach(def => {
         const lv = st[def.key] || 0;
         const isMax = lv >= def.max;
+        const sName = isEn() ? (def.enName || def.name) : def.name;
+        const sDesc = isEn() ? (def.enDesc || def.desc) : def.desc;
+        const sDelta = isEn() ? (def.enDelta || def.nextDelta) : def.nextDelta;
         const card = document.createElement('div');
         card.className = 'stat-card';
         card.style.borderColor = pts > 0 && !isMax ? 'rgba(255,214,92,0.48)' : 'rgba(255,255,255,0.14)';
 
         const head = document.createElement('div');
         head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:6px;';
-        head.innerHTML = `<span style="font-size:15px;font-weight:900;color:#fff7e6;">${def.icon} ${def.name}</span>`
+        head.innerHTML = `<span style="font-size:15px;font-weight:900;color:#fff7e6;">${def.icon} ${sName}</span>`
           + `<span style="font-size:12px;font-weight:800;color:${def.col};">Lv.${lv} / ${def.max}</span>`;
 
         const curRow = document.createElement('div');
         curRow.style.cssText = 'display:flex;align-items:baseline;justify-content:space-between;gap:6px;';
         curRow.innerHTML = `<span style="font-size:21px;font-weight:900;color:${def.col};">${def.formatVal(lv)}</span>`
-          + `<span style="font-size:11.5px;color:#a7f3d0;">${isMax ? '✨ 已滿級' : `下一級 → ${def.formatVal(lv + 1)}`}</span>`;
+          + `<span style="font-size:12px;color:#a7f3d0;">${isMax ? L('✨ 已滿級', '✨ MAX') : L(`下一級 → ${def.formatVal(lv + 1)}`, `Next → ${def.formatVal(lv + 1)}`)}</span>`;
 
         const meter = document.createElement('div');
         meter.className = 'stat-meter';
@@ -5844,21 +5851,21 @@
         const desc = document.createElement('div');
         desc.className = 'badge-desc';
         desc.style.minHeight = '32px';
-        desc.textContent = def.desc;
+        desc.textContent = sDesc;
 
         const btn = document.createElement('button');
         btn.style.cssText = 'height:32px;font-size:12.5px;margin-top:2px;';
         if (isMax) {
-          btn.textContent = '★ 已達上限';
+          btn.textContent = L('★ 已達上限', '★ MAXED');
           btn.disabled = true;
           btn.style.opacity = '0.55';
         } else if (pts > 0) {
-          btn.textContent = `+1 強化 ${def.name}（${def.nextDelta}）`;
+          btn.textContent = L(`+1 強化 ${sName}（${sDelta}）`, `+1 ${sName} (${sDelta})`);
           btn.style.background = def.grad;
           btn.style.color = '#ffffff';
           btn.onclick = () => spendStatPoint(def.key);
         } else {
-          btn.textContent = '打怪／破關升級獲得點數';
+          btn.textContent = L('打怪／破關升級獲得點數', 'Level up to earn points');
           btn.disabled = true;
           btn.style.opacity = '0.52';
         }
@@ -5868,8 +5875,8 @@
       });
       refreshStatUI();
     } else if (wsMode === 'paperdoll') {
-      // === 🧥 MapleStory Paper-Doll Wardrobe with Live Animated Preview! ===
-      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
+      // === 🧥 Paper-Doll Wardrobe with Live Animated Preview! ===
+      const names = isEn() ? ['🦊 Pip', '🏹 Robin', '🧣 Ruby', '👴 Chief'] : ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
       names.forEach((nm, i) => {
         const btn = document.createElement('button');
         const unlocked = isCharUnlocked(i);
@@ -5898,10 +5905,11 @@
       prevCanvas.height = 352;
       const charTag = document.createElement('div');
       charTag.style.cssText = 'font-size:12px;font-weight:800;color:#ffe066;text-align:center;';
-      charTag.textContent = `Lv.${progData.charLevel} ${CHAR_INFO[wsCharTab].name}`;
+      const previewHeroName = isEn() ? (['Pip', 'Robin', 'Ruby', 'Chief'][wsCharTab] || 'Hero') : CHAR_INFO[wsCharTab].name;
+      charTag.textContent = `Lv.${progData.charLevel} ${previewHeroName}`;
       const resetLook = document.createElement('button');
-      resetLook.style.cssText = 'height:25px;font-size:11px;padding:0 10px;';
-      resetLook.textContent = '↺ 還原預設穿搭';
+      resetLook.style.cssText = 'height:28px;font-size:12px;padding:0 10px;';
+      resetLook.textContent = L('↺ 還原預設穿搭', '↺ Reset Look');
       resetLook.onclick = () => {
         progData.outfits[wsCharTab] = DEFAULT_OUTFIT();
         saveProg();
@@ -5910,15 +5918,15 @@
       };
       prevCard.append(prevCanvas, charTag, resetLook);
 
-      // Right: 4 Hand-Painted Paper-Doll Slot Tabs + Cosmetic Items with Real PNG Thumbnails
+      // Right: 4 Hand-Painted Paper-Doll Slot Tabs + Cosmetic Items
       if (!PAPERDOLL_SLOTS.some(s => s.id === wsPdSlot)) wsPdSlot = 'cape';
       const rightCol = document.createElement('div');
       const slotBar = document.createElement('div');
       slotBar.className = 'pd-slot-tabs';
       PAPERDOLL_SLOTS.forEach(sl => {
         const sb = document.createElement('button');
-        sb.style.cssText = 'height:27px;padding:0 10px;font-size:11.5px;';
-        sb.textContent = sl.label;
+        sb.style.cssText = 'height:28px;padding:0 10px;font-size:12px;';
+        sb.textContent = isEn() ? (sl.enLabel || sl.label) : sl.label;
         if (wsPdSlot === sl.id) {
           sb.style.background = 'linear-gradient(180deg,#5eead4,#0d9488)';
           sb.style.color = '#0b1e24';
@@ -5933,6 +5941,8 @@
       PAPERDOLL_ITEMS.filter(it => it.slot === wsPdSlot).forEach(it => {
         const owned = isCosmeticOwned(it.id);
         const equipped = curOutfit[it.slot] === it.id;
+        const itName = isEn() ? (it.enName || it.name) : it.name;
+        const itDesc = isEn() ? (it.enDesc || it.desc) : it.desc;
         const card = document.createElement('div');
         card.className = 'badge-item' + (equipped ? ' equipped' : '');
         card.style.padding = '8px 10px';
@@ -5944,29 +5954,29 @@
         if (it.sprite && SPRITES[it.sprite]) {
           const thumb = document.createElement('img');
           thumb.src = SPRITES[it.sprite].src;
-          thumb.alt = it.name;
+          thumb.alt = itName;
           thumb.style.cssText = 'width:32px;height:32px;object-fit:contain;border-radius:7px;background:rgba(15,28,52,0.75);padding:2px;border:1px solid rgba(255,255,255,0.16);flex-shrink:0;';
           leftHead.appendChild(thumb);
         }
         const nameSpan = document.createElement('span');
-        nameSpan.textContent = it.name;
+        nameSpan.textContent = itName;
         leftHead.appendChild(nameSpan);
         const stateSpan = document.createElement('span');
-        stateSpan.style.cssText = `font-size:11px;flex-shrink:0;color:${equipped ? '#7ef7d4' : '#ffe066'}`;
-        stateSpan.textContent = equipped ? '穿戴中' : (owned ? '已擁有' : `★ ${it.cost}`);
+        stateSpan.style.cssText = `font-size:11.5px;flex-shrink:0;color:${equipped ? '#7ef7d4' : '#ffe066'}`;
+        stateSpan.textContent = equipped ? L('穿戴中', 'Equipped') : (owned ? L('已擁有', 'Owned') : `★ ${it.cost}`);
         top.append(leftHead, stateSpan);
         const desc = document.createElement('div');
         desc.className = 'badge-desc';
-        desc.style.fontSize = '11px';
-        desc.textContent = it.desc;
+        desc.style.fontSize = '11.5px';
+        desc.textContent = itDesc;
         const act = document.createElement('button');
-        act.style.cssText = 'height:26px;font-size:11.5px;margin-top:2px;';
+        act.style.cssText = 'height:28px;font-size:12px;margin-top:2px;';
         if (equipped) {
-          act.textContent = '✓ 已穿戴';
+          act.textContent = L('✓ 已穿戴', '✓ Equipped');
           act.disabled = true;
           act.style.opacity = '0.7';
         } else if (owned) {
-          act.textContent = '🧥 立即換上';
+          act.textContent = L('🧥 立即換上', '🧥 Equip');
           act.style.background = 'linear-gradient(180deg,#ffd16e,#f5a638)';
           act.style.color = '#192235';
           act.onclick = () => {
@@ -5976,7 +5986,9 @@
             renderWorkshop();
           };
         } else {
-          act.textContent = progData.starBank >= it.cost ? `★ ${it.cost} 解鎖並穿戴` : `星幣不足 (需 ★${it.cost})`;
+          act.textContent = progData.starBank >= it.cost
+            ? L(`★ ${it.cost} 解鎖並穿戴`, `Unlock & Equip (★ ${it.cost})`)
+            : L(`星幣不足 (需 ★${it.cost})`, `Need ★ ${it.cost}`);
           act.disabled = progData.starBank < it.cost;
           act.style.opacity = act.disabled ? '0.5' : '1';
           act.onclick = () => {
@@ -5999,41 +6011,46 @@
       renderPaperDollPreview();
     } else if (wsMode === 'weapons') {
       wsGrid.style.gridTemplateColumns = '';
-      // === ⚔️ Boss 武器安裝面板：顯示全部 4 把 Boss 武器，支援一鍵安裝與卸下 ===
-      wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">已取得 <b>${progData.bossWeapons.length}/4</b> 把 Boss 奪取武器 · 選擇任一把安裝到 <kbd class="key-cap">Q</kbd> 鍵（戰鬥中按 <kbd class="key-cap">E</kbd> 也可快速輪切）</span>`;
+      wsTabs.innerHTML = `<span style="font-size:12.5px;color:#c4d6f0;">${L(
+        `已取得 <b>${progData.bossWeapons.length}/4</b> 把 Boss 奪取武器 · 選擇任一把安裝到 <kbd class="key-cap">Q</kbd> 鍵（戰鬥中按 <kbd class="key-cap">E</kbd> 也可快速輪切）`,
+        `Owned <b>${progData.bossWeapons.length}/4</b> Boss Weapons · Equip one to <kbd class="key-cap">Q</kbd> (press <kbd class="key-cap">E</kbd> in-game to cycle)`
+      )}</span>`;
 
       BOSS_WEAPON_DEFS.forEach(w => {
         const owned = progData.bossWeapons.includes(w.id);
         const installed = owned && progData.activeBossWeapon === w.id;
+        const wName = isEn() ? (w.enName || w.name) : w.name;
+        const wSource = isEn() ? (w.enSource || w.source) : w.source;
+        const wDesc = isEn() ? (w.enDesc || w.desc) : w.desc;
         const card = document.createElement('div');
         card.className = 'badge-item' + (installed ? ' equipped' : '');
         if (!owned) card.style.opacity = '0.58';
 
         const top = document.createElement('div');
         top.className = 'badge-top';
-        const statusTxt = installed ? '✅ 已安裝 (Q)' : (owned ? '已取得' : `🔒 ${w.source}`);
+        const statusTxt = installed ? L('✅ 已安裝 (Q)', '✅ Equipped (Q)') : (owned ? L('已取得', 'Owned') : `🔒 ${wSource}`);
         const statusCol = installed ? '#7ef7d4' : (owned ? '#ffe066' : '#9eb5d4');
-        top.innerHTML = `<span>${w.icon} ${w.name}</span><span style="color:${statusCol};font-size:12px;">${statusTxt}</span>`;
+        top.innerHTML = `<span>${w.icon} ${wName}</span><span style="color:${statusCol};font-size:12px;">${statusTxt}</span>`;
 
         const desc = document.createElement('div');
         desc.className = 'badge-desc';
-        desc.textContent = w.desc;
+        desc.textContent = wDesc;
 
         const act = document.createElement('button');
         act.style.height = '30px';
         act.style.fontSize = '12.5px';
         act.style.marginTop = '4px';
         if (!owned) {
-          act.textContent = `🔒 擊敗 ${w.source} 取得`;
+          act.textContent = L(`🔒 擊敗 ${wSource} 取得`, `🔒 Beat ${wSource}`);
           act.disabled = true;
           act.style.opacity = '0.55';
         } else if (installed) {
-          act.textContent = '✓ 已安裝於 Q 鍵（點擊卸下）';
+          act.textContent = L('✓ 已安裝於 Q 鍵（點擊卸下）', '✓ Equipped on Q (Click to Unequip)');
           act.style.background = 'rgba(16, 185, 129, 0.28)';
           act.style.borderColor = '#7ef7d4';
           act.onclick = () => installBossWeapon('');
         } else {
-          act.textContent = `⚔️ 安裝 ${w.icon} ${w.name} 到 Q 鍵`;
+          act.textContent = L(`⚔️ 安裝 ${w.icon} ${wName} 到 Q 鍵`, `⚔️ Equip ${w.icon} ${wName} to Q`);
           act.style.background = 'linear-gradient(180deg,#ffd16e,#f5a638)';
           act.style.color = '#192235';
           act.onclick = () => installBossWeapon(w.id);
@@ -6044,13 +6061,13 @@
       });
     } else {
       wsGrid.style.gridTemplateColumns = '';
-      const names = ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
+      const names = isEn() ? ['🦊 Pip', '🏹 Robin', '🧣 Ruby', '👴 Chief'] : ['🦊 小狐狸', '🏹 森林獵人', '🧣 小紅帽', '👴 老局長'];
       names.forEach((nm, i) => {
         const btn = document.createElement('button');
         const unlocked = isCharUnlocked(i);
         btn.style.height = '30px';
         btn.style.fontSize = '12.5px';
-        btn.textContent = unlocked ? nm : `🔒 ${nm.slice(2).trim()} (待解救)`;
+        btn.textContent = unlocked ? nm : L(`🔒 ${nm.slice(2).trim()} (待解救)`, `🔒 ${nm.slice(2).trim()} (Locked)`);
         if (wsCharTab === i) {
           btn.style.background = 'linear-gradient(180deg,#ffd16e,#f5a638)';
           btn.style.color = '#192235';
@@ -6067,26 +6084,28 @@
         const card = document.createElement('div');
         const isOwned = owned.includes(bd.id);
         const isEq = eq.includes(bd.id);
+        const bdName = isEn() ? (bd.enName || bd.name) : bd.name;
+        const bdDesc = isEn() ? (bd.enDesc || bd.desc) : bd.desc;
         card.className = 'badge-item' + (isEq ? ' equipped' : '');
 
         const top = document.createElement('div');
         top.className = 'badge-top';
-        top.innerHTML = `<span>${bd.name}</span><span style="color:${isEq ? '#7ef7d4' : '#ffe066'}">${isEq ? '已裝備' : (isOwned ? '已擁有' : `★ ${bd.cost}`)}</span>`;
+        top.innerHTML = `<span>${bdName}</span><span style="color:${isEq ? '#7ef7d4' : '#ffe066'}">${isEq ? L('已裝備', 'Equipped') : (isOwned ? L('已擁有', 'Owned') : `★ ${bd.cost}`)}</span>`;
 
         const desc = document.createElement('div');
         desc.className = 'badge-desc';
-        desc.textContent = bd.desc;
+        desc.textContent = bdDesc;
 
         const act = document.createElement('button');
         act.style.height = '28px';
         act.style.fontSize = '12px';
         act.style.marginTop = '3px';
         if (!unlocked) {
-          act.textContent = '🔒 尚未解救此角色';
+          act.textContent = L('🔒 尚未解救此角色', '🔒 Rescue Hero First');
           act.disabled = true;
           act.style.opacity = '0.5';
         } else if (isOwned) {
-          act.textContent = isEq ? '卸下徽章' : '裝備徽章';
+          act.textContent = isEq ? L('卸下徽章', 'Unequip') : L('裝備徽章', 'Equip');
           act.onclick = () => {
             const list = progData.equippedBadges[wsCharTab] || [];
             progData.equippedBadges[wsCharTab] = isEq ? list.filter(id => id !== bd.id) : [...list, bd.id];
@@ -6101,7 +6120,9 @@
             renderWorkshop();
           };
         } else {
-          act.textContent = progData.starBank >= bd.cost ? `花費 ★ ${bd.cost} 解鎖並裝備` : `星幣不足（需 ★ ${bd.cost}）`;
+          act.textContent = progData.starBank >= bd.cost
+            ? L(`花費 ★ ${bd.cost} 解鎖並裝備`, `Unlock & Equip (★ ${bd.cost})`)
+            : L(`星幣不足（需 ★ ${bd.cost}）`, `Need ★ ${bd.cost}`);
           act.disabled = progData.starBank < bd.cost;
           act.style.opacity = act.disabled ? '0.5' : '1';
           act.onclick = () => {
@@ -6127,13 +6148,17 @@
     // Bottom Quick Boss-Weapon Bar (shows ALL owned weapons as clickable quick-install buttons!)
     wsWeaponBar.innerHTML = '';
     if (progData.bossWeapons.length === 0) {
-      wsWeaponBar.innerHTML = `<span><b>⚔️ Boss 奪取武器：</b>尚未取得（擊敗 <b>1-6 史萊姆王 / 2-6 蜜桃蜂后 / 3-5 月夜狼王 / 4-6 風車巨像</b> 解鎖！）</span>`;
+      wsWeaponBar.innerHTML = `<span>${L(
+        '<b>⚔️ Boss 奪取武器：</b>尚未取得（擊敗 <b>1-6 史萊姆王 / 2-6 蜜桃蜂后 / 3-5 月夜狼王 / 4-6 風車巨像</b> 解鎖！）',
+        '<b>⚔️ Boss Weapons:</b> None yet (Defeat <b>1-6 Slime King / 2-6 Bee Queen / 3-5 Wolf King / 4-6 Wind Golem</b> to unlock!)'
+      )}</span>`;
     } else {
       const activeDef = getBossWeaponDef(progData.activeBossWeapon);
+      const activeName = activeDef ? (isEn() ? (activeDef.enName || activeDef.name) : activeDef.name) : '';
       const info = document.createElement('span');
       info.innerHTML = activeDef
-        ? `<b>目前安裝：</b>${activeDef.icon} ${activeDef.name}（Q 鍵）`
-        : `<b>目前安裝：</b>尚未安裝（請點擊右側武器安裝）`;
+        ? L(`<b>目前安裝：</b>${activeDef.icon} ${activeName}（Q 鍵）`, `<b>Equipped (Q):</b> ${activeDef.icon} ${activeName}`)
+        : L('<b>目前安裝：</b>尚未安裝（請點擊右側武器安裝）', '<b>Equipped (Q):</b> None (Click a weapon to equip)');
       wsWeaponBar.appendChild(info);
 
       const btnWrap = document.createElement('div');
@@ -6143,12 +6168,13 @@
       progData.bossWeapons.forEach(wid => {
         const w = getBossWeaponDef(wid);
         if (!w) return;
+        const wName = isEn() ? (w.enName || w.name) : w.name;
         const b = document.createElement('button');
         const isEq = progData.activeBossWeapon === w.id;
         b.style.height = '28px';
         b.style.padding = '0 9px';
         b.style.fontSize = '12px';
-        b.textContent = `${w.icon} ${w.name}${isEq ? ' ✓' : ''}`;
+        b.textContent = `${w.icon} ${wName}${isEq ? ' ✓' : ''}`;
         if (isEq) {
           b.style.background = 'linear-gradient(180deg,#ffd16e,#f5a638)';
           b.style.color = '#192235';
