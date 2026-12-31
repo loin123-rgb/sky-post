@@ -2444,7 +2444,7 @@
         { x: 1685, y: 140, kind: 'q', reward: 'heart' }
       ],
       signs: [
-        { x: 120, y: 255, text: 'HIGH CLOUD ROUTE OR LOWER VALLEY!', col: '#7ef7d4' }
+        { x: 145, y: 158, text: 'HIGH CLOUD ROUTE OR LOWER VALLEY!', col: '#7ef7d4' }
       ],
       stamps: [{ x: 448, y: 195 }, { x: 1358, y: 102 }, { x: 2022, y: 135 }]
     },
@@ -2467,7 +2467,7 @@
         { x: 1320, y: 135, kind: 'q', reward: 'starman' }
       ],
       signs: [
-        { x: 115, y: 395, text: 'BOUNCE HIGH ON RED MUSHROOMS!', col: '#ffe066' }
+        { x: 130, y: 288, text: 'BOUNCE HIGH ON RED MUSHROOMS!', col: '#ffe066' }
       ],
       stamps: [{ x: 420, y: 120 }, { x: 1035, y: 102 }, { x: 1975, y: 105 }]
     },
@@ -13833,41 +13833,43 @@
     }
 
     // === HUD ===
-    // Left HUD Pill (Level + Stars + Hearts)
-    box('rgba(15, 25, 46, 0.8)', 18, 16, 434, 48, 16);
-    c.strokeStyle = 'rgba(255, 245, 215, 0.16)';
+    // Left HUD Pill (Level + Stars + Hearts; auto-widens for English world names)
+    const hudShift = isEn() ? 56 : 0;
+    const hudPillW = 434 + hudShift;
+    box('rgba(15, 25, 46, 0.82)', 18, 16, hudPillW, 48, 16);
+    c.strokeStyle = 'rgba(255, 245, 215, 0.18)';
     c.lineWidth = 1;
     c.beginPath();
-    c.roundRect(18, 16, 434, 48, 16);
+    c.roundRect(18, 16, hudPillW, 48, 16);
     c.stroke();
 
     box(secretReturnState ? '#a855f7' : '#ff9642', 26, 25, 42, 30, 9);
     c.textAlign = 'center';
-    label(secretReturnState ? '秘境' : (cfg.code || String(level + 1)), 47, 46, secretReturnState ? 13 : 14.5, secretReturnState ? '#fff7e6' : '#1b2234');
+    label(secretReturnState ? L('秘境', 'SEC') : (cfg.code || String(level + 1)), 47, 46, secretReturnState ? 13 : 14.5, secretReturnState ? '#fff7e6' : '#1b2234');
     c.textAlign = 'left';
     const hudWorld = WORLDS.find(w => w.id === cfg.world);
-    label(isEn() ? ((hudWorld && hudWorld.en) || cfg.name) : cfg.name, 75, 46, 15.5, '#fff7e6', true);
+    label(isEn() ? ((hudWorld && hudWorld.en) || cfg.name) : cfg.name, 76, 46, isEn() ? 14.5 : 15.5, '#fff7e6', true);
 
-    box('rgba(255, 255, 255, 0.15)', 165, 26, 1.5, 28);
+    box('rgba(255, 255, 255, 0.15)', 165 + hudShift, 26, 1.5, 28);
     c.fillStyle = '#ffd447';
-    drawStar(188, 39, 9.5, 4.5, 0);
-    label(`${levelStars} / ${levelMaxStars}`, 204, 46, 16, '#ffe382', true);
+    drawStar(188 + hudShift, 39, 9.5, 4.5, 0);
+    label(`${levelStars} / ${levelMaxStars}`, 204 + hudShift, 46, 16, '#ffe382', true);
 
-    box('rgba(255, 255, 255, 0.15)', 274, 26, 1.5, 28);
+    box('rgba(255, 255, 255, 0.15)', 274 + hudShift, 26, 1.5, 28);
     if (maxHp <= 4) {
       for (let i = 0; i < maxHp; i++) {
-        drawHeart(294 + i * 22, 40, 8.8, i < hp);
+        drawHeart(294 + hudShift + i * 22, 40, 8.8, i < hp);
       }
     } else {
-      drawHeart(292, 37, 9.2, hp > 0);
-      label(`${hp} / ${maxHp}`, 308, 43, 15.5, '#ff858d', true);
-      box('rgba(255,255,255,0.14)', 284, 51, 86, 4.5, 2.5);
-      box('#ff5964', 284, 51, Math.max(0, 86 * (hp / maxHp)), 4.5, 2.5);
+      drawHeart(292 + hudShift, 37, 9.2, hp > 0);
+      label(`${hp} / ${maxHp}`, 308 + hudShift, 43, 15.5, '#ff858d', true);
+      box('rgba(255,255,255,0.14)', 284 + hudShift, 51, 86, 4.5, 2.5);
+      box('#ff5964', 284 + hudShift, 51, Math.max(0, 86 * (hp / maxHp)), 4.5, 2.5);
     }
 
     // Timer inside left pill
     const secStr = (levelTicks / 60).toFixed(1) + 's';
-    label(secStr, 382, 45, 13.5, '#9eb5d4');
+    label(secStr, 382 + hudShift, 45, 13.5, '#9eb5d4');
 
     // Right HUD Pill (Active Character Weapon + Charge Meter + Star Bank)
     box('rgba(15, 25, 46, 0.78)', W - 236, 16, 218, 48, 16);

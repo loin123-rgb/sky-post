@@ -1,9 +1,11 @@
-const CACHE_NAME = 'sky-post-dx-v5';
+const CACHE_NAME = 'sky-post-dx-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './assets/icon-app.svg',
+  './assets/world_map_bg.jpg',
+  './assets/bg_morning_sky.jpg',
   './assets/intro_endframe.jpg',
   './assets/intro_keyframe_16x9.jpg',
   './assets/ending_normal_startframe.jpg',
