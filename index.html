@@ -1847,9 +1847,9 @@
       <div id="endingCaption" class="ending-caption"></div>
     </div>
     <div id="stampPowerBar" class="stamp-bar" role="region" aria-label="金色郵票秘技">
-      <button id="stampSkillTime" class="stamp-skill-btn" title="集滿 6 枚金色郵票解鎖：時間暫停 3 秒 (按 4)">🔒 6🎫 時停</button>
-      <button id="stampSkillCharge" class="stamp-skill-btn" title="集滿 12 枚金色郵票解鎖：15 秒全攻擊滿蓄力 (按 5)">🔒 12🎫 全蓄</button>
-      <button id="stampSkillGod" class="stamp-skill-btn" title="集滿 21 枚金色郵票解鎖：30 秒無敵星光 (按 6)">🔒 21🎫 無敵</button>
+      <button id="stampSkillTime" class="stamp-skill-btn" title="Collect 6 Golden Stamps: Time Freeze 3s (Key 4)">🔒 6🎫 Freeze</button>
+      <button id="stampSkillCharge" class="stamp-skill-btn" title="Collect 12 Golden Stamps: Hyper Charge 15s (Key 5)">🔒 12🎫 Hyper</button>
+      <button id="stampSkillGod" class="stamp-skill-btn" title="Collect 21 Golden Stamps: Star Shield 30s (Key 6)">🔒 21🎫 Star</button>
     </div>
     <div id="levelUpBar" class="lvlup-bar" role="region" aria-label="升級屬性配點">
       <span id="lvlUpTag" class="lvlup-tag">✨ Stat Points +1</span>
@@ -1947,11 +1947,11 @@
       <span><kbd class="key-cap">Shift</kbd> 🏹衝刺</span>
     </div>
     <div class="pad-act">
-      <button id="qSkill" title="施放已安裝的 Boss 武器（長按蓄力，按 E 切換，按 U 安裝武器）">⚔️ 武器 (Q)</button>
-      <button id="swapCharBtn" title="快速切換已解救夥伴 (C)">🔄 切角</button>
-      <button id="dash" title="疾風無敵衝刺 (Shift / D / X)">⚡ 衝刺</button>
-      <button id="skill" title="短按攻擊／長按聚氣放開蓄力砲 (A / K)">✉ 飛信 (A)</button>
-      <button id="jump" title="跳躍 / 二段跳 (Space / W / ↑)">跳躍 ↑</button>
+      <button id="qSkill" title="Boss Weapon (Hold Q to charge, E to cycle, U for Armory)">⚔️ Weapon (Q)</button>
+      <button id="swapCharBtn" title="Swap Hero (C)">🔄 Swap</button>
+      <button id="dash" title="Wind Dash (Shift / D / X)">⚡ Dash</button>
+      <button id="skill" title="Attack / Hold to Charge (A / K)">✉ Mail (A)</button>
+      <button id="jump" title="Jump / Double Jump (Space / W / ↑)">Jump ↑</button>
     </div>
   </footer>
 </main>
@@ -2229,7 +2229,7 @@
       },
       toggle() {
         enabled = !enabled;
-        soundBtn.textContent = enabled ? '🔊 音效' : '🔇 靜音';
+        soundBtn.textContent = enabled ? L('🔊 音效', '🔊 Sound') : L('🔇 靜音', '🔇 Muted');
         if (introVideo) {
           introVideo.muted = !enabled;
           if (typeof updateIntroVideoUI === 'function') updateIntroVideoUI();
@@ -5379,21 +5379,22 @@
       ? getBossWeaponDef(progData.activeBossWeapon)
       : null;
     if (weaponBtn) {
-      weaponBtn.textContent = ownedCnt > 0 ? `⚔️ 武器 (${ownedCnt}/4)` : '⚔️ 武器';
+      weaponBtn.textContent = ownedCnt > 0 ? L(`⚔️ 武器 (${ownedCnt}/4)`, `⚔️ Weapons (${ownedCnt}/4)`) : L('⚔️ 武器', '⚔️ Weapons');
     }
     if (qSkillBtn) {
       if (def) {
-        qSkillBtn.textContent = `${def.icon} ${def.name.slice(0, 3)} (Q)`;
+        const dName = isEn() ? (def.enName || def.name) : def.name;
+        qSkillBtn.textContent = `${def.icon} ${isEn() ? dName.split(' ')[0] : dName.slice(0, 3)} (Q)`;
         qSkillBtn.style.opacity = '1';
-        qSkillBtn.title = `目前已安裝：${def.icon} ${def.name}（短按/長按 Q 施放，按 E 切換，按 U 安裝武器）`;
+        qSkillBtn.title = L(`目前已安裝：${def.icon} ${def.name}（短按/長按 Q 施放，按 E 切換，按 U 安裝武器）`, `Equipped: ${def.icon} ${dName} (Q to fire, E to cycle)`);
       } else if (ownedCnt > 0) {
-        qSkillBtn.textContent = '⚔️ 安裝武器';
+        qSkillBtn.textContent = L('⚔️ 安裝武器', '⚔️ Equip (Q)');
         qSkillBtn.style.opacity = '0.85';
-        qSkillBtn.title = '已取得 Boss 武器但尚未安裝，點擊開啟武器安裝面板 (U)';
+        qSkillBtn.title = L('已取得 Boss 武器但尚未安裝，點擊開啟武器安裝面板 (U)', 'Click to equip an unlocked Boss Weapon (U)');
       } else {
-        qSkillBtn.textContent = '🔒 武器 (Q)';
+        qSkillBtn.textContent = L('🔒 武器 (Q)', '🔒 Weapon (Q)');
         qSkillBtn.style.opacity = '0.45';
-        qSkillBtn.title = '擊敗 1-6 史萊姆王等區域頭目解鎖 Boss 武器';
+        qSkillBtn.title = L('擊敗 1-6 史萊姆王等區域頭目解鎖 Boss 武器', 'Defeat World Bosses to unlock Boss Weapons');
       }
     }
   }
@@ -7135,8 +7136,98 @@
     }
   }
 
+  function localizePopup(raw) {
+    if (!isEn() || !raw || !/[\u4e00-\u9fff]/.test(raw)) return raw;
+    const s = String(raw);
+    if (s.includes('LEVEL UP')) return s.replace(/屬性點/g, 'Stat Pt').replace(/回復/g, 'Heal');
+    if (s.includes('超高傷飛信')) return s.replace('超高傷飛信', 'MEGA MAIL');
+    if (s.includes('強化飛信')) return s.replace('強化飛信', 'POWER MAIL');
+    if (s.includes('貫穿分裂箭')) return '🏹 PIERCING TRIPLE ARROW!';
+    if (s.includes('分裂箭')) return '🏹 TRIPLE ARROW!';
+    if (s.includes('五向傳奇皇家金印')) return '🌈 ROYAL 5-WAY SEAL!';
+    if (s.includes('三向皇家金印')) return '👑 ROYAL 3-WAY SEAL!';
+    if (s.includes('超級震波')) return '💥 MEGA QUAKE!';
+    if (s.includes('重擊！')) return '⬇ STOMP!';
+    if (s.includes('郵政寶箱')) return '★ +3 MAIL CHEST!';
+    if (s.includes('回復 +1')) return '♥ HEAL +1';
+    if (s.includes('滿血獎勵')) return 'FULL HP ★ +2';
+    if (s.includes('無敵星光 8s')) return '✨ STAR SHIELD 8s!';
+    if (s.includes('超級彈跳')) return '🚀 SUPER BOUNCE!';
+    if (s.includes('彈跳！')) return '🍄 BOUNCE!';
+    if (s.includes('檢查點')) return s.replace('檢查點', 'CHECKPOINT');
+    if (s.includes('金色郵票')) return s.replace('金色郵票', 'GOLDEN STAMP').replace(/· 共 \d+ 枚/, '');
+    if (s.includes('快遞加時')) return '⏳ EXPRESS TIME +6.0s!';
+    if (s.includes('回到安全浮島')) return 'RESPAWN -1 ♥';
+    if (s.includes('閃避成功')) return '💨 DODGED!';
+    if (s.includes('衝刺閃穿')) return '⚡ WIND DASH!';
+    if (s.includes('無敵衝刺穿過地刺')) return '⚡ SPIKE DASH!';
+    if (s.includes('極速崩落')) return '⚡ FAST CRUMBLE! DASH!';
+    if (s.includes('地面崩落')) return '⚠ CRUMBLING FLOOR!';
+    if (s.includes('地刺偷襲')) return '⚠️ FLOOR SPIKES!';
+    if (s.includes('精英護甲破裂')) return '🛡️ ARMOR BROKEN!';
+    if (s.includes('精英擊破')) return '💀 ELITE DEFEATED ★ +1!';
+    if (s.includes('怪物中毒')) return '☠️ POISONED!';
+    if (s.includes('Boss 中毒')) return '☠️ BOSS POISONED -4!';
+    if (s.includes('攻擊力 ×2')) return '⚔ ATK ×2 (10s)!';
+    if (s.includes('補血愛心')) return '♥ HEART +1!';
+    if (s.includes('蘋果補血')) return '💚 APPLE HEAL +1!';
+    if (s.includes('滿血轉星幣')) return '♥ FULL HP → ★ +2';
+    if (s.includes('免疫毒藥')) return '✨ SHIELD BLOCKED POISON!';
+    if (s.includes('誤食毒蘋果')) return '☠️ POISON APPLE! -1 ♥';
+    if (s.includes('時間暫停！')) return '⏳ TIME FREEZE 3.0s!';
+    if (s.includes('黃金全蓄力')) return '⚡ HYPER CHARGE 15s!';
+    if (s.includes('皇家無敵星光')) return '✨ STAR INVINCIBILITY 30s!';
+    if (s.includes('冷卻中')) return s.replace(/⏳\s*時間暫停冷卻中/, '⏳ Freeze Cooldown').replace(/⚡\s*全蓄力冷卻中/, '⚡ Hyper Cooldown').replace(/✨\s*無敵狀態冷卻中/, '✨ Star Cooldown');
+    if (s.includes('解鎖【⏳ 時間暫停')) return '🎉 6 Stamps! Unlocked Time Freeze (Key 4)!';
+    if (s.includes('解鎖【⚡ 全攻擊蓄力')) return '🎉 12 Stamps! Unlocked Hyper Charge (Key 5)!';
+    if (s.includes('解鎖【✨ 無敵狀態')) return '🎉 21 Stamps! Unlocked Star Shield (Key 6)!';
+    if (s.includes('需集滿')) return s.replace(/需集滿 (\d+) 枚金色郵票（目前 (\d+)\/\d+）.*/, 'Need $1 Golden Stamps ($2/$1)');
+    if (s.includes('皇家特殊寶箱解封')) return '🔓 ROYAL CHEST UNSEALED!';
+    if (s.includes('特殊寶箱封印中')) return '🔒 Trigger the nearby switch to unseal!';
+    if (s.includes('皇家特殊寶箱')) return s.replace('皇家特殊寶箱！', 'ROYAL CHEST! ').replace('星幣！', 'Stars!');
+    if (s.includes('聖光秘寶')) return '👑 HOLY TREASURE! FULL HP + 10s SHIELD!';
+    if (s.includes('戰神秘寶')) return '👑 WAR TREASURE! ATK ×2 (15s)!';
+    if (s.includes('傳奇秘寶')) return '👑 LEGEND TREASURE! BONUS STARS + HEAL!';
+    if (s.includes('機關啟動')) return '✨ SWITCH ACTIVATED!';
+    if (s.includes('下壓重擊（或蓄力砲）啟動')) return '⬇ Ground Pound (↓) or Charge Shot to activate!';
+    if (s.includes('轉輪半啟動')) return '🌟 Wheel 1/2! Hit once more!';
+    if (s.includes('限時') && s.includes('青晶')) return '⏱️ Hurry! Hit the glowing cyan crystal!';
+    if (s.includes('時間到！機關已重置')) return '⏱️ Time up! Switch reset — try again!';
+    if (s.includes('皇家郵筒降臨')) return '✉ ROYAL MAILBOX APPEARED!';
+    if (s.includes('血月狂暴已解除')) return '✨ BOSS RAGE DISPELLED!';
+    if (s.includes('淨化壓制')) return '✨ BOSS PURGED (6s)!';
+    if (s.includes('血月狂暴')) return '🔥 BLOOD MOON RAGE!';
+    if (s.includes('黏液遲緩')) return '🐌 SLOWED!';
+    if (s.includes('召喚狼群')) return '🐺 WOLVES SUMMONED!';
+    if (s.includes('召喚護衛蜂群')) return '🐝 BEES SUMMONED!';
+    if (s.includes('狼群全滅')) return '♥ PACK CLEARED! HEART DROP!';
+    if (s.includes('已連線手把')) return '🎮 Gamepad Connected!';
+    if (s.includes('手把已中斷')) return '🎮 Gamepad Disconnected';
+    if (s.includes('已切換【')) return '⚖️ Difficulty Updated!';
+    if (s.includes('已安裝 Q 武器')) return '✅ Boss Weapon Equipped (Q)!';
+    if (s.includes('已卸下 Q 鍵')) return 'Unequipped Boss Weapon (Q)';
+    if (s.includes('尚未安裝 Q 鍵武器')) return 'Open Menu → Weapons to equip a Q weapon!';
+    if (s.includes('擊敗區域頭目解鎖') || s.includes('擊敗 1-6 史萊姆王等區域頭目')) return 'Defeat World Bosses to unlock Q weapons!';
+    if (s.includes('解救更多夥伴')) return '🔒 Rescue more heroes to swap (C)!';
+    if (s.includes('解救森林獵人')) return '🔒 Rescue Robin in Stage 1-4 first!';
+    if (s.includes('小紅帽被封印中')) return `🔒 Collect 3 Ruby Keys (${getRubyKeyCount()}/3) to rescue Ruby in 2-4!`;
+    if (s.includes('隱藏傳奇角色')) return '🔒 Clear Secret Stage 6-1 to unlock Chief!';
+    if (s.includes('通關獎勵')) return '★ Stage Clear Bonus!';
+    if (s.includes('返回主關卡')) return '🚪 Returned to Main Stage!';
+    if (s.includes('進入秘境')) return '🌀 Entered Secret Realm!';
+    if (s.includes('極光狼爪斬') || s.includes('銀月狼爪斬')) return '🌙 MOONLIGHT SLASH!';
+    if (s.includes('蜂蜜黏彈') || s.includes('蜂王爆裂蜜彈')) return '🍯 HONEY BOMB!';
+    if (s.includes('旋風郵筒') || s.includes('極嵐郵筒')) return '🌪️ GALE TORNADO!';
+    if (s.includes('黏液波')) return '🟣 SLIME WAVE!';
+    if (s.includes('鎖血')) return s.includes('ON') ? '💖 God Mode ON' : (s.includes('OFF') ? '💔 God Mode OFF' : '💖 Protected');
+    if (s.includes('竹蜻蜓')) return s.includes('ON') ? '🚁 Fly Mode ON' : '🚁 Fly Mode OFF';
+    if (s.includes('瞬間滿蓄力')) return s.includes('ON') ? '⚡ Instant Charge ON' : '⚡ Instant Charge OFF';
+    if (s.includes('一擊必殺')) return s.includes('ON') ? '⚔️ 1-Hit KO ON' : '⚔️ 1-Hit KO OFF';
+    return s.replace(/[\u4e00-\u9fff]+/g, '').trim() || '✨';
+  }
+
   function addPopup(px, py, text, col = '#ffe680') {
-    popups.push({ x: px, y: py, text, col, life: 48, max: 48 });
+    popups.push({ x: px, y: py, text: localizePopup(text), col, life: 48, max: 48 });
   }
 
   function spawnRandomAppleDrop(px, py, dirFace) {
@@ -8399,7 +8490,7 @@
 
   function showGpToast(msg) {
     if (!gpToast) return;
-    gpToast.textContent = msg;
+    gpToast.textContent = localizePopup(msg);
     gpToast.classList.add('show');
     if (gpToastTimer) clearTimeout(gpToastTimer);
     gpToastTimer = setTimeout(() => { gpToast.classList.remove('show'); }, 2600);
@@ -12566,7 +12657,7 @@
         if (!g.triggered) {
           oval('rgba(255, 100, 120, 0.25)', g.x, g.y - 14, 26, 12);
           c.textAlign = 'center';
-          label('⬇ 重擊開關', g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 11, '#ffe066', true);
+          label(L('⬇ 重擊開關', '⬇ Stomp Switch'), g.x, g.y - 26 + Math.sin(t * 0.1) * 2.5, 11.5, '#ffe066', true);
           c.textAlign = 'left';
         }
       } else if (g.kind === 'targetOrb') {
@@ -12751,13 +12842,13 @@
           if (lit) oval('#fff7cc', kx - 2, ky - 2, 2.2, 2.2);
         }
         if (keyCnt < 3) {
-          label(`🔒 封印牢籠！需 3 把秘境鑰匙 (${keyCnt}/3)`, cx, cy - 110 + hover, 12.5, '#ffe066', true);
-          label('隱藏入口線索：1-5 · 2-2 · 2-4（按 ↓ 進入）', cx, cy - 72 + hover, 11, '#7ef7d4', true);
+          label(L(`🔒 封印牢籠！需 3 把秘境鑰匙 (${keyCnt}/3)`, `🔒 Sealed Cage! Need 3 Ruby Keys (${keyCnt}/3)`), cx, cy - 110 + hover, 12.5, '#ffe066', true);
+          label(L('隱藏入口線索：1-5 · 2-2 · 2-4（按 ↓ 進入）', 'Clues: Secret portals in 1-5 · 2-2 · 2-4 (Press ↓)'), cx, cy - 72 + hover, 11.5, '#7ef7d4', true);
         } else {
-          label('🔓 3 把鑰匙齊全！打破或靠近解救小紅帽！', cx, cy - 110 + hover, 13, '#7ef7d4', true);
+          label(L('🔓 3 把鑰匙齊全！打破或靠近解救小紅帽！', '🔓 3/3 Keys Ready! Break Cage to Rescue Ruby!'), cx, cy - 110 + hover, 13, '#7ef7d4', true);
         }
       } else {
-        label('🔓 打破解救夥伴！', cx, cy - 76 + hover, 13, '#ffe066', true);
+        label(L('🔓 打破解救夥伴！', '🔓 Break Cage to Rescue!'), cx, cy - 76 + hover, 13, '#ffe066', true);
       }
       c.textAlign = 'left';
     }
@@ -12842,7 +12933,7 @@
         c.textAlign = 'left';
       } else {
         c.textAlign = 'center';
-        label(`🗝️ ${SECRET_KEY.name}（可拾取！）`, kx, ky - 28, 12.5, '#7ef7d4', true);
+        label(L(`🗝️ ${SECRET_KEY.name}（可拾取！）`, '🗝️ Ruby Key (Collect!)'), kx, ky - 28, 12.5, '#7ef7d4', true);
         c.textAlign = 'left';
       }
     }
@@ -12898,7 +12989,7 @@
         styledBox('#1d4ed8', '#0f172a', -14, -58, 28, 8, 4, 1.6);
         styledBox('#ffca3a', '#4a2b08', -16, -52, 32, 3.5, 1.5, 1.2);
         c.textAlign = 'center';
-        label('👴 老郵政局長', 0, -68, 11.5, '#ffe066', true);
+        label(L('👴 老郵政局長', '👴 Chief'), 0, -68, 12, '#ffe066', true);
         c.textAlign = 'left';
         c.restore();
       }
@@ -13350,7 +13441,7 @@
         if (isTele) {
           c.scale(boss.face, 1);
           c.textAlign = 'center';
-          label(boss.state === 'tele_swoop' ? '⚡ 俯衝！' : (boss.state === 'tele_summon' ? '🐝 召喚！' : '🍯 蜂針！'), 0, -104, 19, '#ffe066', true);
+          label(boss.state === 'tele_swoop' ? L('⚡ 俯衝！', '⚡ SWOOP!') : (boss.state === 'tele_summon' ? L('🐝 召喚！', '🐝 SUMMON!') : L('🍯 蜂針！', '🍯 STING!')), 0, -104, 19, '#ffe066', true);
           c.textAlign = 'left';
         }
         c.restore();
@@ -13388,7 +13479,7 @@
         if (isTele) {
           c.scale(boss.face, 1);
           c.textAlign = 'center';
-          label(boss.state === 'tele_blade' ? '🌪️ 風刃！' : (boss.state === 'tele_leap' ? '💥 震地！' : '⚙️ 衝撞！'), 0, -124, 19, '#7ef7d4', true);
+          label(boss.state === 'tele_blade' ? L('🌪️ 風刃！', '🌪️ GALE!') : (boss.state === 'tele_leap' ? L('💥 震地！', '💥 QUAKE!') : L('⚙️ 衝撞！', '⚙️ CHARGE!')), 0, -124, 19, '#7ef7d4', true);
           c.textAlign = 'left';
         }
         c.restore();
@@ -13801,7 +13892,7 @@
       c.roundRect(W * 0.5 - 110, 100, 220, 30, 12);
       c.stroke();
       c.textAlign = 'center';
-      label(`⏳ 時間暫停中 ${(timeStopTimer / 60).toFixed(1)}s`, W * 0.5, 120, 13.5, '#bae6fd', true);
+      label(L(`⏳ 時間暫停中 ${(timeStopTimer / 60).toFixed(1)}s`, `⏳ TIME FREEZE ${(timeStopTimer / 60).toFixed(1)}s`), W * 0.5, 120, 13.5, '#bae6fd', true);
       c.textAlign = 'left';
     }
 
@@ -13861,7 +13952,7 @@
           c.roundRect(cx, 100, 180, 28, 11);
           c.stroke();
           c.textAlign = 'center';
-          label(offRight ? '👑 特殊寶箱已解封 →' : '← 👑 特殊寶箱已解封', cx + 90, 118, 12, '#7ef7d4', true);
+          label(offRight ? L('👑 特殊寶箱已解封 →', '👑 Royal Chest Unsealed →') : L('← 👑 特殊寶箱已解封', '← 👑 Royal Chest Unsealed'), cx + 90, 118, 12, '#7ef7d4', true);
           c.textAlign = 'left';
         }
       }
@@ -13931,7 +14022,7 @@
     } else if (starPower > 0) {
       label(`✨ ${(starPower / 60).toFixed(0)}s`, W - 76, 44, 12, '#ffe066');
     } else if (hyperChargeTimer > 0) {
-      label(`⚡全蓄 ${(hyperChargeTimer / 60).toFixed(0)}s`, W - 86, 44, 11.5, '#7ef7d4');
+      label(L(`⚡全蓄 ${(hyperChargeTimer / 60).toFixed(0)}s`, `⚡MAX ${(hyperChargeTimer / 60).toFixed(0)}s`), W - 86, 44, 11.5, '#7ef7d4');
     } else if (atkBuffTimer > 0) {
       label(`⚔×2 ${(atkBuffTimer / 60).toFixed(0)}s`, W - 82, 44, 11.5, '#ff9f43');
     } else {
@@ -14023,7 +14114,7 @@
       c.roundRect(474, 18, 220, 42, 14);
       c.stroke();
       c.textAlign = 'center';
-      label(`⚡ 限時快遞 ${secs.toFixed(1)}s`, 584, 45, 16, urgent ? '#ffc2d1' : '#ffe066', true);
+      label(L(`⚡ 限時快遞 ${secs.toFixed(1)}s`, `⚡ EXPRESS ${secs.toFixed(1)}s`), 584, 45, 16, urgent ? '#ffc2d1' : '#ffe066', true);
       c.textAlign = 'left';
     }
 
@@ -14522,7 +14613,7 @@
         c.fillStyle = tg;
         c.fillText('浮 島 郵 差', W * 0.5, ly + 10);
 
-        label('✦  S K Y   P O S T   D X  ✦   童話奇幻浮島大冒險', W * 0.5, ly + 42, 13, '#7ef7d4', true);
+        label(L('✦  S K Y   P O S T   D X  ✦   童話奇幻浮島大冒險', '✦  S K Y   P O S T   D X  ✦   FLOATING ISLAND ADVENTURE'), W * 0.5, ly + 42, 13, '#7ef7d4', true);
         c.textAlign = 'left';
         c.restore();
       }
@@ -14560,7 +14651,7 @@
       // Subtle Skip Pill at bottom-right
       box('rgba(12, 22, 44, 0.68)', W - 216, H - 30, 198, 22, 10);
       c.textAlign = 'center';
-      label('⏭ 點擊畫面／按 Space 進入選單', W - 117, H - 15, 11, '#cbd5e1', true);
+      label(L('⏭ 點擊畫面／按 Space 進入選單', '⏭ Click or Press Space for Menu'), W - 117, H - 15, 11.5, '#cbd5e1', true);
       c.textAlign = 'left';
     } else {
       // === Interactive Animated Title Main Menu Buttons! ===
